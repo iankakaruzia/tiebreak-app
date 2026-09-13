@@ -1,6 +1,6 @@
 import { appRouter } from "@tiebreak-app/api/routers/index";
 import { fetchRequestHandler } from "@trpc/server/adapters/fetch";
-import { NextRequest } from "next/server";
+import type { NextRequest } from "next/server";
 
 import { withEvlog } from "@/lib/evlog";
 import { identifyEvlogUser } from "@/lib/evlog-auth";

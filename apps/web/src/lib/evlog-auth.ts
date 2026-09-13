@@ -1,4 +1,7 @@
-import { createAuthMiddleware, type BetterAuthInstance } from "evlog/better-auth";
+import {
+  type BetterAuthInstance,
+  createAuthMiddleware,
+} from "evlog/better-auth";
 
 import { useLogger } from "@/lib/evlog";
 
@@ -10,5 +13,10 @@ const identifyUser = createAuthMiddleware(auth as BetterAuthInstance, {
 });
 
 export async function identifyEvlogUser(request: Request) {
-  await identifyUser(useLogger(), request.headers, new URL(request.url).pathname);
+  await identifyUser(
+    // biome-ignore lint/correctness/useHookAtTopLevel: It is a hook
+    useLogger(),
+    request.headers,
+    new URL(request.url).pathname,
+  );
 }

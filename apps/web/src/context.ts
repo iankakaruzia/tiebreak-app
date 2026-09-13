@@ -1,8 +1,6 @@
 import type { Context as ApiContext } from "@tiebreak-app/api/context";
 import type { NextRequest } from "next/server";
-
-import { getDb } from "./services";
-import { auth } from "./services";
+import { auth, getDb } from "./services";
 
 export async function createContext(req: NextRequest): Promise<ApiContext> {
   const db = await getDb();
