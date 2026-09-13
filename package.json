@@ -1,0 +1,36 @@
+{
+  "name": "tiebreak-app",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "type": "module",
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "check-types": "turbo run check-types",
+    "db:push": "turbo run db:push -F @tiebreak-app/db --",
+    "db:studio": "turbo run db:studio -F @tiebreak-app/db --",
+    "db:generate": "turbo run db:generate -F @tiebreak-app/db --",
+    "db:migrate": "turbo run db:migrate -F @tiebreak-app/db --",
+    "deploy": "turbo run deploy -F @tiebreak-app/infra --",
+    "destroy": "turbo run destroy -F @tiebreak-app/infra --",
+    "env:generate": "varlock codegen --path ./apps/web/ && varlock codegen --path ./packages/db/",
+    "postinstall": "varlock codegen --path ./apps/web/ && varlock codegen --path ./packages/db/",
+    "check": "biome check --write ."
+  },
+  "dependencies": {
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.5.12",
+    "@tiebreak-app/config": "workspace:*",
+    "@types/node": "catalog:",
+    "lefthook": "^2.1.12",
+    "turbo": "^2.10.12",
+    "typescript": "catalog:",
+    "varlock": "catalog:"
+  },
+  "packageManager": "pnpm@12.4.1"
+}
