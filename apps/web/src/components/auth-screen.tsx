@@ -135,7 +135,7 @@ export default function AuthScreen({ mode }: { mode: AuthMode }) {
             onClick={continueWithGoogle}
           >
             <GoogleMark />
-            {isPending ? "Connecting to Google..." : "Continue with Google"}
+            {isPending ? "Connecting to Google…" : "Continue with Google"}
           </button>
           <p className="mt-4 font-body text-base text-cocoa-soft leading-body">
             {screenCopy.scope}

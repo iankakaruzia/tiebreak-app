@@ -1,9 +1,16 @@
 "use client";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 
 import UserMenu from "./user-menu";
 
 export default function Header() {
+  const pathname = usePathname();
+
+  if (pathname === "/login" || pathname === "/signup") {
+    return null;
+  }
+
   const links = [
     { to: "/", label: "Home" },
     { to: "/dashboard", label: "Dashboard" },

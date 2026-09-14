@@ -82,7 +82,7 @@ describe("AuthScreen", () => {
     fireEvent.click(button);
 
     expect(button).toBeDisabled();
-    expect(screen.getByText("Connecting to Google...")).toBeInTheDocument();
+    expect(screen.getByText("Connecting to Google…")).toBeInTheDocument();
 
     resolveSignIn({});
   });
