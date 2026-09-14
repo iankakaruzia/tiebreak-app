@@ -1,7 +1,11 @@
 import { cn } from "@tiebreak-app/ui/lib/utils";
 import type * as React from "react";
 
-function Wordmark({ className, ...props }: React.ComponentProps<"a">) {
+type WordmarkProps = React.ComponentProps<"a"> & {
+  markClassName?: string;
+};
+
+function Wordmark({ className, markClassName, ...props }: WordmarkProps) {
   return (
     <a
       aria-label="Tiebreak home"
@@ -18,7 +22,13 @@ function Wordmark({ className, ...props }: React.ComponentProps<"a">) {
         fill="none"
         viewBox="0 0 28 28"
       >
-        <circle cx="14" cy="14" r="11.75" fill="var(--color-cocoa)" />
+        <circle
+          className={cn("fill-tangerine stroke-cocoa", markClassName)}
+          cx="14"
+          cy="14"
+          r="11.75"
+          strokeWidth="2.4"
+        />
         <path
           d="m8.5 14.25 3.6 3.6 7.4-7.7"
           stroke="var(--color-cream-bright)"

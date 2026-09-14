@@ -12,7 +12,7 @@ const buttonVariants = cva(
         outline:
           "bg-card text-cocoa hover:bg-cream-deep aria-expanded:bg-cream-deep",
         secondary:
-          "border-transparent bg-cream-deep text-cocoa hover:bg-cream-edge aria-expanded:bg-cream-deep",
+          "bg-cream-deep text-cocoa hover:bg-cream-edge aria-expanded:bg-cream-deep",
         ghost:
           "border-transparent bg-transparent text-cocoa hover:bg-cream-deep",
         destructive: "bg-card text-cocoa hover:bg-cream-deep",
