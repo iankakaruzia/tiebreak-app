@@ -31,7 +31,8 @@
   --color-tint-butter-soft: #f6e0a4;
   --color-tint-lilac: #e3d2f2;
 
-  --font-display: var(--font-gabarito, "Gabarito"), system-ui, -apple-system, sans-serif;
+  --font-display:
+    var(--font-gabarito, "Gabarito"), system-ui, -apple-system, sans-serif;
   --font-body: var(--font-karla, "Karla"), system-ui, -apple-system, sans-serif;
   --text-xs: 0.8125rem;
   --text-sm: 0.875rem;
@@ -110,7 +111,8 @@
 
 @theme inline {
   --font-sans: var(--font-karla, "Karla"), system-ui, -apple-system, sans-serif;
-  --font-display: var(--font-gabarito, "Gabarito"), system-ui, -apple-system, sans-serif;
+  --font-display:
+    var(--font-gabarito, "Gabarito"), system-ui, -apple-system, sans-serif;
   --font-body: var(--font-karla, "Karla"), system-ui, -apple-system, sans-serif;
   --color-cream: #faf2e3;
   --color-cream-deep: #f0e3c9;
@@ -208,27 +210,26 @@
     text-wrap: pretty;
   }
 
-  :is(button, a, input, textarea, select, [tabindex]):focus-visible {
-    outline: var(--focus-ring);
-    outline-offset: var(--focus-ring-offset);
-    box-shadow: none;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    *,
-    *::before,
-    *::after {
-      animation-duration: 0.01ms !important;
-      animation-iteration-count: 1 !important;
-      scroll-behavior: auto !important;
-      transition-duration: 0.01ms !important;
-    }
-  }
-
   :where(h1, h2, h3, h4) {
     font-family: var(--font-display);
     font-weight: var(--font-extrabold);
     text-wrap: pretty;
+  }
+}
+
+:is(button, a, input, textarea, select, [tabindex]):focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+  box-shadow: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none;
+    scroll-behavior: auto;
+    transition: none;
   }
 }
 
