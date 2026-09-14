@@ -8,6 +8,8 @@ Tiebreak is a **Product Challenge** on [Frontend Mentor](https://www.frontendmen
 
 | File | Contents |
 |------|----------|
+| `docs/FEATURES.md` | Slice board — status, Now, locked decisions |
+| `docs/design_handoff_tiebreak/README.md` | Visual source of truth (HTML prototypes, not the PNGs) |
 | `spec/product-definition.md` | What, who, why — the problem it solves in the group chat |
 | `spec/core-requirements.md` | 10 Core + 4 Stretch features with acceptance criteria |
 | `spec/design-challenges.md` | 3 experiences the developer designs (the voter's side, the reveal, first run) |
@@ -27,6 +29,17 @@ Most of Tiebreak is approachable CRUD, but two things carry the challenge and de
 
 1. **The poll state machine, enforced server-side**: open → settled → reopened, suggestions moving pending → approved/declined, and votes that are final. The server is the referee: a closed poll rejects votes no matter what the UI shows, casting is idempotent per voter token, and reopening is an explicit, confirmed act. See `spec/technical-requirements.md`.
 2. **Honest live results at small vote counts**: 7 votes is a normal poll here, so percentages alone mislead. Per-voter tallies, counts beside every percentage, bars relative to the leader, and ties stated in words are all requirements. See `guidance/patterns.md` and the data-viz rules in the brand kit.
+
+## Tracking
+
+Board = status (`docs/FEATURES.md`). Spec = behavior. Handoff = pixels.
+
+1. Status lives in `docs/FEATURES.md`. Specs and handoff are not the board.
+2. Do one thing: the slice marked **Now**.
+3. Read only that slice’s spec headings and named handoff HTML. Do not load the whole `spec/` or `docs/design_handoff_tiebreak/` folder.
+4. Do not use Linear, GitHub Projects, or `gh project`.
+5. When the slice is done, check the box and move **Now** to the next unchecked core slice.
+6. Design values in the handoff win over shadcn defaults (radius, borders, tangerine-once).
 
 ## Collaboration
 
