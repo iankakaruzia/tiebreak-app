@@ -15,6 +15,10 @@ This project was created with [Better-T-Stack](https://github.com/AmanVarshney01
 - **Biome** - Linting and formatting
 - **Turborepo** - Optimized monorepo build system
 
+## Authentication and Access
+
+Tiebreak uses Google OAuth only for creators, with sessions that persist through Better Auth. The `/dashboard` is creator-only. Shared vote and result URLs use an unguessable poll link rather than requiring voter accounts. The casual voter identity/token model belongs to the later voting slice and is not changed here.
+
 ## Getting Started
 
 First, install the dependencies:

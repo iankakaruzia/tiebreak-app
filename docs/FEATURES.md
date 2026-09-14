@@ -1,7 +1,7 @@
 # Tiebreak board
 
-Now: **F1 Google auth**
-Next: F2 Schema and seed
+Now: **F2 Schema and seed**
+Next: F3 Landing and guest
 Blocked: none
 
 Board = status. Spec = behavior. Handoff = pixels.
@@ -25,7 +25,7 @@ WCAG 2.2 AA applies to every slice. Differentiators stay off this board.
   Spec: tokens · Screens: —
   Notes: Port `starter/tokens.css` and handoff tokens into `packages/ui`. Gabarito + Karla, paper grain, wordmark, pill buttons, 3px teal focus.
 
-- [ ] **F1 Google auth**
+- [x] **F1 Google auth**
   Spec: C2 · Screens: 02, 03
   Notes: Better Auth Google only; remove email/password; official G mark. Sessions persist. `/dashboard` protected. Vote URLs never require auth. Logout.
 
