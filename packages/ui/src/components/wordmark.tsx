@@ -23,7 +23,7 @@ function Wordmark({ className, markClassName, ...props }: WordmarkProps) {
         viewBox="0 0 28 28"
       >
         <circle
-          className={cn("fill-tangerine stroke-cocoa", markClassName)}
+          className={cn("fill-cocoa stroke-cocoa", markClassName)}
           cx="14"
           cy="14"
           r="11.75"
