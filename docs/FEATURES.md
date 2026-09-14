@@ -1,7 +1,7 @@
 # Tiebreak board
 
-Now: **F0 Design system**
-Next: F1 Google auth
+Now: **F1 Google auth**
+Next: F2 Schema and seed
 Blocked: none
 
 Board = status. Spec = behavior. Handoff = pixels.
@@ -21,7 +21,7 @@ WCAG 2.2 AA applies to every slice. Differentiators stay off this board.
 
 ## Core
 
-- [ ] **F0 Design system**
+- [x] **F0 Design system**
   Spec: tokens · Screens: —
   Notes: Port `starter/tokens.css` and handoff tokens into `packages/ui`. Gabarito + Karla, paper grain, wordmark, pill buttons, 3px teal focus.
 

@@ -66,6 +66,8 @@ Import shared components like this:
 import { Button } from "@tiebreak-app/ui/components/button";
 ```
 
+Tiebreak's shared visual contract is owned by `packages/ui/src/styles/globals.css` and the primitives beside it. The cream tabletop, cocoa outlines, Gabarito/Karla pairing, inset-only button press, and 3px teal focus ring are intentional handoff values rather than shadcn defaults. Tangerine is reserved for one semantic object per screen; later feature slices choose that object.
+
 ### Add app-specific blocks
 
 If you want to add app-specific blocks instead of shared primitives, run the shadcn CLI from `apps/web`.
