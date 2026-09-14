@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<title>Pizza night: tied · Tiebreak</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="" />
+<link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@500;600;700;800;900&family=Karla:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  html, body { margin: 0; padding: 0; background: #FAF2E3; }
+  body { font-family: Karla, system-ui, sans-serif; color: #38261A; -webkit-font-smoothing: antialiased; }
+  * { box-sizing: border-box; }
+  a { color: #B93E1E; text-decoration: none; }
+  a:hover { color: #38261A; text-decoration: underline; }
+  button:focus-visible, a:focus-visible { outline: 3px solid #1F7367; outline-offset: 2px; }
+  @media (forced-colors: active), print { .om-grain { display: none !important; } }
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #FAF2E3; position: relative;">
+  <div class="om-grain" aria-hidden="true" style="position: fixed; inset: 0; pointer-events: none; z-index: 50; opacity: 0.04; mix-blend-mode: multiply; background-image: url(&quot;data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/></filter><rect width='120' height='120' filter='url(%23n)'/></svg>&quot;);"></div>
+
+  <div style="width: 100%; max-width: 375px; margin: 0 auto; min-height: 100vh; display: flex; flex-direction: column;">
+    <header style="padding: 18px 20px 0; display: flex; align-items: center; gap: 8px;">
+      <span aria-hidden="true" style="width: 22px; height: 22px; border-radius: 999px; background: #38261A; display: flex; align-items: center; justify-content: center; flex: none;">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#FAF2E3" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13l5 5L20 6" /></svg>
+      </span>
+      <span style="font: 800 1.1875rem/1 Gabarito, system-ui, sans-serif; letter-spacing: -0.02em;">tiebreak</span>
+      <span style="margin-left: auto; display: inline-flex; align-items: center; gap: 7px; background: #F0E3C9; border-radius: 999px; padding: 6px 13px; font: 800 0.75rem Gabarito, sans-serif; text-transform: uppercase; letter-spacing: 0.06em; color: #5C4733;">
+        <span aria-hidden="true" style="width: 7px; height: 7px; border-radius: 999px; background: #A5937E; flex: none;"></span>
+        Settled
+      </span>
+    </header>
+
+    <main style="flex: 1; padding: 16px 20px 22px;">
+      <p style="margin: 0; font: 700 0.9375rem Karla, sans-serif; color: #77614C;">Pizza night: what are we ordering?</p>
+      <h1 style="margin: 8px 0 0; font: 800 2rem/1.08 Gabarito, system-ui, sans-serif; letter-spacing: -0.02em; text-wrap: pretty; text-shadow: 0.045em 0.045em 0 #F3C64F;">Tied at 4 votes each.</h1>
+      <p style="margin: 12px 0 0; font: 400 1rem/1.5 Karla, sans-serif; color: #77614C; text-wrap: pretty;">Detroit-style and Pepperoni finished level. Nobody wins this one — somebody’s going to have to flip a coin or order both.</p>
+
+      <section aria-label="Tied options" style="margin-top: 20px; display: grid; gap: 12px;">
+        <sc-for list="{{ tied }}" as="opt" hint-placeholder-count="2">
+          <article style="background: #F3C64F; border: 2.5px solid #38261A; border-radius: 22px; padding: 18px;">
+            <p style="margin: 0; display: inline-flex; align-items: center; background: #FFFBF2; border: 2px solid #38261A; border-radius: 999px; padding: 4px 13px; font: 800 0.75rem Gabarito, sans-serif; text-transform: uppercase; letter-spacing: 0.06em; color: #38261A;">Tied</p>
+            <h2 style="margin: 12px 0 0; font: 800 1.5rem/1.14 Gabarito, sans-serif; text-wrap: pretty;">{{ opt.name }}</h2>
+            <p style="margin: 10px 0 0; font: 800 1rem Karla, sans-serif; font-variant-numeric: tabular-nums;">4 of 11 votes · 36%</p>
+            <div style="margin-top: 14px; padding-top: 14px; border-top: 2px dashed rgba(56, 38, 26, 0.35);">
+              <p style="margin: 0 0 10px; font: 800 0.75rem Gabarito, sans-serif; text-transform: uppercase; letter-spacing: 0.06em; color: #5C4733;">Backed by</p>
+              <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 7px;">
+                <sc-for list="{{ opt.voters }}" as="voter" hint-placeholder-count="4">
+                  <li style="{{ voter.chipStyle }}">
+                    <span aria-hidden="true" style="{{ voter.avatarStyle }}"></span>
+                    {{ voter.name }}
+                  </li>
+                </sc-for>
+              </ul>
+            </div>
+          </article>
+        </sc-for>
+      </section>
+
+      <section aria-label="Full results" style="margin-top: 14px; background: #FFFBF2; border: 2.5px solid #38261A; border-radius: 22px; padding: 4px 18px;">
+        <ul style="list-style: none; margin: 0; padding: 0;">
+          <sc-for list="{{ pack }}" as="row" hint-placeholder-count="2">
+            <li style="{{ row.liStyle }}">
+              <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 12px;">
+                <p style="margin: 0; font: 800 1rem/1.25 Karla, sans-serif; text-wrap: pretty;">{{ row.name }}</p>
+                <p style="margin: 0; flex: none; font: 700 0.8125rem Karla, sans-serif; color: #77614C; font-variant-numeric: tabular-nums;">{{ row.votes }}</p>
+              </div>
+              <sc-if value="{{ row.suggested }}" hint-placeholder-val="{{ false }}">
+                <p style="margin: 6px 0 0; font: 500 0.875rem Karla, sans-serif; color: #77614C;">Suggested by Jonah</p>
+              </sc-if>
+              <div aria-hidden="true" style="margin-top: 10px; height: 11px; border-radius: 999px; background: #F0E3C9; overflow: hidden;">
+                <div style="{{ row.fillStyle }}"></div>
+              </div>
+              <ul style="list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 7px;">
+                <sc-for list="{{ row.voters }}" as="voter" hint-placeholder-count="2">
+                  <li style="{{ voter.chipStyle }}">
+                    <span aria-hidden="true" style="{{ voter.avatarStyle }}"></span>
+                    {{ voter.name }}
+                  </li>
+                </sc-for>
+              </ul>
+            </li>
+          </sc-for>
+        </ul>
+      </section>
+
+      <p style="margin: 16px 0 0; font: 400 0.9375rem/1.5 Karla, sans-serif; color: #77614C; text-wrap: pretty;">11 votes in. Closed today at 7:00 PM by Morgan.</p>
+
+      <div style="margin-top: 18px; display: flex; flex-direction: column; gap: 10px;">
+        <button type="button" onClick="{{ copyResult }}" style="width: 100%; min-height: 52px; font: 800 1rem Gabarito, system-ui, sans-serif; color: #FFF7EA; background: #E2542C; border: 2.5px solid #38261A; border-radius: 999px; padding: 14px 20px; cursor: pointer; box-shadow: inset 0 -3px 0 rgba(56, 38, 26, 0.4); display: inline-flex; align-items: center; justify-content: center; gap: 9px;" style-hover="background: #D24A22;" style-active="transform: translateY(1.5px); box-shadow: none;">
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFF7EA" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="12" rx="2.5" /><path d="M15 5.5A2.5 2.5 0 0012.5 3h-6A3.5 3.5 0 003 6.5v8" /></svg>
+          Copy result
+        </button>
+        <sc-if value="{{ isCreator }}" hint-placeholder-val="{{ true }}">
+          <button type="button" style="width: 100%; min-height: 48px; font: 700 0.9375rem Karla, sans-serif; color: #38261A; background: #FFFBF2; border: 2.5px solid #38261A; border-radius: 999px; padding: 13px 20px; cursor: pointer;" style-hover="background: #F0E3C9;" style-active="transform: translateY(1.5px);">Reopen voting</button>
+        </sc-if>
+      </div>
+
+      <p role="status" style="margin: 10px 0 0; min-height: 1.25rem; text-align: center; font: 700 0.875rem Karla, sans-serif; color: #1F7367;">{{ copyStatus }}</p>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:375,&quot;height&quot;:1040},&quot;isCreator&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;States&quot;}}">
+class Component extends DCLogic {
+  state = { copyStatus: "" };
+
+  chip(v, onButter) {
+    return {
+      name: v.name,
+      chipStyle: {
+        display: "inline-flex",
+        alignItems: "center",
+        gap: "7px",
+        padding: "4px 13px 4px 4px",
+        borderRadius: "999px",
+        background: onButter ? "#FFFBF2" : "#FAF2E3",
+        border: onButter ? "1.5px solid #38261A" : "1.5px solid #E3D3B8",
+        font: "700 0.8125rem Karla, sans-serif",
+        color: "#38261A",
+      },
+      avatarStyle: {
+        display: "block",
+        width: "22px",
+        height: "22px",
+        flex: "none",
+        borderRadius: "999px",
+        border: "1.8px solid #38261A",
+        backgroundColor: `#${v.tint}`,
+        backgroundImage: `url("https://api.dicebear.com/9.x/micah/svg?seed=${v.seed}&backgroundColor=${v.tint}")`,
+        backgroundSize: "cover",
+        backgroundPosition: "center",
+      },
+    };
+  }
+
+  renderVals() {
+    const tiedRaw = [
+      { name: "Detroit-style from Emmy’s", voters: [
+        { name: "Priya", seed: "Priya", tint: "f8c9b9" },
+        { name: "Ada", seed: "Ada", tint: "cbe2d8" },
+        { name: "Theo", seed: "Theo", tint: "f6e0a4" },
+        { name: "Lena", seed: "Lena", tint: "e3d2f2" },
+      ] },
+      { name: "Pepperoni from Slice House", voters: [
+        { name: "Bo", seed: "Bo", tint: "cbe2d8" },
+        { name: "Noor", seed: "Noor", tint: "e3d2f2" },
+        { name: "Mo", seed: "Mo", tint: "f8c9b9" },
+        { name: "Rosa", seed: "Rosa", tint: "f6e0a4" },
+      ] },
+    ];
+
+    const packRaw = [
+      { name: "Veggie supreme from Nino’s", suggested: true, voters: [
+        { name: "Jonah", seed: "Jonah", tint: "e3d2f2" },
+        { name: "Sam", seed: "Sam", tint: "f6e0a4" },
+      ] },
+      { name: "Margherita from Lupa", suggested: false, voters: [
+        { name: "Kai", seed: "Kai", tint: "f6e0a4" },
+      ] },
+    ];
+
+    return {
+      isCreator: this.props.isCreator ?? true,
+      tied: tiedRaw.map((t) => ({ name: t.name, voters: t.voters.map((v) => this.chip(v, true)) })),
+      pack: packRaw.map((r, i) => ({
+        name: r.name,
+        suggested: r.suggested,
+        votes: r.voters.length === 1 ? "1 vote" : `${r.voters.length} votes`,
+        voters: r.voters.map((v) => this.chip(v, false)),
+        liStyle: { padding: "18px 0", borderBottom: i < packRaw.length - 1 ? "2px dashed #F0E3C9" : "none" },
+        fillStyle: { width: `${(r.voters.length / 4) * 100}%`, height: "100%", borderRadius: "999px", background: "#1F7367" },
+      })),
+      copyStatus: this.state.copyStatus,
+      copyResult: () => {
+        const text = "Pizza night: what are we ordering? → Tied at 4 votes each: Detroit-style from Emmy’s and Pepperoni from Slice House, out of 11 votes. tiebreak.test/p/pizza-night";
+        if (navigator.clipboard) navigator.clipboard.writeText(text).catch(() => {});
+        this.setState({ copyStatus: "Tie result copied" });
+      },
+    };
+  }
+}
+</script>
+</body>
+</html>

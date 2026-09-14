@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<title>Pizza night: the race · Tiebreak</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="" />
+<link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@500;600;700;800;900&family=Karla:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  html, body { margin: 0; padding: 0; background: #FAF2E3; }
+  body { font-family: Karla, system-ui, sans-serif; color: #38261A; -webkit-font-smoothing: antialiased; }
+  * { box-sizing: border-box; }
+  a { color: #B93E1E; text-decoration: none; }
+  a:hover { color: #38261A; text-decoration: underline; }
+  button:focus-visible, a:focus-visible { outline: 3px solid #1F7367; outline-offset: 2px; }
+  @media (forced-colors: active), print { .om-grain { display: none !important; } }
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #FAF2E3; position: relative;">
+  <div class="om-grain" aria-hidden="true" style="position: fixed; inset: 0; pointer-events: none; z-index: 50; opacity: 0.04; mix-blend-mode: multiply; background-image: url(&quot;data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/></filter><rect width='120' height='120' filter='url(%23n)'/></svg>&quot;);"></div>
+
+  <div style="width: 100%; max-width: 375px; margin: 0 auto; min-height: 100vh; display: flex; flex-direction: column;">
+    <header style="padding: 18px 20px 0; display: flex; align-items: center; gap: 8px;">
+      <span aria-hidden="true" style="width: 22px; height: 22px; border-radius: 999px; background: #E2542C; border: 2.4px solid #38261A; display: flex; align-items: center; justify-content: center; flex: none;">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#FFF7EA" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13l5 5L20 6" /></svg>
+      </span>
+      <span style="font: 800 1.1875rem/1 Gabarito, system-ui, sans-serif; letter-spacing: -0.02em;">tiebreak</span>
+    </header>
+
+    <main style="flex: 1; padding: 14px 20px 20px;">
+      <section aria-live="polite" style="background: #CBE2D8; border: 2.5px solid #38261A; border-radius: 22px; padding: 16px 18px; display: flex; align-items: center; gap: 14px;">
+        <span aria-hidden="true" style="width: 34px; height: 34px; flex: none; border-radius: 999px; background: #1F7367; border: 2.5px solid #38261A; display: flex; align-items: center; justify-content: center;">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#FAF2E3" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13l5 5L20 6" /></svg>
+        </span>
+        <div>
+          <p style="margin: 0; font: 800 1.0625rem Karla, sans-serif;">Vote counted, Sam</p>
+          <p style="margin: 3px 0 0; font: 500 0.875rem Karla, sans-serif; color: #38261A;">You picked Pepperoni from Slice House</p>
+        </div>
+      </section>
+
+      <h1 style="margin: 22px 0 0; font: 800 1.75rem/1.1 Gabarito, system-ui, sans-serif; letter-spacing: -0.02em; text-wrap: pretty; text-shadow: 0.045em 0.045em 0 #F3C64F;">Pizza night: what are we ordering?</h1>
+
+      <div style="margin-top: 12px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+        <p style="margin: 0; display: inline-flex; align-items: center; gap: 7px; font: 700 0.8125rem Karla, sans-serif; color: #77614C;">
+          <span aria-hidden="true" style="width: 12px; height: 12px; border-radius: 999px; border: 2px solid #1F7367; display: inline-flex; align-items: center; justify-content: center; flex: none;"><span style="width: 5px; height: 5px; border-radius: 999px; background: #1F7367;"></span></span>
+          Live · <strong style="font-weight: 800; color: #38261A; font-variant-numeric: tabular-nums;">11 votes</strong> in
+        </p>
+        <p style="margin: 0; font: 700 0.8125rem Karla, sans-serif; color: #77614C;">Closes today 7:00 PM</p>
+      </div>
+
+      <section aria-label="Leading option" style="margin-top: 18px; position: relative; background: #E2542C; border: 2.5px solid #38261A; border-radius: 22px; padding: 18px; overflow: hidden;">
+        <p style="margin: 0; display: inline-flex; align-items: center; background: #F3C64F; border: 2px solid #38261A; border-radius: 999px; padding: 4px 12px; font: 800 0.75rem Gabarito, sans-serif; text-transform: uppercase; letter-spacing: 0.06em; color: #38261A;">In the lead</p>
+        <h2 style="margin: 12px 0 0; font: 800 1.5rem/1.14 Gabarito, sans-serif; color: #FFF7EA; text-wrap: pretty;">Detroit-style from Emmy’s</h2>
+        <p style="margin: 10px 0 0; display: inline-flex; align-items: center; gap: 8px; background: rgba(56, 38, 26, 0.35); border-radius: 999px; padding: 4px 12px 4px 5px; font: 700 0.8125rem Karla, sans-serif; color: #FFF7EA;">
+          <span aria-hidden="true" style="{{ priyaStyle }}"></span>
+          Suggested by Priya
+        </p>
+        <div style="margin-top: 16px; display: flex; align-items: flex-end; justify-content: space-between; gap: 12px;">
+          <p style="margin: 0; font: 900 2.75rem/0.9 Gabarito, sans-serif; color: #FFF7EA; font-variant-numeric: tabular-nums;">45<span style="font-size: 1.125rem; font-weight: 800; vertical-align: top; line-height: 1;">%</span></p>
+          <p style="margin: 0 0 4px; text-align: right; font: 700 0.8125rem/1.45 Karla, sans-serif; color: #FFF7EA; font-variant-numeric: tabular-nums;"><strong style="font-weight: 800;">5 of 11 votes</strong><br />ahead by 2</p>
+        </div>
+        <div aria-hidden="true" style="margin-top: 14px; display: flex; gap: 4px;">
+          <sc-for list="{{ ticks }}" as="tick" hint-placeholder-count="11">
+            <span style="{{ tick.style }}"></span>
+          </sc-for>
+        </div>
+      </section>
+
+      <section aria-label="Other options" style="margin-top: 14px; background: #FFFBF2; border: 2.5px solid #38261A; border-radius: 22px; padding: 4px 18px;">
+        <ul style="list-style: none; margin: 0; padding: 0;">
+          <sc-for list="{{ pack }}" as="row" hint-placeholder-count="3">
+            <li style="{{ row.liStyle }}">
+              <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 12px;">
+                <p style="margin: 0; font: 800 1rem/1.25 Karla, sans-serif; text-wrap: pretty;">{{ row.name }}</p>
+                <p style="margin: 0; flex: none; font: 800 1.125rem Gabarito, sans-serif; font-variant-numeric: tabular-nums;">{{ row.pct }}</p>
+              </div>
+              <div style="margin-top: 10px; display: flex; align-items: center; gap: 12px;">
+                <div aria-hidden="true" style="flex: 1; height: 11px; border-radius: 999px; background: #F0E3C9; overflow: hidden;">
+                  <div style="{{ row.fillStyle }}"></div>
+                </div>
+                <p style="margin: 0; flex: none; font: 700 0.8125rem Karla, sans-serif; color: #77614C; font-variant-numeric: tabular-nums;">{{ row.votes }}</p>
+              </div>
+              <sc-if value="{{ row.mine }}" hint-placeholder-val="{{ false }}">
+                <p style="margin: 10px 0 0; display: inline-flex; align-items: center; gap: 6px; background: #CBE2D8; border-radius: 999px; padding: 4px 12px; font: 800 0.75rem Gabarito, sans-serif; text-transform: uppercase; letter-spacing: 0.06em;">
+                  <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#1F7367" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13l5 5L20 6" /></svg>
+                  Your vote
+                </p>
+              </sc-if>
+            </li>
+          </sc-for>
+        </ul>
+      </section>
+
+      <p style="margin: 18px 0 0; font: 400 0.9375rem/1.5 Karla, sans-serif; color: #77614C; text-wrap: pretty;">Who backed what stays hidden until voting closes. Then the whole board opens up.</p>
+
+      <div style="margin-top: 18px; display: flex; flex-direction: column; gap: 10px;">
+        <button type="button" onClick="{{ copyLink }}" style="width: 100%; min-height: 52px; font: 800 1rem Gabarito, system-ui, sans-serif; color: #FAF2E3; background: #38261A; border: 2.5px solid #38261A; border-radius: 999px; padding: 14px 20px; cursor: pointer; box-shadow: inset 0 -3px 0 rgba(0,0,0,0.35); display: inline-flex; align-items: center; justify-content: center; gap: 9px;" style-active="transform: translateY(1.5px); box-shadow: none;">
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FAF2E3" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="12" rx="2.5" /><path d="M15 5.5A2.5 2.5 0 0012.5 3h-6A3.5 3.5 0 003 6.5v8" /></svg>
+          Copy link · nudge the stragglers
+        </button>
+        <sc-if value="{{ suggestionsOn }}" hint-placeholder-val="{{ true }}">
+          <button type="button" style="width: 100%; min-height: 48px; font: 700 0.9375rem Karla, sans-serif; color: #38261A; background: #FFFBF2; border: 2.5px solid #38261A; border-radius: 999px; padding: 13px 20px; cursor: pointer;" style-hover="background: #F0E3C9;" style-active="transform: translateY(1.5px);">Suggest something else</button>
+        </sc-if>
+      </div>
+
+      <p role="status" style="margin: 10px 0 0; min-height: 1.25rem; text-align: center; font: 700 0.875rem Karla, sans-serif; color: #1F7367;">{{ copyStatus }}</p>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:375,&quot;height&quot;:940},&quot;suggestionsOn&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;States&quot;}}">
+class Component extends DCLogic {
+  state = { copyStatus: "" };
+
+  renderVals() {
+    const ticks = Array.from({ length: 11 }, (_, i) => ({
+      style: { flex: 1, height: "12px", borderRadius: "3px", background: i < 5 ? "#F3C64F" : "#B93E1E" },
+    }));
+
+    const rows = [
+      { name: "Pepperoni from Slice House", votes: 3, pct: "27%", mine: true },
+      { name: "Veggie supreme from Nino’s", votes: 2, pct: "18%", mine: false },
+      { name: "Margherita from Lupa", votes: 1, pct: "9%", mine: false },
+    ];
+
+    const pack = rows.map((r, i) => ({
+      name: r.name,
+      pct: r.pct,
+      mine: r.mine,
+      votes: r.votes === 1 ? "1 vote" : `${r.votes} votes`,
+      liStyle: {
+        padding: "18px 0",
+        borderBottom: i < rows.length - 1 ? "2px dashed #F0E3C9" : "none",
+      },
+      fillStyle: {
+        width: `${(r.votes / 5) * 100}%`,
+        height: "100%",
+        borderRadius: "999px",
+        background: "#1F7367",
+      },
+    }));
+
+    return {
+      ticks,
+      pack,
+      suggestionsOn: this.props.suggestionsOn ?? true,
+      copyStatus: this.state.copyStatus,
+      priyaStyle: {
+        display: "block",
+        width: "22px",
+        height: "22px",
+        borderRadius: "999px",
+        border: "1.8px solid #38261A",
+        backgroundColor: "#f8c9b9",
+        backgroundImage: 'url("https://api.dicebear.com/9.x/micah/svg?seed=Priya&backgroundColor=f8c9b9")',
+        backgroundSize: "cover",
+        backgroundPosition: "center",
+      },
+      copyLink: () => {
+        if (navigator.clipboard) navigator.clipboard.writeText("https://tiebreak.test/p/pizza-night").catch(() => {});
+        this.setState({ copyStatus: "Link copied" });
+      },
+    };
+  }
+}
+</script>
+</body>
+</html>

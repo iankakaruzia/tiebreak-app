@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<title>Pizza night: live results · Tiebreak</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="" />
+<link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@500;600;700;800;900&family=Karla:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  html, body { margin: 0; padding: 0; background: #FAF2E3; }
+  body { font-family: Karla, system-ui, sans-serif; color: #38261A; -webkit-font-smoothing: antialiased; }
+  * { box-sizing: border-box; }
+  a { color: #B93E1E; text-decoration: none; }
+  a:hover { color: #38261A; text-decoration: underline; }
+  button:focus-visible, a:focus-visible { outline: 3px solid #1F7367; outline-offset: 2px; }
+  @media (forced-colors: active), print { .om-grain { display: none !important; } }
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #FAF2E3; position: relative;">
+  <div class="om-grain" aria-hidden="true" style="position: fixed; inset: 0; pointer-events: none; z-index: 50; opacity: 0.04; mix-blend-mode: multiply; background-image: url(&quot;data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/></filter><rect width='120' height='120' filter='url(%23n)'/></svg>&quot;);"></div>
+
+  <a href="#main" style="position: absolute; left: -9999px; top: 0; background: #FFFBF2; border: 2.5px solid #38261A; border-radius: 999px; padding: 10px 18px; font: 700 0.875rem Karla, sans-serif;" style-focus="left: 16px; top: 12px; z-index: 60;">Skip to results</a>
+
+  <nav style="height: 4.75rem; display: flex; align-items: center; padding: 0 32px;">
+    <div style="width: 100%; max-width: 72.5rem; margin: 0 auto; display: flex; align-items: center; gap: 28px;">
+      <div style="display: flex; align-items: center; gap: 10px;">
+        <span aria-hidden="true" style="width: 26px; height: 26px; border-radius: 999px; background: #E2542C; border: 2.4px solid #38261A; display: flex; align-items: center; justify-content: center;">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#FFF7EA" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13l5 5L20 6" /></svg>
+        </span>
+        <span style="font: 800 1.5rem/1 Gabarito, system-ui, sans-serif; letter-spacing: -0.02em;">tiebreak</span>
+      </div>
+      <div style="display: flex; align-items: center; gap: 6px;">
+        <span aria-current="page" style="font: 700 0.9375rem Karla, sans-serif; padding: 9px 18px; border-radius: 999px; background: #F0E3C9;">My polls</span>
+        <a href="#main" style="font: 700 0.9375rem Karla, sans-serif; padding: 9px 18px; border-radius: 999px; color: #77614C;" style-hover="background: #F0E3C9; color: #38261A; text-decoration: none;">Closed</a>
+      </div>
+      <div style="margin-left: auto; display: flex; align-items: center; gap: 14px;">
+        <button type="button" style="display: inline-flex; align-items: center; gap: 8px; font: 700 0.9375rem Karla, sans-serif; color: #38261A; background: #FFFBF2; border: 2.5px solid #38261A; border-radius: 999px; padding: 11px 20px; cursor: pointer;" style-hover="background: #F0E3C9;" style-active="transform: translateY(1.5px);">
+          <span aria-hidden="true" style="font: 800 1.125rem/0.6 Gabarito, sans-serif;">+</span> New poll
+        </button>
+        <img src="https://api.dicebear.com/9.x/micah/svg?seed=Morgan&amp;backgroundColor=cbe2d8" alt="Morgan" width="40" height="40" style="width: 40px; height: 40px; border-radius: 999px; border: 2.5px solid #38261A; display: block; background: #CBE2D8;" />
+      </div>
+    </div>
+  </nav>
+
+  <main id="main" style="max-width: 50rem; margin: 0 auto; padding: 28px 32px 80px;">
+    <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px;">
+      <span style="display: inline-flex; align-items: center; gap: 8px; background: #CBE2D8; border-radius: 999px; padding: 8px 16px; font: 800 0.8125rem Gabarito, sans-serif; text-transform: uppercase; letter-spacing: 0.06em;">
+        <span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 999px; background: #1F7367;"></span>Voting open
+      </span>
+      <span style="display: inline-flex; align-items: center; gap: 8px; background: #FFFBF2; border: 1.5px solid #A5937E; border-radius: 999px; padding: 8px 16px; font: 700 0.8125rem Karla, sans-serif; color: #38261A;">
+        <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#77614C" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9" /><path d="M12 7.5V12l3.5 2" /></svg>
+        Closes today at <strong style="font-weight: 800; font-variant-numeric: tabular-nums;">7:00 PM</strong>
+      </span>
+    </div>
+
+    <h1 style="margin: 18px 0 0; font: 800 3.25rem/1.06 Gabarito, system-ui, sans-serif; letter-spacing: -0.02em; text-wrap: pretty; text-shadow: 0.045em 0.045em 0 #F3C64F;">Pizza night: what are we ordering?</h1>
+
+    <div style="margin-top: 16px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+      <div style="display: flex; align-items: center;" aria-hidden="true">
+        <sc-for list="{{ crew }}" as="face" hint-placeholder-count="4">
+          <span style="{{ face.style }}"></span>
+        </sc-for>
+      </div>
+      <p style="margin: 0; font: 400 0.9375rem Karla, sans-serif; color: #77614C;"><strong style="font-weight: 800; color: #38261A; font-variant-numeric: tabular-nums;">11 of your crew</strong> voted · last one 2 min ago</p>
+    </div>
+
+    <section aria-label="Leading option" style="margin-top: 30px; position: relative; background: #E2542C; border: 2.5px solid #38261A; border-radius: 22px; padding: 24px; overflow: hidden;">
+      <div aria-hidden="true" style="position: absolute; top: 0; right: 0; width: 128px; height: 128px; overflow: hidden;">
+        <div style="position: absolute; top: 27px; right: -34px; width: 190px; transform: rotate(45deg); background: #F3C64F; border-top: 2.5px solid #38261A; border-bottom: 2.5px solid #38261A; text-align: center; padding: 6px 0; font: 800 0.8125rem Gabarito, sans-serif; text-transform: uppercase; letter-spacing: 0.06em; color: #38261A;">In the lead</div>
+      </div>
+      <h2 style="margin: 0; max-width: 78%; font: 800 1.875rem/1.15 Gabarito, sans-serif; color: #FFF7EA; text-wrap: pretty;">Detroit-style from Emmy’s</h2>
+      <p style="margin: 14px 0 0; display: inline-flex; align-items: center; gap: 8px; background: rgba(56, 38, 26, 0.35); border-radius: 999px; padding: 5px 14px 5px 6px; font: 700 0.875rem Karla, sans-serif; color: #FFF7EA;">
+        <img src="https://api.dicebear.com/9.x/micah/svg?seed=Priya&amp;backgroundColor=f8c9b9" alt="" width="24" height="24" style="width: 24px; height: 24px; border-radius: 999px; border: 1.8px solid #38261A; display: block; background: #f8c9b9;" />
+        Suggested by Priya
+      </p>
+      <div style="margin-top: 20px; display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; flex-wrap: wrap;">
+        <p style="margin: 0; font: 900 3.625rem/0.9 Gabarito, sans-serif; color: #FFF7EA; font-variant-numeric: tabular-nums;">45<span style="font-size: 1.3125rem; font-weight: 800; vertical-align: top; line-height: 1;">%</span></p>
+        <p style="margin: 0 0 6px; background: rgba(56, 38, 26, 0.35); border-radius: 999px; padding: 8px 16px; font: 700 0.875rem Karla, sans-serif; color: #FFF7EA; font-variant-numeric: tabular-nums;"><strong style="font-weight: 800;">5 of 11 votes</strong> · ahead by 2</p>
+      </div>
+      <div aria-hidden="true" style="margin-top: 16px; display: flex; gap: 6px;">
+        <sc-for list="{{ ticks }}" as="tick" hint-placeholder-count="11">
+          <span style="flex: 1; height: 14px; border-radius: 4px; background: {{ tick.fill }};"></span>
+        </sc-for>
+      </div>
+    </section>
+
+    <section aria-label="Other options" style="margin-top: 20px; background: #FFFBF2; border: 2.5px solid #38261A; border-radius: 22px; padding: 6px 24px;">
+      <ul style="list-style: none; margin: 0; padding: 0;">
+        <li style="display: flex; align-items: center; gap: 24px; padding: 22px 0; border-bottom: 2px dashed #F0E3C9;">
+          <div style="flex: 1; min-width: 0;">
+            <p style="margin: 0; font: 800 1.0625rem Karla, sans-serif; text-wrap: pretty;">Pepperoni from Slice House</p>
+          </div>
+          <div aria-hidden="true" style="width: 200px; height: 12px; border-radius: 999px; background: #F0E3C9; overflow: hidden; flex: none;">
+            <div style="width: 60%; height: 100%; border-radius: 999px; background: #1F7367;"></div>
+          </div>
+          <p style="margin: 0; width: 118px; flex: none; text-align: right; font-variant-numeric: tabular-nums;"><span style="font: 800 1.3125rem Gabarito, sans-serif;">27%</span> <span style="font: 700 0.875rem Karla, sans-serif; color: #77614C;">3 votes</span></p>
+        </li>
+        <li style="display: flex; align-items: center; gap: 24px; padding: 22px 0; border-bottom: 2px dashed #F0E3C9;">
+          <div style="flex: 1; min-width: 0;">
+            <p style="margin: 0; font: 800 1.0625rem Karla, sans-serif; text-wrap: pretty;">Veggie supreme from Nino’s</p>
+            <p style="margin: 6px 0 0; display: flex; align-items: center; gap: 7px; font: 500 0.875rem Karla, sans-serif; color: #77614C;">
+              <img src="https://api.dicebear.com/9.x/micah/svg?seed=Jonah&amp;backgroundColor=e3d2f2" alt="" width="20" height="20" style="width: 20px; height: 20px; border-radius: 999px; border: 1.5px solid #38261A; display: block; background: #e3d2f2;" />
+              Suggested by Jonah
+            </p>
+          </div>
+          <div aria-hidden="true" style="width: 200px; height: 12px; border-radius: 999px; background: #F0E3C9; overflow: hidden; flex: none;">
+            <div style="width: 40%; height: 100%; border-radius: 999px; background: #1F7367;"></div>
+          </div>
+          <p style="margin: 0; width: 118px; flex: none; text-align: right; font-variant-numeric: tabular-nums;"><span style="font: 800 1.3125rem Gabarito, sans-serif;">18%</span> <span style="font: 700 0.875rem Karla, sans-serif; color: #77614C;">2 votes</span></p>
+        </li>
+        <li style="display: flex; align-items: center; gap: 24px; padding: 22px 0;">
+          <div style="flex: 1; min-width: 0;">
+            <p style="margin: 0; font: 800 1.0625rem Karla, sans-serif; text-wrap: pretty;">Margherita from Lupa</p>
+          </div>
+          <div aria-hidden="true" style="width: 200px; height: 12px; border-radius: 999px; background: #F0E3C9; overflow: hidden; flex: none;">
+            <div style="width: 20%; height: 100%; border-radius: 999px; background: #1F7367;"></div>
+          </div>
+          <p style="margin: 0; width: 118px; flex: none; text-align: right; font-variant-numeric: tabular-nums;"><span style="font: 800 1.3125rem Gabarito, sans-serif;">9%</span> <span style="font: 700 0.875rem Karla, sans-serif; color: #77614C;">1 vote</span></p>
+        </li>
+      </ul>
+    </section>
+
+    <div style="margin-top: 22px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;">
+      <p aria-live="polite" style="margin: 0; font: 800 1.0625rem Karla, sans-serif; font-variant-numeric: tabular-nums;">11 votes in — <span style="color: #B93E1E;">still anyone’s game</span></p>
+      <p style="margin: 0; display: inline-flex; align-items: center; gap: 9px; font: 500 0.9375rem Karla, sans-serif; color: #77614C;">
+        <span aria-hidden="true" style="width: 14px; height: 14px; border-radius: 999px; border: 2px solid #1F7367; display: inline-flex; align-items: center; justify-content: center;"><span style="width: 6px; height: 6px; border-radius: 999px; background: #1F7367;"></span></span>
+        Live — updates as votes land
+      </p>
+    </div>
+
+    <sc-if value="{{ showSuggestion }}" hint-placeholder-val="{{ true }}">
+      <section aria-label="Pending suggestion" style="margin-top: 22px; position: relative; background: #FFFBF2; border: 2.5px solid #38261A; border-radius: 22px; padding: 20px 24px;">
+        <span aria-hidden="true" style="position: absolute; top: -13px; left: 34px; width: 22px; height: 22px; background: #FFFBF2; border-left: 2.5px solid #38261A; border-top: 2.5px solid #38261A; transform: rotate(45deg); border-radius: 3px 0 0 0;"></span>
+        <div style="display: flex; align-items: center; gap: 18px; flex-wrap: wrap;">
+          <img src="https://api.dicebear.com/9.x/micah/svg?seed=Sam&amp;backgroundColor=f6e0a4" alt="" width="50" height="50" style="width: 50px; height: 50px; border-radius: 999px; border: 2.5px solid #38261A; display: block; background: #f6e0a4; flex: none;" />
+          <div style="flex: 1; min-width: 240px;">
+            <p style="margin: 0; font: 800 1.0625rem Karla, sans-serif;">Sam suggested: “Just order salads”</p>
+            <p style="margin: 5px 0 0; font: 400 0.9375rem Karla, sans-serif; color: #77614C; text-wrap: pretty;">Approve it and it joins with 0 votes — your call, house rules</p>
+          </div>
+          <div style="display: flex; align-items: center; gap: 10px; flex: none;">
+            <button type="button" style="font: 700 0.9375rem Karla, sans-serif; color: #FAF2E3; background: #1F7367; border: 2.5px solid #38261A; border-radius: 999px; padding: 12px 26px; cursor: pointer; box-shadow: inset 0 -2px 0 #14544B; min-height: 44px;" style-hover="background: #14544B;" style-active="transform: translateY(1.5px); box-shadow: none;">Add it</button>
+            <button type="button" style="font: 700 0.9375rem Karla, sans-serif; color: #38261A; background: #FFFBF2; border: 2.5px solid #38261A; border-radius: 999px; padding: 12px 22px; cursor: pointer; min-height: 44px;" style-hover="background: #F0E3C9;" style-active="transform: translateY(1.5px);">Not this time</button>
+          </div>
+        </div>
+      </section>
+    </sc-if>
+
+    <section aria-label="Share and close" style="margin-top: 30px; background: #F0E3C9; border-radius: 999px; padding: 14px 16px 14px 28px; display: flex; align-items: center; gap: 18px; flex-wrap: wrap;">
+      <p style="margin: 0; flex: 1; min-width: 220px; font: 400 0.9375rem Karla, sans-serif; color: #77614C; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">Anyone with the link can vote: <strong style="font-weight: 800; color: #38261A;">tiebreak.test/p/pizza-night</strong></p>
+      <div style="display: flex; align-items: center; gap: 10px; flex: none;">
+        <button type="button" style="font: 700 0.9375rem Karla, sans-serif; color: #38261A; background: #FFFBF2; border: 2.5px solid #38261A; border-radius: 999px; padding: 12px 24px; cursor: pointer; min-height: 44px;" style-hover="background: #FAF2E3;" style-active="transform: translateY(1.5px);">End voting</button>
+        <button type="button" onClick="{{ copyLink }}" style="display: inline-flex; align-items: center; gap: 9px; font: 700 0.9375rem Karla, sans-serif; color: #FAF2E3; background: #38261A; border: 2.5px solid #38261A; border-radius: 999px; padding: 12px 24px; cursor: pointer; box-shadow: inset 0 -2px 0 rgba(0,0,0,0.35); min-height: 44px;" style-active="transform: translateY(1.5px); box-shadow: none;">
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FAF2E3" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="12" rx="2.5" /><path d="M15 5.5A2.5 2.5 0 0012.5 3h-6A3.5 3.5 0 003 6.5v8" /></svg>
+          Copy link
+        </button>
+      </div>
+    </section>
+
+    <p role="status" style="margin: 12px 0 0; min-height: 1.25rem; font: 700 0.875rem Karla, sans-serif; color: #1F7367; padding-left: 28px;">{{ copyStatus }}</p>
+
+    <p style="margin: 6px 0 0; max-width: 32rem; padding-left: 28px; font: 400 0.875rem/1.5 Karla, sans-serif; color: #77614C; text-wrap: pretty;">Ending early isn’t final — you can reopen voting later if the crew changes its mind.</p>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;showSuggestion&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;States&quot;}}">
+class Component extends DCLogic {
+  state = { copyStatus: "" };
+  renderVals() {
+    const crew = [
+      { seed: "Priya", tint: "f8c9b9" },
+      { seed: "Ada", tint: "cbe2d8" },
+      { seed: "Kai", tint: "f6e0a4" },
+      { seed: "Noor", tint: "e3d2f2" },
+    ].map((f) => ({
+      style: {
+        display: "block",
+        width: "34px",
+        height: "34px",
+        borderRadius: "999px",
+        border: "2.5px solid #38261A",
+        marginLeft: "-10px",
+        backgroundColor: `#${f.tint}`,
+        backgroundImage: `url("https://api.dicebear.com/9.x/micah/svg?seed=${f.seed}&backgroundColor=${f.tint}")`,
+        backgroundSize: "cover",
+        backgroundPosition: "center",
+      },
+    }));
+    const filled = 5, total = 11;
+    const ticks = Array.from({ length: total }, (_, i) => ({ fill: i < filled ? "#F3C64F" : "#B93E1E" }));
+    return {
+      crew,
+      ticks,
+      copyStatus: this.state.copyStatus,
+      showSuggestion: this.props.showSuggestion ?? true,
+      copyLink: () => {
+        const url = "https://tiebreak.test/p/pizza-night";
+        if (navigator.clipboard) navigator.clipboard.writeText(url).catch(() => {});
+        this.setState({ copyStatus: "Link copied" });
+      },
+    };
+  }
+}
+</script>
+</body>
+</html>

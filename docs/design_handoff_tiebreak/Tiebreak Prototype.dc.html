@@ -1,0 +1,1171 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<title>Tiebreak — interactive prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="" />
+<link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@500;600;700;800;900&family=Karla:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  html, body { margin: 0; padding: 0; background: #FAF2E3; }
+  body { font-family: Karla, system-ui, sans-serif; color: #38261A; -webkit-font-smoothing: antialiased; }
+  * { box-sizing: border-box; }
+  a { color: #B93E1E; text-decoration: none; }
+  a:hover { color: #38261A; text-decoration: underline; }
+  button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid #1F7367; outline-offset: 2px; }
+  @media (forced-colors: active), print { .om-grain { display: none !important; } }
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #FAF2E3; position: relative;">
+  <div class="om-grain" aria-hidden="true" style="position: fixed; inset: 0; pointer-events: none; z-index: 50; opacity: 0.04; mix-blend-mode: multiply; background-image: url(&quot;data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/></filter><rect width='120' height='120' filter='url(%23n)'/></svg>&quot;);"></div>
+
+  <sc-if value="{{ showDesktopNav }}" hint-placeholder-val="{{ true }}">
+    <nav style="height: 4.75rem; display: flex; align-items: center; padding: 0 32px;">
+      <div style="width: 100%; max-width: 72.5rem; margin: 0 auto; display: flex; align-items: center; gap: 28px;">
+        <button type="button" onClick="{{ goHome }}" style="display: flex; align-items: center; gap: 10px; background: none; border: 0; padding: 0; cursor: pointer;">
+          <span aria-hidden="true" style="{{ markStyle }}">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="{{ markInk }}" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13l5 5L20 6" /></svg>
+          </span>
+          <span style="font: 800 1.5rem/1 Gabarito, system-ui, sans-serif; letter-spacing: -0.02em; color: #38261A;">tiebreak</span>
+        </button>
+        <sc-if value="{{ signedIn }}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; align-items: center; gap: 6px;">
+            <button type="button" onClick="{{ goDashboard }}" style="{{ tabStyle }}">My polls</button>
+          </div>
+        </sc-if>
+        <div style="margin-left: auto; display: flex; align-items: center; gap: 16px;">
+          <sc-if value="{{ signedOut }}" hint-placeholder-val="{{ true }}">
+            <div style="display: flex; align-items: center; gap: 18px;">
+              <button type="button" onClick="{{ goLogin }}" style="font: 700 0.9375rem Karla, sans-serif; color: #38261A; background: none; border: 0; padding: 0; cursor: pointer;">Log in</button>
+              <button type="button" onClick="{{ goSignup }}" style="font: 700 0.9375rem Karla, sans-serif; color: #38261A; background: #FFFBF2; border: 2.5px solid #38261A; border-radius: 999px; padding: 11px 22px; min-height: 44px; cursor: pointer;" style-hover="background: #F0E3C9;" style-active="transform: translateY(1.5px);">Sign up</button>
+            </div>
+          </sc-if>
+          <sc-if value="{{ signedIn }}" hint-placeholder-val="{{ false }}">
+            <div style="display: flex; align-items: center; gap: 14px;">
+              <button type="button" onClick="{{ goCreate }}" style="display: inline-flex; align-items: center; gap: 9px; font: 700 0.9375rem Karla, sans-serif; color: #38261A; background: #FFFBF2; border: 2.5px solid #38261A; border-radius: 999px; padding: 11px 20px; min-height: 44px; cursor: pointer;" style-hover="background: #F0E3C9;" style-active="transform: translateY(1.5px);">
+                <span aria-hidden="true" style="font: 800 1.125rem/0.6 Gabarito, sans-serif;">+</span> New poll
+              </button>
+              <span aria-hidden="true" style="{{ morganAvatar }}"></span>
+            </div>
+          </sc-if>
+        </div>
+      </div>
+    </nav>
+  </sc-if>
+
+  <sc-if value="{{ isLanding }}" hint-placeholder-val="{{ true }}">
+    <main style="max-width: 72.5rem; margin: 0 auto; padding: 52px 32px 80px; display: grid; grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr); gap: 56px; align-items: center;">
+      <div>
+        <h1 style="margin: 0; font: 800 4rem/1.0 Gabarito, system-ui, sans-serif; letter-spacing: -0.03em; text-wrap: pretty; text-shadow: 0.035em 0.035em 0 #F3C64F;">Stop the group chat going in circles</h1>
+        <p style="margin: 24px 0 0; max-width: 32rem; font: 400 1.1875rem/1.55 Karla, sans-serif; color: #77614C; text-wrap: pretty;">Tiebreak turns “whatever works” into a decision: one link, one vote each, and a live race everybody can see.</p>
+        <div style="margin-top: 30px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap;">
+          <button type="button" onClick="{{ startGuest }}" style="display: inline-flex; align-items: center; gap: 10px; font: 800 1.0625rem Gabarito, system-ui, sans-serif; color: #FFF7EA; background: #E2542C; border: 2.5px solid #38261A; border-radius: 999px; padding: 17px 32px; min-height: 56px; cursor: pointer; box-shadow: inset 0 -3px 0 rgba(56, 38, 26, 0.4);" style-hover="background: #D24A22;" style-active="transform: translateY(1.5px); box-shadow: none;">
+            Try as guest
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFF7EA" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15" /><path d="M13 6l6 6-6 6" /></svg>
+          </button>
+          <button type="button" onClick="{{ goSignup }}" style="font: 700 1rem Karla, sans-serif; color: #38261A; background: #FFFBF2; border: 2.5px solid #38261A; border-radius: 999px; padding: 16px 28px; min-height: 56px; cursor: pointer;" style-hover="background: #F0E3C9;" style-active="transform: translateY(1.5px);">Sign up</button>
+        </div>
+        <p style="margin: 16px 0 0; font: 500 0.9375rem Karla, sans-serif; color: #77614C;">Guest mode opens the pizza-night poll as a voter. No account, nothing to install.</p>
+      </div>
+      <div aria-hidden="true" style="position: relative; display: flex; align-items: center; justify-content: center; min-height: 25rem;">
+        <div style="position: absolute; width: 21rem; height: 15rem; border-radius: 22px; border: 2.5px solid #E3D3B8; background: #FDF7EA; transform: rotate(-6deg) translate(-26px, -46px);"></div>
+        <div style="position: relative; width: 23rem; background: #FFFBF2; border: 2.5px solid #38261A; border-radius: 22px; padding: 22px; transform: rotate(1.5deg);">
+          <p style="margin: 0; display: inline-flex; align-items: center; gap: 8px; background: #CBE2D8; border-radius: 999px; padding: 6px 14px; font: 800 0.75rem Gabarito, sans-serif; text-transform: uppercase; letter-spacing: 0.06em;">
+            <span style="width: 7px; height: 7px; border-radius: 999px; background: #1F7367;"></span>Voting open
+          </p>
+          <p style="margin: 14px 0 0; font: 800 1.375rem/1.18 Gabarito, sans-serif;">Pizza night: what are we ordering?</p>
+          <div style="margin-top: 18px; background: #F0E3C9; border: 2.5px solid #38261A; border-radius: 16px; padding: 14px 16px;">
+            <p style="margin: 0; font: 800 1rem Karla, sans-serif;">{{ leaderName }}</p>
+            <div style="margin-top: 10px; display: flex; align-items: center; gap: 12px;">
+              <span style="font: 900 1.5rem/1 Gabarito, sans-serif; font-variant-numeric: tabular-nums;">{{ leaderPct }}</span>
+              <span style="font: 700 0.8125rem Karla, sans-serif; color: #77614C; font-variant-numeric: tabular-nums;">{{ leaderShare }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </sc-if>
+
+  <sc-if value="{{ isAuth }}" hint-placeholder-val="{{ false }}">
+    <main style="width: 100%; max-width: 30rem; margin: 0 auto; padding: 52px 32px 88px;">
+      <h1 style="margin: 0; font: 800 2.75rem/1.05 Gabarito, system-ui, sans-serif; letter-spacing: -0.025em; text-shadow: 0.04em 0.04em 0 #F3C64F;">{{ authTitle }}</h1>
+      <p style="margin: 16px 0 0; font: 400 1.0625rem/1.5 Karla, sans-serif; color: #77614C; text-wrap: pretty;">{{ authBlurb }}</p>
+      <div style="margin-top: 28px; background: #FFFBF2; border: 2.5px solid #38261A; border-radius: 22px; padding: 26px 24px;">
+        <button type="button" onClick="{{ signIn }}" style="width: 100%; min-height: 56px; display: inline-flex; align-items: center; justify-content: center; gap: 12px; font: 800 1.0625rem Gabarito, system-ui, sans-serif; color: #FFF7EA; background: #B93E1E; border: 2.5px solid #38261A; border-radius: 999px; padding: 15px 24px; cursor: pointer; box-shadow: inset 0 -3px 0 rgba(56, 38, 26, 0.4);" style-hover="background: #A33517;" style-active="transform: translateY(1.5px); box-shadow: none;">
+          <span aria-hidden="true" style="width: 28px; height: 28px; flex: none; border-radius: 999px; background: #FFF7EA; border: 2px solid #38261A; display: flex; align-items: center; justify-content: center; font: 800 1rem/1 Gabarito, sans-serif; color: #38261A;">G</span>
+          Continue with Google
+        </button>
+        <p style="margin: 16px 0 0; font: 400 0.9375rem/1.5 Karla, sans-serif; color: #77614C; text-wrap: pretty;">{{ authNote }}</p>
+      </div>
+      <p style="margin: 22px 0 0; font: 500 1rem Karla, sans-serif; color: #77614C;">{{ authSwapLead }} <button type="button" onClick="{{ swapAuth }}" style="font: 700 1rem Karla, sans-serif; color: #B93E1E; background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline;">{{ authSwapAction }}</button></p>
+      <div style="margin-top: 36px; padding-top: 26px; border-top: 2px dashed #E3D3B8;">
+        <p style="margin: 0; font: 500 0.9375rem/1.5 Karla, sans-serif; color: #77614C; text-wrap: pretty;">Only here to vote? You don’t need an account — open the link the group chat sent you.</p>
+        <button type="button" onClick="{{ startGuest }}" style="margin-top: 14px; font: 700 0.9375rem Karla, sans-serif; color: #38261A; background: #FFFBF2; border: 2.5px solid #38261A; border-radius: 999px; padding: 13px 24px; min-height: 48px; cursor: pointer;" style-hover="background: #F0E3C9;" style-active="transform: translateY(1.5px);">Try as guest</button>
+      </div>
+    </main>
+  </sc-if>
+
+  <sc-if value="{{ isDashboard }}" hint-placeholder-val="{{ false }}">
+    <main style="max-width: 72.5rem; margin: 0 auto; padding: 32px 32px 96px;">
+      <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 24px; flex-wrap: wrap;">
+        <h1 style="margin: 0; font: 800 2.75rem/1.05 Gabarito, system-ui, sans-serif; letter-spacing: -0.02em; text-shadow: 0.04em 0.04em 0 #F3C64F;">Morgan’s polls</h1>
+        <p style="margin: 0; font: 500 0.9375rem Karla, sans-serif; color: #77614C; font-variant-numeric: tabular-nums;">{{ dashCount }}</p>
+      </div>
+      <section aria-label="Needs you" style="margin-top: 26px;">
+        <p style="margin: 0 0 12px; font: 800 0.8125rem Gabarito, sans-serif; text-transform: uppercase; letter-spacing: 0.08em; color: #77614C;">{{ featuredKicker }}</p>
+        <article style="background: #FFFBF2; border: 2.5px solid #38261A; border-radius: 22px; padding: 28px 30px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 28px; align-items: center;">
+          <div style="min-width: 0;">
+            <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+              <span style="{{ statusPillStyle }}">
+                <span aria-hidden="true" style="{{ statusDotStyle }}"></span>{{ statusLabel }}
+              </span>
+              <sc-if value="{{ pollOpen }}" hint-placeholder-val="{{ true }}">
+                <span style="display: inline-flex; align-items: center; background: #E2542C; border: 2px solid #38261A; border-radius: 999px; padding: 6px 15px; font: 800 0.75rem Gabarito, sans-serif; text-transform: uppercase; letter-spacing: 0.06em; color: #FFF7EA;">Closing soonest</span>
+              </sc-if>
+            </div>
+            <h2 style="margin: 16px 0 0; font: 800 2rem/1.1 Gabarito, sans-serif; letter-spacing: -0.015em; text-wrap: pretty;">Pizza night: what are we ordering?</h2>
+            <div style="margin-top: 14px; display: flex; align-items: center; gap: 18px; flex-wrap: wrap;">
+              <p style="margin: 0; font: 700 0.9375rem Karla, sans-serif; color: #77614C; font-variant-numeric: tabular-nums;">{{ closeLine }}</p>
+              <p style="margin: 0; font: 700 0.9375rem Karla, sans-serif; color: #77614C; font-variant-numeric: tabular-nums;">{{ totalVotesLabel }}</p>
+              <sc-if value="{{ hasPending }}" hint-placeholder-val="{{ true }}">
+                <p style="margin: 0; display: inline-flex; align-items: center; gap: 8px; background: #F3C64F; border: 2px solid #38261A; border-radius: 999px; padding: 6px 15px; font: 800 0.875rem Karla, sans-serif; color: #38261A;">1 suggestion waiting</p>
+              </sc-if>
+            </div>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 10px;">
+            <button type="button" onClick="{{ goResults }}" style="font: 700 0.9375rem Karla, sans-serif; color: #FAF2E3; background: #38261A; border: 2.5px solid #38261A; border-radius: 999px; padding: 13px 26px; min-height: 48px; cursor: pointer; box-shadow: inset 0 -2px 0 rgba(0,0,0,0.35); white-space: nowrap;" style-active="transform: translateY(1.5px); box-shadow: none;">{{ featuredAction }}</button>
+            <button type="button" onClick="{{ copyLink }}" style="font: 700 0.9375rem Karla, sans-serif; color: #38261A; background: #FFFBF2; border: 2.5px solid #38261A; border-radius: 999px; padding: 13px 26px; min-height: 48px; cursor: pointer; white-space: nowrap;" style-hover="background: #F0E3C9;" style-active="transform: translateY(1.5px);">Copy link</button>
+          </div>
+        </article>
+        <p role="status" style="margin: 10px 0 0; min-height: 1.25rem; font: 700 0.875rem Karla, sans-serif; color: #1F7367;">{{ copyStatus }}</p>
+      </section>
+      <section aria-label="Other polls" style="margin-top: 30px;">
+        <p style="margin: 0 0 12px; font: 800 0.8125rem Gabarito, sans-serif; text-transform: uppercase; letter-spacing: 0.08em; color: #77614C;">Still open</p>
+        <ul style="list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px;">
+          <sc-for list="{{ otherPolls }}" as="poll" hint-placeholder-count="2">
+            <li style="background: #FFFBF2; border: 2.5px solid #38261A; border-radius: 22px; padding: 22px 24px; display: flex; flex-direction: column; gap: 14px;">
+              <span style="align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; background: #CBE2D8; border-radius: 999px; padding: 6px 14px; font: 800 0.75rem Gabarito, sans-serif; text-transform: uppercase; letter-spacing: 0.06em;">
+                <span aria-hidden="true" style="width: 7px; height: 7px; border-radius: 999px; background: #1F7367;"></span>Open
+              </span>
+              <h3 style="margin: 0; font: 800 1.25rem/1.2 Gabarito, sans-serif; text-wrap: pretty;">{{ poll.title }}</h3>
+              <p style="margin: 0; font: 500 0.9375rem Karla, sans-serif; color: #77614C; font-variant-numeric: tabular-nums;">{{ poll.meta }}</p>
+            </li>
+          </sc-for>
+        </ul>
+      </section>
+    </main>
+  </sc-if>
+
+  <sc-if value="{{ isCreate }}" hint-placeholder-val="{{ false }}">
+    <main style="max-width: 40rem; margin: 0 auto; padding: 40px 32px 72px;">
+      <h1 style="margin: 0; font: 800 2.5rem/1.06 Gabarito, system-ui, sans-serif; letter-spacing: -0.02em; text-shadow: 0.04em 0.04em 0 #F3C64F;">New poll</h1>
+      <div style="margin-top: 30px;">
+        <label for="poll-title" style="display: block; font: 800 0.9375rem Karla, sans-serif;">What are you deciding?</label>
+        <input id="poll-title" type="text" value="{{ draftTitle }}" onChange="{{ onDraftTitle }}" placeholder="e.g. Pizza night: what are we ordering?" style="margin-top: 8px; width: 100%; min-height: 52px; padding: 13px 18px; border-radius: 999px; border: 2px solid #A5937E; background: #FFFBF2; font: 700 1.0625rem Karla, sans-serif; color: #38261A;" />
+      </div>
+      <fieldset style="margin: 28px 0 0; padding: 0; border: 0;">
+        <legend style="padding: 0; font: 800 0.9375rem Karla, sans-serif;">Options</legend>
+        <p style="margin: 6px 0 0; font: 400 0.875rem Karla, sans-serif; color: #77614C;">{{ draftOptionCount }}</p>
+        <ul style="list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 10px;">
+          <sc-for list="{{ draftOptions }}" as="option" hint-placeholder-count="4">
+            <li style="display: flex; align-items: center; gap: 10px;">
+              <input type="text" aria-label="{{ option.label }}" value="{{ option.value }}" onChange="{{ option.onChange }}" style="flex: 1; min-height: 52px; padding: 13px 18px; border-radius: 999px; border: 2px solid #A5937E; background: #FFFBF2; font: 600 1rem Karla, sans-serif; color: #38261A;" />
+              <button type="button" aria-label="{{ option.removeLabel }}" onClick="{{ option.onRemove }}" style="width: 44px; height: 44px; flex: none; border-radius: 999px; border: 2.5px solid #38261A; background: #FFFBF2; cursor: pointer; display: flex; align-items: center; justify-content: center;" style-hover="background: #F0E3C9;">
+                <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#38261A" stroke-width="2.8" stroke-linecap="round"><path d="M6 12h12" /></svg>
+              </button>
+            </li>
+          </sc-for>
+        </ul>
+        <button type="button" onClick="{{ addDraftOption }}" style="margin-top: 12px; display: inline-flex; align-items: center; gap: 9px; font: 700 0.9375rem Karla, sans-serif; color: #38261A; background: #FFFBF2; border: 2.5px dashed #A5937E; border-radius: 999px; padding: 13px 22px; min-height: 48px; cursor: pointer;" style-hover="border-color: #38261A; background: #F0E3C9;">
+          <span aria-hidden="true" style="font: 800 1.125rem/0.6 Gabarito, sans-serif;">+</span> Add an option
+        </button>
+      </fieldset>
+      <div style="margin-top: 28px; background: #FFFBF2; border: 2.5px solid #38261A; border-radius: 22px; padding: 18px 22px; display: flex; align-items: center; gap: 20px;">
+        <div style="flex: 1;">
+          <p style="margin: 0; font: 800 1rem Karla, sans-serif;">Let voters suggest options</p>
+          <p style="margin: 4px 0 0; font: 400 0.9375rem Karla, sans-serif; color: #77614C; text-wrap: pretty;">Suggestions land with you first — nothing hits the ballot until you approve it.</p>
+        </div>
+        <button type="button" role="switch" aria-checked="{{ suggestionsOn }}" aria-label="Let voters suggest options" onClick="{{ toggleSuggestions }}" style="{{ switchStyle }}">
+          <span aria-hidden="true" style="width: 28px; height: 28px; border-radius: 999px; background: #FAF2E3; border: 2px solid #38261A; display: block;"></span>
+        </button>
+      </div>
+      <div style="margin-top: 32px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap;">
+        <button type="button" disabled="{{ createDisabled }}" aria-disabled="{{ createDisabled }}" onClick="{{ createPoll }}" style="{{ createStyle }}">Create poll</button>
+        <button type="button" onClick="{{ goDashboard }}" style="font: 700 1rem Karla, sans-serif; color: #38261A; background: none; border: 0; padding: 0; cursor: pointer;">Cancel</button>
+      </div>
+    </main>
+  </sc-if>
+
+  <sc-if value="{{ isShare }}" hint-placeholder-val="{{ false }}">
+    <main style="max-width: 40rem; margin: 0 auto; padding: 56px 32px 72px; text-align: center;">
+      <p style="margin: 0; display: inline-flex; align-items: center; gap: 9px; background: #CBE2D8; border-radius: 999px; padding: 8px 16px; font: 800 0.8125rem Gabarito, sans-serif; text-transform: uppercase; letter-spacing: 0.06em;">
+        <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#1F7367" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13l5 5L20 6" /></svg>
+        Poll created
+      </p>
+      <h1 style="margin: 18px 0 0; font: 800 3rem/1.05 Gabarito, system-ui, sans-serif; letter-spacing: -0.025em; text-wrap: pretty; text-shadow: 0.04em 0.04em 0 #F3C64F;">{{ pollTitle }}</h1>
+      <p style="margin: 16px 0 0; font: 400 1.125rem Karla, sans-serif; color: #77614C;">Paste this into the chat.</p>
+      <div style="margin-top: 28px; background: #FFFBF2; border: 2.5px solid #38261A; border-radius: 999px; padding: 14px 16px 14px 28px; display: flex; align-items: center; gap: 16px;">
+        <p style="margin: 0; flex: 1; min-width: 0; text-align: left; font: 700 1.0625rem Karla, sans-serif; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">tiebreak.test/p/pizza-night</p>
+        <button type="button" onClick="{{ copyLink }}" style="flex: none; display: inline-flex; align-items: center; gap: 10px; font: 800 1rem Gabarito, system-ui, sans-serif; color: #FFF7EA; background: #E2542C; border: 2.5px solid #38261A; border-radius: 999px; padding: 15px 28px; min-height: 52px; cursor: pointer; box-shadow: inset 0 -3px 0 rgba(56, 38, 26, 0.4);" style-hover="background: #D24A22;" style-active="transform: translateY(1.5px); box-shadow: none;">
+          <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#FFF7EA" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="12" rx="2.5" /><path d="M15 5.5A2.5 2.5 0 0012.5 3h-6A3.5 3.5 0 003 6.5v8" /></svg>
+          Copy link
+        </button>
+      </div>
+      <p role="status" style="margin: 12px 0 0; min-height: 1.375rem; font: 700 0.9375rem Karla, sans-serif; color: #1F7367;">{{ copyStatus }}</p>
+      <div style="margin-top: 20px; display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap;">
+        <button type="button" onClick="{{ goResults }}" style="font: 700 0.9375rem Karla, sans-serif; color: #38261A; background: #FFFBF2; border: 2.5px solid #38261A; border-radius: 999px; padding: 13px 26px; min-height: 48px; cursor: pointer;" style-hover="background: #F0E3C9;" style-active="transform: translateY(1.5px);">See live results</button>
+        <button type="button" onClick="{{ goDashboard }}" style="font: 700 0.9375rem Karla, sans-serif; color: #38261A; background: none; border: 0; padding: 13px 6px; min-height: 48px; cursor: pointer;">Back to dashboard</button>
+      </div>
+    </main>
+  </sc-if>
+
+  <sc-if value="{{ isResults }}" hint-placeholder-val="{{ false }}">
+    <main style="max-width: 50rem; margin: 0 auto; padding: 28px 32px 80px;">
+      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px;">
+        <span style="{{ statusPillStyle }}"><span aria-hidden="true" style="{{ statusDotStyle }}"></span>{{ statusLabel }}</span>
+        <span style="display: inline-flex; align-items: center; background: #FFFBF2; border: 1.5px solid #A5937E; border-radius: 999px; padding: 8px 16px; font: 700 0.8125rem Karla, sans-serif;">{{ closeLine }}</span>
+      </div>
+      <h1 style="margin: 18px 0 0; font: 800 3.25rem/1.06 Gabarito, system-ui, sans-serif; letter-spacing: -0.02em; text-wrap: pretty; text-shadow: 0.045em 0.045em 0 #F3C64F;">{{ pollTitle }}</h1>
+      <p style="margin: 16px 0 0; font: 400 0.9375rem Karla, sans-serif; color: #77614C;"><strong style="font-weight: 800; color: #38261A; font-variant-numeric: tabular-nums;">{{ totalVotesLabel }}</strong>{{ lastVoteLine }}</p>
+
+      <sc-if value="{{ noVotes }}" hint-placeholder-val="{{ false }}">
+        <section aria-label="No votes yet" style="margin-top: 28px; background: #FFFBF2; border: 2.5px dashed #A5937E; border-radius: 22px; padding: 28px 24px;">
+          <h2 style="margin: 0; font: 800 1.5rem/1.15 Gabarito, sans-serif;">No votes yet</h2>
+          <p style="margin: 10px 0 0; max-width: 30rem; font: 400 1rem/1.5 Karla, sans-serif; color: #77614C; text-wrap: pretty;">Nothing to show until the first vote lands. Send the link and the race starts on its own.</p>
+        </section>
+      </sc-if>
+
+      <sc-if value="{{ hasVotes }}" hint-placeholder-val="{{ true }}">
+      <section aria-label="Leading option" style="margin-top: 28px; position: relative; background: #E2542C; border: 2.5px solid #38261A; border-radius: 22px; padding: 24px; overflow: hidden;">
+        <p style="margin: 0; display: inline-flex; align-items: center; background: #F3C64F; border: 2px solid #38261A; border-radius: 999px; padding: 5px 14px; font: 800 0.8125rem Gabarito, sans-serif; text-transform: uppercase; letter-spacing: 0.06em; color: #38261A;">{{ leadLabel }}</p>
+        <h2 style="margin: 14px 0 0; font: 800 1.875rem/1.15 Gabarito, sans-serif; color: #FFF7EA; text-wrap: pretty;">{{ leaderName }}</h2>
+        <div style="margin-top: 18px; display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; flex-wrap: wrap;">
+          <p style="margin: 0; font: 900 3.625rem/0.9 Gabarito, sans-serif; color: #FFF7EA; font-variant-numeric: tabular-nums;">{{ leaderPct }}</p>
+          <p style="margin: 0 0 6px; background: rgba(56, 38, 26, 0.35); border-radius: 999px; padding: 8px 16px; font: 700 0.875rem Karla, sans-serif; color: #FFF7EA; font-variant-numeric: tabular-nums;">{{ leaderShare }} · {{ leadMargin }}</p>
+        </div>
+        <div aria-hidden="true" style="margin-top: 16px; display: flex; gap: 6px;">
+          <sc-for list="{{ ticks }}" as="tick" hint-placeholder-count="11">
+            <span style="{{ tick.style }}"></span>
+          </sc-for>
+        </div>
+      </section>
+      </sc-if>
+
+      <section aria-label="Other options" style="margin-top: 20px; background: #FFFBF2; border: 2.5px solid #38261A; border-radius: 22px; padding: 6px 24px;">
+        <ul style="list-style: none; margin: 0; padding: 0;">
+          <sc-for list="{{ packRows }}" as="row" hint-placeholder-count="3">
+            <li style="{{ row.liStyle }}">
+              <div style="display: flex; align-items: center; gap: 24px;">
+                <p style="margin: 0; flex: 1; min-width: 0; font: 800 1.0625rem Karla, sans-serif; text-wrap: pretty;">{{ row.name }}</p>
+                <span aria-hidden="true" style="width: 200px; height: 12px; flex: none; border-radius: 999px; background: #F0E3C9; overflow: hidden; display: block;">
+                  <span style="{{ row.fillStyle }}"></span>
+                </span>
+                <p style="margin: 0; width: 118px; flex: none; text-align: right; font-variant-numeric: tabular-nums;"><span style="font: 800 1.3125rem Gabarito, sans-serif;">{{ row.pct }}</span> <span style="font: 700 0.875rem Karla, sans-serif; color: #77614C;">{{ row.votes }}</span></p>
+              </div>
+            </li>
+          </sc-for>
+        </ul>
+      </section>
+
+      <sc-if value="{{ hasPending }}" hint-placeholder-val="{{ true }}">
+        <section aria-label="Pending suggestion" style="margin-top: 22px; position: relative; background: #FFFBF2; border: 2.5px solid #38261A; border-radius: 22px; padding: 20px 24px;">
+          <span aria-hidden="true" style="position: absolute; top: -13px; left: 34px; width: 22px; height: 22px; background: #FFFBF2; border-left: 2.5px solid #38261A; border-top: 2.5px solid #38261A; transform: rotate(45deg); border-radius: 3px 0 0 0;"></span>
+          <div style="display: flex; align-items: center; gap: 18px; flex-wrap: wrap;">
+            <span aria-hidden="true" style="{{ pendingAvatar }}"></span>
+            <div style="flex: 1; min-width: 240px;">
+              <p style="margin: 0; font: 800 1.0625rem Karla, sans-serif;">{{ pendingLine }}</p>
+              <p style="margin: 5px 0 0; font: 400 0.9375rem Karla, sans-serif; color: #77614C; text-wrap: pretty;">Approve it and it joins with 0 votes — your call, house rules</p>
+            </div>
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <button type="button" onClick="{{ approveSuggestion }}" style="font: 700 0.9375rem Karla, sans-serif; color: #FAF2E3; background: #1F7367; border: 2.5px solid #38261A; border-radius: 999px; padding: 12px 26px; min-height: 44px; cursor: pointer; box-shadow: inset 0 -2px 0 #14544B;" style-hover="background: #14544B;" style-active="transform: translateY(1.5px); box-shadow: none;">Add it</button>
+              <button type="button" onClick="{{ rejectSuggestion }}" style="font: 700 0.9375rem Karla, sans-serif; color: #38261A; background: #FFFBF2; border: 2.5px solid #38261A; border-radius: 999px; padding: 12px 22px; min-height: 44px; cursor: pointer;" style-hover="background: #F0E3C9;" style-active="transform: translateY(1.5px);">Not this time</button>
+            </div>
+          </div>
+        </section>
+      </sc-if>
+
+      <p role="status" style="margin: 14px 0 0; min-height: 1.25rem; font: 700 0.875rem Karla, sans-serif; color: #1F7367;">{{ moderationStatus }}</p>
+
+      <section aria-label="Share and close" style="margin-top: 18px; background: #F0E3C9; border-radius: 999px; padding: 14px 16px 14px 28px; display: flex; align-items: center; gap: 18px; flex-wrap: wrap;">
+        <p style="margin: 0; flex: 1; min-width: 220px; font: 400 0.9375rem Karla, sans-serif; color: #77614C; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">Anyone with the link can vote: <strong style="font-weight: 800; color: #38261A;">tiebreak.test/p/pizza-night</strong></p>
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <button type="button" onClick="{{ endVoting }}" style="font: 700 0.9375rem Karla, sans-serif; color: #38261A; background: #FFFBF2; border: 2.5px solid #38261A; border-radius: 999px; padding: 12px 24px; min-height: 44px; cursor: pointer;" style-hover="background: #FAF2E3;" style-active="transform: translateY(1.5px);">End voting</button>
+          <button type="button" onClick="{{ copyLink }}" style="font: 700 0.9375rem Karla, sans-serif; color: #FAF2E3; background: #38261A; border: 2.5px solid #38261A; border-radius: 999px; padding: 12px 24px; min-height: 44px; cursor: pointer; box-shadow: inset 0 -2px 0 rgba(0,0,0,0.35);" style-active="transform: translateY(1.5px); box-shadow: none;">Copy link</button>
+        </div>
+      </section>
+      <p role="status" style="margin: 12px 0 0; min-height: 1.25rem; font: 700 0.875rem Karla, sans-serif; color: #1F7367; padding-left: 28px;">{{ copyStatus }}</p>
+    </main>
+  </sc-if>
+
+  <sc-if value="{{ isPhone }}" hint-placeholder-val="{{ false }}">
+    <div style="width: 100%; max-width: 375px; margin: 0 auto; min-height: 100vh; display: flex; flex-direction: column;">
+      <header style="padding: 18px 20px 0; display: flex; align-items: center; gap: 8px;">
+        <span aria-hidden="true" style="{{ phoneMarkStyle }}">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="{{ phoneMarkInk }}" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13l5 5L20 6" /></svg>
+        </span>
+        <span style="font: 800 1.1875rem/1 Gabarito, system-ui, sans-serif; letter-spacing: -0.02em;">tiebreak</span>
+        <span style="{{ phoneStatusStyle }}"><span aria-hidden="true" style="{{ statusDotStyle }}"></span>{{ statusLabel }}</span>
+      </header>
+
+      <main style="flex: 1; padding: 14px 20px 20px;">
+        <sc-if value="{{ isVoted }}" hint-placeholder-val="{{ false }}">
+          <section aria-live="polite" style="background: #CBE2D8; border: 2.5px solid #38261A; border-radius: 22px; padding: 16px 18px; display: flex; align-items: center; gap: 14px; margin-bottom: 20px;">
+            <span aria-hidden="true" style="width: 34px; height: 34px; flex: none; border-radius: 999px; background: #1F7367; border: 2.5px solid #38261A; display: flex; align-items: center; justify-content: center;">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#FAF2E3" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13l5 5L20 6" /></svg>
+            </span>
+            <div>
+              <p style="margin: 0; font: 800 1.0625rem Karla, sans-serif;">{{ votedHeadline }}</p>
+              <p style="margin: 3px 0 0; font: 500 0.875rem Karla, sans-serif;">{{ votedSubline }}</p>
+            </div>
+          </section>
+        </sc-if>
+
+        <h1 style="margin: 0; font: 800 1.875rem/1.08 Gabarito, system-ui, sans-serif; letter-spacing: -0.02em; text-wrap: pretty; text-shadow: 0.045em 0.045em 0 #F3C64F;">{{ phoneHeadline }}</h1>
+
+        <sc-if value="{{ isVote }}" hint-placeholder-val="{{ true }}">
+          <div>
+            <section aria-label="Who’s voting" style="margin-top: 22px; background: #FFFBF2; border: 2.5px solid #38261A; border-radius: 22px; padding: 20px;">
+              <label for="voter-name" style="display: block; font: 800 0.9375rem Karla, sans-serif;">Your name</label>
+              <input id="voter-name" type="text" value="{{ voterName }}" onChange="{{ onVoterName }}" placeholder="Type your name" autoComplete="off" style="{{ nameFieldStyle }}" />
+              <sc-if value="{{ nameError }}" hint-placeholder-val="{{ false }}">
+                <p style="margin: 8px 0 0; font: 700 0.875rem Karla, sans-serif;">Add a name so the crew knows who voted</p>
+              </sc-if>
+              <p style="margin: 18px 0 10px; font: 800 0.9375rem Karla, sans-serif;">Pick a face</p>
+              <div role="radiogroup" aria-label="Pick a face" style="display: grid; grid-template-columns: repeat(6, 1fr); gap: 7px;">
+                <sc-for list="{{ faces }}" as="face" hint-placeholder-count="6">
+                  <button type="button" role="radio" aria-checked="{{ face.selected }}" aria-label="{{ face.label }}" onClick="{{ face.onPick }}" style="{{ face.style }}">
+                    <span aria-hidden="true" style="{{ face.imageStyle }}"></span>
+                  </button>
+                </sc-for>
+              </div>
+              <p style="margin: 18px 0 10px; font: 800 0.9375rem Karla, sans-serif;">Pick a colour</p>
+              <div role="radiogroup" aria-label="Pick a colour" style="display: flex; gap: 10px;">
+                <sc-for list="{{ tints }}" as="tint" hint-placeholder-count="4">
+                  <button type="button" role="radio" aria-checked="{{ tint.selected }}" aria-label="{{ tint.label }}" onClick="{{ tint.onPick }}" style="{{ tint.style }}"></button>
+                </sc-for>
+              </div>
+            </section>
+
+            <fieldset style="margin: 20px 0 0; padding: 0; border: 0;">
+              <legend style="padding: 0 0 12px; font: 800 1.0625rem Karla, sans-serif;">Pick one</legend>
+              <div style="display: flex; flex-direction: column; gap: 10px;">
+                <sc-for list="{{ ballot }}" as="option" hint-placeholder-count="4">
+                  <button type="button" role="radio" aria-checked="{{ option.selected }}" onClick="{{ option.onPick }}" style="{{ option.rowStyle }}">
+                    <span aria-hidden="true" style="{{ option.markStyle }}">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#FAF2E3" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" style="{{ option.checkStyle }}"><path d="M4 13l5 5L20 6" /></svg>
+                    </span>
+                    <span style="{{ option.labelStyle }}">{{ option.name }}</span>
+                  </button>
+                </sc-for>
+              </div>
+            </fieldset>
+            <sc-if value="{{ choiceError }}" hint-placeholder-val="{{ false }}">
+              <p style="margin: 10px 0 0; font: 700 0.875rem Karla, sans-serif;">Pick an option before you cast</p>
+            </sc-if>
+
+            <sc-if value="{{ canSuggest }}" hint-placeholder-val="{{ true }}">
+              <button type="button" onClick="{{ openSuggest }}" style="margin-top: 18px; width: 100%; min-height: 44px; font: 700 0.9375rem Karla, sans-serif; color: #38261A; background: none; border: 0; border-bottom: 2px dashed #A5937E; padding: 11px 0; cursor: pointer;" style-hover="border-bottom-color: #38261A;">Suggest something else</button>
+            </sc-if>
+            <p style="margin: 22px 0 0; font: 400 0.875rem/1.5 Karla, sans-serif; color: #77614C;">Votes are final — you’ll confirm before it counts.</p>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ showRace }}" hint-placeholder-val="{{ false }}">
+          <div>
+            <sc-if value="{{ noVotes }}" hint-placeholder-val="{{ false }}">
+              <section aria-label="No votes yet" style="margin-top: 18px; background: #FFFBF2; border: 2.5px dashed #A5937E; border-radius: 22px; padding: 22px 18px;">
+                <h2 style="margin: 0; font: 800 1.3125rem/1.15 Gabarito, sans-serif;">No votes yet</h2>
+                <p style="margin: 8px 0 0; font: 400 0.9375rem/1.5 Karla, sans-serif; color: #77614C; text-wrap: pretty;">Nothing to show until the first vote lands.</p>
+              </section>
+            </sc-if>
+            <sc-if value="{{ hasVotes }}" hint-placeholder-val="{{ true }}">
+            <section aria-label="Leading option" style="margin-top: 18px; background: #E2542C; border: 2.5px solid #38261A; border-radius: 22px; padding: 18px;">
+              <p style="margin: 0; display: inline-flex; align-items: center; background: #F3C64F; border: 2px solid #38261A; border-radius: 999px; padding: 4px 12px; font: 800 0.75rem Gabarito, sans-serif; text-transform: uppercase; letter-spacing: 0.06em; color: #38261A;">{{ leadLabel }}</p>
+              <h2 style="margin: 12px 0 0; font: 800 1.5rem/1.14 Gabarito, sans-serif; color: #FFF7EA; text-wrap: pretty;">{{ leaderName }}</h2>
+              <div style="margin-top: 16px; display: flex; align-items: flex-end; justify-content: space-between; gap: 12px;">
+                <p style="margin: 0; font: 900 2.75rem/0.9 Gabarito, sans-serif; color: #FFF7EA; font-variant-numeric: tabular-nums;">{{ leaderPct }}</p>
+                <p style="margin: 0 0 4px; text-align: right; font: 700 0.8125rem/1.45 Karla, sans-serif; color: #FFF7EA; font-variant-numeric: tabular-nums;">{{ leaderShare }}<br />{{ leadMargin }}</p>
+              </div>
+              <div aria-hidden="true" style="margin-top: 14px; display: flex; gap: 4px;">
+                <sc-for list="{{ ticks }}" as="tick" hint-placeholder-count="11">
+                  <span style="{{ tick.style }}"></span>
+                </sc-for>
+              </div>
+            </section>
+            </sc-if>
+
+            <section aria-label="Other options" style="margin-top: 14px; background: #FFFBF2; border: 2.5px solid #38261A; border-radius: 22px; padding: 4px 18px;">
+              <ul style="list-style: none; margin: 0; padding: 0;">
+                <sc-for list="{{ packRows }}" as="row" hint-placeholder-count="3">
+                  <li style="{{ row.liStyle }}">
+                    <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 12px;">
+                      <p style="margin: 0; font: 800 1rem/1.25 Karla, sans-serif; text-wrap: pretty;">{{ row.name }}</p>
+                      <p style="margin: 0; flex: none; font: 800 1.125rem Gabarito, sans-serif; font-variant-numeric: tabular-nums;">{{ row.pct }}</p>
+                    </div>
+                    <div style="margin-top: 10px; display: flex; align-items: center; gap: 12px;">
+                      <span aria-hidden="true" style="flex: 1; height: 11px; border-radius: 999px; background: #F0E3C9; overflow: hidden; display: block;">
+                        <span style="{{ row.fillStyle }}"></span>
+                      </span>
+                      <p style="margin: 0; flex: none; font: 700 0.8125rem Karla, sans-serif; color: #77614C; font-variant-numeric: tabular-nums;">{{ row.votes }}</p>
+                    </div>
+                    <sc-if value="{{ row.mine }}" hint-placeholder-val="{{ false }}">
+                      <p style="margin: 10px 0 0; display: inline-flex; align-items: center; gap: 6px; background: #CBE2D8; border-radius: 999px; padding: 4px 12px; font: 800 0.75rem Gabarito, sans-serif; text-transform: uppercase; letter-spacing: 0.06em;">Your vote</p>
+                    </sc-if>
+                  </li>
+                </sc-for>
+              </ul>
+            </section>
+
+            <p style="margin: 16px 0 0; font: 400 0.9375rem/1.5 Karla, sans-serif; color: #77614C; text-wrap: pretty;">Who backed what stays hidden until voting closes. Then the whole board opens up.</p>
+
+            <div style="margin-top: 18px; display: flex; flex-direction: column; gap: 10px;">
+              <button type="button" onClick="{{ copyLink }}" style="width: 100%; min-height: 52px; font: 800 1rem Gabarito, system-ui, sans-serif; color: #FAF2E3; background: #38261A; border: 2.5px solid #38261A; border-radius: 999px; padding: 14px 20px; cursor: pointer; box-shadow: inset 0 -3px 0 rgba(0,0,0,0.35);" style-active="transform: translateY(1.5px); box-shadow: none;">Copy link · nudge the stragglers</button>
+              <sc-if value="{{ canSuggest }}" hint-placeholder-val="{{ true }}">
+                <button type="button" onClick="{{ openSuggest }}" style="width: 100%; min-height: 48px; font: 700 0.9375rem Karla, sans-serif; color: #38261A; background: #FFFBF2; border: 2.5px solid #38261A; border-radius: 999px; padding: 13px 20px; cursor: pointer;" style-hover="background: #F0E3C9;" style-active="transform: translateY(1.5px);">Suggest something else</button>
+              </sc-if>
+              <button type="button" onClick="{{ goResults }}" style="width: 100%; min-height: 48px; font: 700 0.9375rem Karla, sans-serif; color: #38261A; background: none; border: 0; padding: 13px 20px; cursor: pointer; text-decoration: underline;">Switch to the creator’s view</button>
+            </div>
+            <p role="status" style="margin: 10px 0 0; min-height: 1.25rem; text-align: center; font: 700 0.875rem Karla, sans-serif; color: #1F7367;">{{ copyStatus }}</p>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{ isReveal }}" hint-placeholder-val="{{ false }}">
+          <div>
+            <p style="margin: 12px 0 0; font: 400 1rem/1.5 Karla, sans-serif; color: #77614C; text-wrap: pretty;">{{ revealBlurb }}</p>
+            <sc-if value="{{ noVotes }}" hint-placeholder-val="{{ false }}">
+              <section aria-label="No result" style="margin-top: 20px; background: #FFFBF2; border: 2.5px dashed #A5937E; border-radius: 22px; padding: 22px 18px;">
+                <h2 style="margin: 0; font: 800 1.3125rem/1.15 Gabarito, sans-serif;">Nobody voted</h2>
+                <p style="margin: 8px 0 0; font: 400 0.9375rem/1.5 Karla, sans-serif; color: #77614C; text-wrap: pretty;">There’s nothing to settle. Reopen voting and give the crew another nudge.</p>
+              </section>
+            </sc-if>
+            <section aria-label="Result" style="margin-top: 20px; display: grid; gap: 12px;">
+              <sc-for list="{{ revealTop }}" as="opt" hint-placeholder-count="1">
+                <article style="{{ opt.cardStyle }}">
+                  <p style="{{ opt.pillStyle }}">{{ opt.pill }}</p>
+                  <h2 style="{{ opt.titleStyle }}">{{ opt.name }}</h2>
+                  <p style="{{ opt.shareStyle }}">{{ opt.share }}</p>
+                  <div style="{{ opt.dividerStyle }}">
+                    <p style="{{ opt.backedLabelStyle }}">Backed by</p>
+                    <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 7px;">
+                      <sc-for list="{{ opt.voters }}" as="voter" hint-placeholder-count="3">
+                        <li style="{{ voter.chipStyle }}">
+                          <span aria-hidden="true" style="{{ voter.avatarStyle }}"></span>
+                          {{ voter.name }}
+                        </li>
+                      </sc-for>
+                    </ul>
+                  </div>
+                </article>
+              </sc-for>
+            </section>
+
+            <section aria-label="Full results" style="margin-top: 14px; background: #FFFBF2; border: 2.5px solid #38261A; border-radius: 22px; padding: 4px 18px;">
+              <ul style="list-style: none; margin: 0; padding: 0;">
+                <sc-for list="{{ revealRest }}" as="row" hint-placeholder-count="2">
+                  <li style="{{ row.liStyle }}">
+                    <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 12px;">
+                      <p style="margin: 0; font: 800 1rem/1.25 Karla, sans-serif; text-wrap: pretty;">{{ row.name }}</p>
+                      <p style="margin: 0; flex: none; font: 700 0.8125rem Karla, sans-serif; color: #77614C; font-variant-numeric: tabular-nums;">{{ row.votes }}</p>
+                    </div>
+                    <div aria-hidden="true" style="margin-top: 10px; height: 11px; border-radius: 999px; background: #F0E3C9; overflow: hidden;">
+                      <div style="{{ row.fillStyle }}"></div>
+                    </div>
+                    <sc-if value="{{ row.hasVoters }}" hint-placeholder-val="{{ true }}">
+                      <ul style="list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 7px;">
+                        <sc-for list="{{ row.voters }}" as="voter" hint-placeholder-count="2">
+                          <li style="{{ voter.chipStyle }}">
+                            <span aria-hidden="true" style="{{ voter.avatarStyle }}"></span>
+                            {{ voter.name }}
+                          </li>
+                        </sc-for>
+                      </ul>
+                    </sc-if>
+                    <sc-if value="{{ row.empty }}" hint-placeholder-val="{{ false }}">
+                      <p style="margin: 10px 0 0; font: 500 0.8125rem Karla, sans-serif; color: #A5937E;">Nobody took this one</p>
+                    </sc-if>
+                  </li>
+                </sc-for>
+              </ul>
+            </section>
+
+            <p style="margin: 16px 0 0; font: 400 0.9375rem/1.5 Karla, sans-serif; color: #77614C;">{{ revealFooter }}</p>
+
+            <div style="margin-top: 18px; display: flex; flex-direction: column; gap: 10px;">
+              <button type="button" onClick="{{ copyResult }}" style="width: 100%; min-height: 52px; font: 800 1rem Gabarito, system-ui, sans-serif; color: #FFF7EA; background: #E2542C; border: 2.5px solid #38261A; border-radius: 999px; padding: 14px 20px; cursor: pointer; box-shadow: inset 0 -3px 0 rgba(56, 38, 26, 0.4);" style-hover="background: #D24A22;" style-active="transform: translateY(1.5px); box-shadow: none;">Copy result</button>
+              <button type="button" onClick="{{ reopenVoting }}" style="width: 100%; min-height: 48px; font: 700 0.9375rem Karla, sans-serif; color: #38261A; background: #FFFBF2; border: 2.5px solid #38261A; border-radius: 999px; padding: 13px 20px; cursor: pointer;" style-hover="background: #F0E3C9;" style-active="transform: translateY(1.5px);">Reopen voting</button>
+            </div>
+            <p role="status" style="margin: 10px 0 0; min-height: 1.25rem; text-align: center; font: 700 0.875rem Karla, sans-serif; color: #1F7367;">{{ copyStatus }}</p>
+          </div>
+        </sc-if>
+      </main>
+
+      <sc-if value="{{ isVote }}" hint-placeholder-val="{{ true }}">
+        <div style="position: sticky; bottom: 0; padding: 14px 20px 18px; background: linear-gradient(to bottom, rgba(250, 242, 227, 0) 0%, #FAF2E3 38%);">
+          <button type="button" disabled="{{ castDisabled }}" aria-disabled="{{ castDisabled }}" onClick="{{ tryCast }}" style="{{ castStyle }}">{{ castLabel }}</button>
+        </div>
+      </sc-if>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ confirmOpen }}" hint-placeholder-val="{{ false }}">
+    <div style="position: fixed; inset: 0; z-index: 60; background: rgba(56, 38, 26, 0.55); display: flex; align-items: flex-end; justify-content: center; padding: 20px;" onClick="{{ closeConfirm }}">
+      <div role="dialog" aria-modal="true" aria-labelledby="confirm-title" onClick="{{ stop }}" style="width: 100%; max-width: 335px; background: #FFFBF2; border: 2.5px solid #38261A; border-radius: 26px; padding: 26px 22px 22px;">
+        <h2 id="confirm-title" style="margin: 0; font: 800 1.625rem/1.14 Gabarito, sans-serif; letter-spacing: -0.015em; text-wrap: pretty;">Lock in your vote?</h2>
+        <p style="margin: 12px 0 0; font: 400 1rem/1.5 Karla, sans-serif; color: #77614C; text-wrap: pretty;">One vote each, and it’s final — you can’t change it once it lands.</p>
+        <div style="margin-top: 18px; background: #F0E3C9; border: 2.5px solid #38261A; border-radius: 18px; padding: 16px;">
+          <p style="margin: 0; font: 800 0.75rem Gabarito, sans-serif; text-transform: uppercase; letter-spacing: 0.06em; color: #5C4733;">Your pick</p>
+          <p style="margin: 8px 0 0; font: 800 1.125rem/1.25 Karla, sans-serif; text-wrap: pretty;">{{ choiceName }}</p>
+          <p style="margin: 10px 0 0; display: inline-flex; align-items: center; gap: 8px; font: 500 0.875rem Karla, sans-serif; color: #5C4733;">
+            <span aria-hidden="true" style="{{ voterAvatar }}"></span>
+            Voting as {{ voterName }}
+          </p>
+        </div>
+        <div style="margin-top: 20px; display: flex; flex-direction: column; gap: 10px;">
+          <button type="button" ref="{{ confirmMount }}" onClick="{{ castVote }}" style="width: 100%; min-height: 52px; font: 800 1rem Gabarito, system-ui, sans-serif; color: #FAF2E3; background: #1F7367; border: 2.5px solid #38261A; border-radius: 999px; padding: 14px 20px; cursor: pointer; box-shadow: inset 0 -3px 0 #14544B;" style-hover="background: #14544B;" style-active="transform: translateY(1.5px); box-shadow: none;">Yes, cast it</button>
+          <button type="button" onClick="{{ closeConfirm }}" style="width: 100%; min-height: 48px; font: 700 0.9375rem Karla, sans-serif; color: #38261A; background: #FFFBF2; border: 2.5px solid #38261A; border-radius: 999px; padding: 13px 20px; cursor: pointer;" style-hover="background: #F0E3C9;" style-active="transform: translateY(1.5px);">Go back</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ suggestOpen }}" hint-placeholder-val="{{ false }}">
+    <div style="position: fixed; inset: 0; z-index: 60; background: rgba(56, 38, 26, 0.55); display: flex; align-items: flex-end; justify-content: center; padding: 20px;" onClick="{{ closeSuggest }}">
+      <div role="dialog" aria-modal="true" aria-labelledby="suggest-title" onClick="{{ stop }}" style="width: 100%; max-width: 335px; background: #FFFBF2; border: 2.5px solid #38261A; border-radius: 26px; padding: 26px 22px 22px;">
+        <h2 id="suggest-title" style="margin: 0; font: 800 1.5rem/1.16 Gabarito, sans-serif; letter-spacing: -0.015em;">Suggest an option</h2>
+        <p style="margin: 12px 0 0; font: 400 0.9375rem/1.5 Karla, sans-serif; color: #77614C; text-wrap: pretty;">It goes to Morgan first. Nothing hits the ballot until they approve it.</p>
+        <label for="suggest-text" style="display: block; margin-top: 16px; font: 800 0.9375rem Karla, sans-serif;">Your idea</label>
+        <input id="suggest-text" type="text" value="{{ suggestDraft }}" onChange="{{ onSuggestDraft }}" placeholder="e.g. Just order salads" style="margin-top: 8px; width: 100%; min-height: 48px; padding: 12px 16px; border-radius: 999px; border: 2px solid #A5937E; background: #FAF2E3; font: 600 1rem Karla, sans-serif; color: #38261A;" />
+        <div style="margin-top: 20px; display: flex; flex-direction: column; gap: 10px;">
+          <button type="button" disabled="{{ suggestDisabled }}" aria-disabled="{{ suggestDisabled }}" onClick="{{ sendSuggestion }}" style="{{ suggestSendStyle }}">Send to Morgan</button>
+          <button type="button" onClick="{{ closeSuggest }}" style="width: 100%; min-height: 48px; font: 700 0.9375rem Karla, sans-serif; color: #38261A; background: #FFFBF2; border: 2.5px solid #38261A; border-radius: 999px; padding: 13px 20px; cursor: pointer;" style-hover="background: #F0E3C9;">Cancel</button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isNotFound }}" hint-placeholder-val="{{ false }}">
+    <main style="width: 100%; max-width: 40rem; margin: 0 auto; padding: 72px 32px 96px;">
+      <p style="margin: 0; font: 800 0.8125rem Gabarito, sans-serif; text-transform: uppercase; letter-spacing: 0.08em; color: #77614C;">404</p>
+      <h1 style="margin: 14px 0 0; font: 800 3.25rem/1.04 Gabarito, system-ui, sans-serif; letter-spacing: -0.025em;">This poll isn’t here.</h1>
+      <p style="margin: 20px 0 0; max-width: 30rem; font: 400 1.1875rem/1.55 Karla, sans-serif; color: #77614C; text-wrap: pretty;">It may have been deleted or the link is wrong. Worth checking the chat for a newer one — links get pasted twice.</p>
+      <div style="margin-top: 34px; display: flex; align-items: center; gap: 18px; flex-wrap: wrap;">
+        <button type="button" onClick="{{ startGuest }}" style="font: 700 1rem Karla, sans-serif; color: #38261A; background: #FFFBF2; border: 2.5px solid #38261A; border-radius: 999px; padding: 16px 30px; min-height: 56px; cursor: pointer;" style-hover="background: #F0E3C9;" style-active="transform: translateY(1.5px);">Try as guest</button>
+        <button type="button" onClick="{{ goHome }}" style="font: 700 1rem Karla, sans-serif; color: #38261A; background: none; border: 0; padding: 0; cursor: pointer;">Back to Tiebreak</button>
+      </div>
+    </main>
+  </sc-if>
+
+  <div style="position: fixed; right: 16px; bottom: 16px; z-index: 40; display: flex; gap: 8px;">
+    <button type="button" onClick="{{ breakLink }}" style="font: 700 0.75rem Karla, sans-serif; color: #77614C; background: #FFFBF2; border: 1.5px solid #E3D3B8; border-radius: 999px; padding: 8px 14px; cursor: pointer;" style-hover="color: #38261A; border-color: #A5937E;">Broken link</button>
+    <button type="button" onClick="{{ resetAll }}" style="font: 700 0.75rem Karla, sans-serif; color: #77614C; background: #FFFBF2; border: 1.5px solid #E3D3B8; border-radius: 999px; padding: 8px 14px; cursor: pointer;" style-hover="color: #38261A; border-color: #A5937E;">Restart</button>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{}">
+const SEEDS = ["Priya", "Ada", "Kai", "Noor", "Theo", "Lena"];
+const TINTS = [
+  { id: "f8c9b9", label: "Peach" },
+  { id: "cbe2d8", label: "Teal" },
+  { id: "f6e0a4", label: "Butter" },
+  { id: "e3d2f2", label: "Lilac" },
+];
+
+class Component extends DCLogic {
+  state = {
+    route: "landing",
+    signedIn: false,
+    closed: false,
+    draftTitle: "Pizza night: what are we ordering?",
+    draftOptions: [
+      "Detroit-style from Emmy’s",
+      "Pepperoni from Slice House",
+      "Veggie supreme from Nino’s",
+      "Margherita from Lupa",
+    ],
+    suggestionsOn: true,
+    pollTitle: "Pizza night: what are we ordering?",
+    options: [
+      { id: "o1", name: "Detroit-style from Emmy’s", voters: ["Priya", "Ada", "Theo", "Lena", "Bo"] },
+      { id: "o2", name: "Pepperoni from Slice House", voters: ["Noor", "Mo", "Rosa"] },
+      { id: "o3", name: "Veggie supreme from Nino’s", voters: ["Jonah", "Kit"] },
+      { id: "o4", name: "Margherita from Lupa", voters: ["Ida"] },
+    ],
+    pending: null,
+    voterName: "",
+    voterFace: null,
+    voterTint: null,
+    choice: null,
+    attempted: false,
+    myVote: null,
+    confirmOpen: false,
+    suggestOpen: false,
+    suggestDraft: "",
+    copyStatus: "",
+    moderationStatus: "",
+  };
+
+  confirmRef = React.createRef();
+
+  avatar(seed, tint, size, ring) {
+    return {
+      display: "block",
+      width: `${size}px`,
+      height: `${size}px`,
+      flex: "none",
+      borderRadius: "999px",
+      border: `${ring}px solid #38261A`,
+      backgroundColor: `#${tint}`,
+      backgroundImage: `url("https://api.dicebear.com/9.x/micah/svg?seed=${seed}&backgroundColor=${tint}")`,
+      backgroundSize: "cover",
+      backgroundPosition: "center",
+    };
+  }
+
+  tintFor(name) {
+    const i = Math.abs(name.split("").reduce((a, c) => a + c.charCodeAt(0), 0)) % TINTS.length;
+    return TINTS[i].id;
+  }
+
+  chip(name, onColor) {
+    const tint = name === (this.state.voterName || "").trim() ? (this.state.voterTint || "f6e0a4") : this.tintFor(name);
+    const seed = name === (this.state.voterName || "").trim() ? (this.state.voterFace || name) : name;
+    return {
+      name: name === (this.state.voterName || "").trim() ? "You" : name,
+      chipStyle: {
+        display: "inline-flex",
+        alignItems: "center",
+        gap: "7px",
+        padding: "4px 13px 4px 4px",
+        borderRadius: "999px",
+        background: onColor ? "rgba(56, 38, 26, 0.35)" : "#FAF2E3",
+        border: onColor ? "none" : "1.5px solid #E3D3B8",
+        font: "700 0.8125rem Karla, sans-serif",
+        color: onColor ? "#FFF7EA" : "#38261A",
+      },
+      avatarStyle: this.avatar(seed, tint, 22, 1.8),
+    };
+  }
+
+  sorted() {
+    return [...this.state.options].sort((a, b) => b.voters.length - a.voters.length);
+  }
+  total() {
+    return this.state.options.reduce((n, o) => n + o.voters.length, 0);
+  }
+
+  go(route) {
+    this.setState({ route, copyStatus: "", moderationStatus: "" });
+    if (typeof window !== "undefined") window.scrollTo(0, 0);
+  }
+
+  copy(text, msg) {
+    if (typeof navigator !== "undefined" && navigator.clipboard) navigator.clipboard.writeText(text).catch(() => {});
+    this.setState({ copyStatus: msg });
+  }
+
+  componentDidMount() {
+    this._onKey = (e) => {
+      if (e.key !== "Escape") return;
+      if (this.state.confirmOpen) this.setState({ confirmOpen: false });
+      else if (this.state.suggestOpen) this.setState({ suggestOpen: false });
+    };
+    window.addEventListener("keydown", this._onKey);
+  }
+  componentWillUnmount() { window.removeEventListener("keydown", this._onKey); }
+
+  renderVals() {
+    const s = this.state;
+    const route = s.route;
+    const total = this.total();
+    const sorted = this.sorted();
+    const leader = sorted[0] || { name: "", voters: [] };
+    const runnerUp = sorted[1] || { voters: [] };
+    const tied = sorted.filter((o) => o.voters.length === leader.voters.length);
+    const isTie = s.closed && tied.length > 1 && leader.voters.length > 0;
+    const pct = (n) => (total ? Math.round((n / total) * 100) : 0);
+    const label = (n) => (n === 1 ? "1 vote" : `${n} votes`);
+    const myName = (s.voterName || "").trim();
+
+    const ticks = Array.from({ length: total }, (_, i) => ({
+      style: {
+        flex: 1,
+        height: route === "results" ? "14px" : "12px",
+        borderRadius: "4px",
+        background: i < leader.voters.length ? "#F3C64F" : "#B93E1E",
+      },
+    }));
+
+    const packSource = total === 0 ? sorted : sorted.slice(1);
+    const packRows = packSource.map((o, i) => ({
+      name: o.name,
+      pct: `${pct(o.voters.length)}%`,
+      votes: label(o.voters.length),
+      mine: s.myVote === o.id,
+      liStyle: { padding: route === "results" ? "22px 0" : "18px 0", borderBottom: i < packSource.length - 1 ? "2px dashed #F0E3C9" : "none" },
+      fillStyle: {
+        display: "block",
+        width: `${leader.voters.length ? (o.voters.length / leader.voters.length) * 100 : 0}%`,
+        height: "100%",
+        borderRadius: "999px",
+        background: "#1F7367",
+      },
+    }));
+
+    const revealTopSource = total === 0 ? [] : isTie ? tied : [leader];
+    const revealTop = revealTopSource.map((o) => ({
+      name: o.name,
+      pill: isTie ? "Tied" : "Winner",
+      share: `${o.voters.length} of ${total} votes · ${pct(o.voters.length)}%`,
+      voters: o.voters.map((v) => this.chip(v, !isTie)),
+      cardStyle: {
+        background: isTie ? "#F3C64F" : "#E2542C",
+        border: "2.5px solid #38261A",
+        borderRadius: "22px",
+        padding: "20px 18px",
+      },
+      pillStyle: {
+        margin: 0,
+        display: "inline-flex",
+        alignItems: "center",
+        background: isTie ? "#FFFBF2" : "#F3C64F",
+        border: "2px solid #38261A",
+        borderRadius: "999px",
+        padding: "4px 13px",
+        font: "800 0.75rem Gabarito, sans-serif",
+        textTransform: "uppercase",
+        letterSpacing: "0.06em",
+        color: "#38261A",
+      },
+      titleStyle: {
+        margin: "12px 0 0",
+        font: "800 1.75rem/1.1 Gabarito, sans-serif",
+        color: isTie ? "#38261A" : "#FFF7EA",
+        textWrap: "pretty",
+      },
+      shareStyle: {
+        margin: "12px 0 0",
+        display: "inline-flex",
+        alignItems: "center",
+        background: isTie ? "transparent" : "rgba(56, 38, 26, 0.35)",
+        borderRadius: "999px",
+        padding: isTie ? 0 : "6px 14px",
+        font: "800 0.9375rem Karla, sans-serif",
+        color: isTie ? "#38261A" : "#FFF7EA",
+        fontVariantNumeric: "tabular-nums",
+      },
+      dividerStyle: {
+        marginTop: "16px",
+        paddingTop: "16px",
+        borderTop: isTie ? "2px dashed rgba(56, 38, 26, 0.35)" : "2px dashed rgba(255, 247, 234, 0.45)",
+      },
+      backedLabelStyle: {
+        margin: "0 0 10px",
+        font: "800 0.75rem Gabarito, sans-serif",
+        textTransform: "uppercase",
+        letterSpacing: "0.06em",
+        color: isTie ? "#5C4733" : "#FFF7EA",
+      },
+    }));
+
+    const restSource = sorted.filter((o) => !revealTopSource.includes(o));
+    const revealRest = restSource.map((o, i) => ({
+      name: o.name,
+      votes: label(o.voters.length),
+      hasVoters: o.voters.length > 0,
+      empty: o.voters.length === 0,
+      voters: o.voters.map((v) => this.chip(v, false)),
+      liStyle: { padding: "18px 0", borderBottom: i < restSource.length - 1 ? "2px dashed #F0E3C9" : "none" },
+      fillStyle: {
+        width: `${leader.voters.length ? (o.voters.length / leader.voters.length) * 100 : 0}%`,
+        height: "100%",
+        borderRadius: "999px",
+        background: o.voters.length ? "#1F7367" : "transparent",
+      },
+    }));
+
+    const activeTint = s.voterTint || "cbe2d8";
+    const faces = SEEDS.map((seed, i) => {
+      const selected = s.voterFace === seed;
+      return {
+        label: `Face ${i + 1}`,
+        selected,
+        onPick: () => this.setState({ voterFace: seed }),
+        style: {
+          width: "100%",
+          aspectRatio: "1",
+          padding: 0,
+          borderRadius: "999px",
+          background: "#FFFBF2",
+          border: selected ? "3px solid #38261A" : "2px solid #A5937E",
+          boxShadow: selected ? "0 0 0 3px #F3C64F" : "none",
+          cursor: "pointer",
+          overflow: "hidden",
+        },
+        imageStyle: {
+          display: "block",
+          width: "100%",
+          height: "100%",
+          borderRadius: "999px",
+          backgroundColor: `#${activeTint}`,
+          backgroundImage: `url("https://api.dicebear.com/9.x/micah/svg?seed=${seed}&backgroundColor=${activeTint}")`,
+          backgroundSize: "cover",
+          backgroundPosition: "center",
+        },
+      };
+    });
+
+    const tints = TINTS.map((t) => {
+      const selected = s.voterTint === t.id;
+      return {
+        label: t.label,
+        selected,
+        onPick: () => this.setState({ voterTint: t.id }),
+        style: {
+          width: "44px",
+          height: "44px",
+          borderRadius: "999px",
+          background: `#${t.id}`,
+          border: selected ? "3px solid #38261A" : "2px solid #A5937E",
+          boxShadow: selected ? "inset 0 0 0 3px #FFFBF2" : "none",
+          cursor: "pointer",
+        },
+      };
+    });
+
+    const ballot = s.options.map((o) => {
+      const selected = s.choice === o.id;
+      return {
+        name: o.name,
+        selected,
+        onPick: () => this.setState({ choice: o.id }),
+        rowStyle: {
+          position: "relative",
+          display: "flex",
+          alignItems: "center",
+          gap: "14px",
+          width: "100%",
+          minHeight: "60px",
+          padding: "14px 18px",
+          borderRadius: "22px",
+          border: "2.5px solid #38261A",
+          background: selected ? "#1F7367" : "#FFFBF2",
+          boxShadow: selected ? "inset 0 -2px 0 #14544B" : "none",
+          cursor: "pointer",
+          textAlign: "left",
+        },
+        markStyle: {
+          width: "26px",
+          height: "26px",
+          flex: "none",
+          borderRadius: "999px",
+          border: selected ? "2.5px solid #FAF2E3" : "2.5px solid #38261A",
+          background: selected ? "#14544B" : "#FAF2E3",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+        },
+        checkStyle: { opacity: selected ? 1 : 0 },
+        labelStyle: { font: "800 1.0625rem Karla, sans-serif", color: selected ? "#FAF2E3" : "#38261A", textWrap: "pretty" },
+      };
+    });
+
+    const chosen = s.options.find((o) => o.id === s.choice);
+    const ready = myName.length > 0 && !!chosen;
+    const draftValid = s.draftTitle.trim().length > 0 && s.draftOptions.filter((o) => o.trim()).length >= 2;
+
+    const statusPill = s.closed
+      ? { background: "#F0E3C9", color: "#5C4733", dot: "#A5937E", label: "Voting closed" }
+      : { background: "#CBE2D8", color: "#38261A", dot: "#1F7367", label: "Voting open" };
+
+    return {
+      isLanding: route === "landing",
+      isAuth: route === "login" || route === "signup",
+      isDashboard: route === "dashboard",
+      isCreate: route === "create",
+      isShare: route === "share",
+      isResults: route === "results",
+      isVote: route === "vote",
+      isVoted: route === "voted",
+      isReveal: route === "reveal",
+      isNotFound: route === "404",
+      isPhone: route === "vote" || route === "voted" || route === "reveal",
+      showRace: route === "voted",
+      showDesktopNav: ["landing", "login", "signup", "dashboard", "create", "share", "results", "404"].includes(route),
+      signedIn: s.signedIn,
+      signedOut: !s.signedIn,
+      markStyle: {
+        width: "26px",
+        height: "26px",
+        borderRadius: "999px",
+        background: route === "404" || route === "dashboard" || route === "login" || route === "signup" ? "#38261A" : "#E2542C",
+        border: "2.4px solid #38261A",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+      },
+      markInk: route === "404" || route === "dashboard" || route === "login" || route === "signup" ? "#FAF2E3" : "#FFF7EA",
+      phoneMarkStyle: {
+        width: "22px",
+        height: "22px",
+        flex: "none",
+        borderRadius: "999px",
+        background: s.closed ? "#38261A" : "#E2542C",
+        border: "2.4px solid #38261A",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+      },
+      phoneMarkInk: s.closed ? "#FAF2E3" : "#FFF7EA",
+      tabStyle: { font: "700 0.9375rem Karla, sans-serif", padding: "9px 18px", borderRadius: "999px", background: "#F0E3C9", border: 0, cursor: "pointer", color: "#38261A" },
+      morganAvatar: this.avatar("Morgan", "cbe2d8", 40, 2.5),
+      statusPillStyle: {
+        display: "inline-flex",
+        alignItems: "center",
+        gap: "8px",
+        background: statusPill.background,
+        borderRadius: "999px",
+        padding: "8px 16px",
+        font: "800 0.8125rem Gabarito, sans-serif",
+        textTransform: "uppercase",
+        letterSpacing: "0.06em",
+        color: statusPill.color,
+      },
+      phoneStatusStyle: {
+        marginLeft: "auto",
+        display: "inline-flex",
+        alignItems: "center",
+        gap: "7px",
+        background: statusPill.background,
+        borderRadius: "999px",
+        padding: "6px 13px",
+        font: "800 0.75rem Gabarito, sans-serif",
+        textTransform: "uppercase",
+        letterSpacing: "0.06em",
+        color: statusPill.color,
+      },
+      statusDotStyle: { width: "8px", height: "8px", borderRadius: "999px", background: statusPill.dot, flex: "none" },
+      statusLabel: statusPill.label,
+      hasVotes: total > 0,
+      noVotes: total === 0,
+      lastVoteLine: total > 0 ? " · last one just now" : " · nothing in yet",
+      pollOpen: !s.closed,
+      pollTitle: s.pollTitle,
+      closeLine: s.closed ? "Closed today at 7:00 PM" : "Closes today at 7:00 PM",
+      totalVotesLabel: label(total),
+      dashCount: s.closed ? "2 open · 3 settled" : "3 open · 2 settled",
+      featuredKicker: s.pending ? "Needs you" : "Open now",
+      featuredAction: s.closed ? "See the result" : "View live results",
+      otherPolls: [
+        { title: "Friday film club", meta: "7 votes · closes tomorrow" },
+        { title: "Birthday brunch", meta: "0 votes · closes Saturday" },
+      ],
+
+      leaderName: leader.name,
+      leaderPct: `${pct(leader.voters.length)}%`,
+      leaderShare: `${leader.voters.length} of ${total} votes`,
+      leadLabel: isTie ? "Tied" : "In the lead",
+      leadMargin: leader.voters.length === runnerUp.voters.length ? "level at the top" : `ahead by ${leader.voters.length - runnerUp.voters.length}`,
+      ticks,
+      packRows,
+      revealTop,
+      revealRest,
+      revealBlurb: total === 0
+        ? "Voting closed without a single vote."
+        : isTie
+        ? `${tied.map((t) => t.name).join(" and ")} finished level. Nobody wins this one — somebody’s going to have to flip a coin.`
+        : "Voting is closed, so the board is open: here’s who backed what.",
+      revealFooter: `${total} votes in. Closed today at 7:00 PM by Morgan.`,
+      phoneHeadline: route === "reveal"
+        ? (total === 0 ? "No result." : isTie ? `Tied at ${leader.voters.length} votes each.` : "It’s settled.")
+        : s.pollTitle,
+      votedHeadline: `Vote counted${myName ? `, ${myName}` : ""}`,
+      votedSubline: `You picked ${(s.options.find((o) => o.id === s.myVote) || {}).name || ""}`,
+
+      faces,
+      tints,
+      ballot,
+      voterName: s.voterName,
+      onVoterName: (e) => this.setState({ voterName: e.target.value }),
+      nameFieldStyle: {
+        marginTop: "8px",
+        width: "100%",
+        minHeight: "48px",
+        padding: "12px 16px",
+        borderRadius: "999px",
+        border: s.attempted && !myName ? "2.5px solid #38261A" : "2px solid #A5937E",
+        background: "#FAF2E3",
+        font: "600 1rem Karla, sans-serif",
+        color: "#38261A",
+      },
+      nameError: s.attempted && !myName,
+      choiceError: s.attempted && !!myName && !chosen,
+      castDisabled: !ready,
+      castLabel: ready ? `Cast my vote for ${chosen.name}` : "Cast my vote",
+      castStyle: {
+        width: "100%",
+        minHeight: "56px",
+        padding: "16px 20px",
+        borderRadius: "999px",
+        border: "2.5px solid #38261A",
+        background: ready ? "#B93E1E" : "#F0E3C9",
+        color: ready ? "#FFF7EA" : "#77614C",
+        font: "800 1.0625rem Gabarito, system-ui, sans-serif",
+        boxShadow: ready ? "inset 0 -3px 0 rgba(56, 38, 26, 0.4)" : "none",
+        cursor: ready ? "pointer" : "not-allowed",
+        textWrap: "pretty",
+      },
+      tryCast: () => (ready ? this.setState({ confirmOpen: true, attempted: true }) : this.setState({ attempted: true })),
+      confirmOpen: s.confirmOpen,
+      closeConfirm: () => this.setState({ confirmOpen: false }),
+      confirmMount: (node) => { this.confirmRef.current = node; if (node) requestAnimationFrame(() => node.focus()); },
+      choiceName: chosen ? chosen.name : "",
+      voterAvatar: this.avatar(s.voterFace || myName || "Guest", activeTint, 22, 1.8),
+      castVote: () => {
+        this.setState((prev) => ({
+          options: prev.options.map((o) => (o.id === prev.choice ? { ...o, voters: [...o.voters, (prev.voterName || "Guest").trim()] } : o)),
+          myVote: prev.choice,
+          confirmOpen: false,
+          route: "voted",
+          copyStatus: "",
+        }));
+        window.scrollTo(0, 0);
+      },
+
+      canSuggest: s.suggestionsOn && !s.pending && !s.closed,
+      openSuggest: () => this.setState({ suggestOpen: true }),
+      closeSuggest: () => this.setState({ suggestOpen: false }),
+      suggestOpen: s.suggestOpen,
+      suggestDraft: s.suggestDraft,
+      onSuggestDraft: (e) => this.setState({ suggestDraft: e.target.value }),
+      suggestDisabled: s.suggestDraft.trim().length === 0,
+      suggestSendStyle: {
+        width: "100%",
+        minHeight: "52px",
+        padding: "14px 20px",
+        borderRadius: "999px",
+        border: "2.5px solid #38261A",
+        background: s.suggestDraft.trim() ? "#1F7367" : "#F0E3C9",
+        color: s.suggestDraft.trim() ? "#FAF2E3" : "#77614C",
+        font: "800 1rem Gabarito, system-ui, sans-serif",
+        boxShadow: s.suggestDraft.trim() ? "inset 0 -3px 0 #14544B" : "none",
+        cursor: s.suggestDraft.trim() ? "pointer" : "not-allowed",
+      },
+      sendSuggestion: () => {
+        if (!s.suggestDraft.trim()) return;
+        this.setState({ pending: { by: myName || "Sam", text: s.suggestDraft.trim() }, suggestOpen: false, suggestDraft: "" });
+      },
+      hasPending: !!s.pending,
+      pendingLine: s.pending ? `${s.pending.by} suggested: “${s.pending.text}”` : "",
+      pendingAvatar: this.avatar(s.pending ? s.pending.by : "Sam", "f6e0a4", 50, 2.5),
+      approveSuggestion: () => {
+        this.setState((prev) => ({
+          options: [...prev.options, { id: `s${prev.options.length + 1}`, name: prev.pending.text, voters: [] }],
+          pending: null,
+          moderationStatus: "Added to the ballot with 0 votes",
+        }));
+      },
+      rejectSuggestion: () => this.setState({ pending: null, moderationStatus: "Suggestion declined — nothing changed on the ballot" }),
+      moderationStatus: s.moderationStatus,
+
+      draftTitle: s.draftTitle,
+      onDraftTitle: (e) => this.setState({ draftTitle: e.target.value }),
+      draftOptionCount: `${s.draftOptions.length} of 10 · minimum 2`,
+      draftOptions: s.draftOptions.map((v, i) => ({
+        value: v,
+        label: `Option ${i + 1}`,
+        removeLabel: `Remove option ${i + 1}`,
+        onChange: (e) => {
+          const val = e.target.value;
+          this.setState((prev) => ({ draftOptions: prev.draftOptions.map((o, j) => (j === i ? val : o)) }));
+        },
+        onRemove: () => this.setState((prev) => ({ draftOptions: prev.draftOptions.filter((_, j) => j !== i) })),
+      })),
+      addDraftOption: () => this.setState((prev) => ({ draftOptions: [...prev.draftOptions, ""] })),
+      suggestionsOn: s.suggestionsOn,
+      toggleSuggestions: () => this.setState((prev) => ({ suggestionsOn: !prev.suggestionsOn })),
+      switchStyle: {
+        flex: "none",
+        width: "68px",
+        height: "40px",
+        borderRadius: "999px",
+        border: "2.5px solid #38261A",
+        background: s.suggestionsOn ? "#1F7367" : "#F0E3C9",
+        padding: "3px",
+        display: "flex",
+        justifyContent: s.suggestionsOn ? "flex-end" : "flex-start",
+        alignItems: "center",
+        cursor: "pointer",
+      },
+      createDisabled: !draftValid,
+      createStyle: {
+        font: "800 1.0625rem Gabarito, system-ui, sans-serif",
+        color: draftValid ? "#FFF7EA" : "#77614C",
+        background: draftValid ? "#B93E1E" : "#F0E3C9",
+        border: "2.5px solid #38261A",
+        borderRadius: "999px",
+        padding: "16px 32px",
+        minHeight: "56px",
+        cursor: draftValid ? "pointer" : "not-allowed",
+        boxShadow: draftValid ? "inset 0 -3px 0 rgba(56, 38, 26, 0.4)" : "none",
+      },
+      createPoll: () => {
+        if (!draftValid) return;
+        this.setState((prev) => ({
+          pollTitle: prev.draftTitle.trim(),
+          options: prev.draftOptions.filter((o) => o.trim()).map((name, i) => ({ id: `n${i}`, name: name.trim(), voters: [] })),
+          pending: null,
+          myVote: null,
+          choice: null,
+          closed: false,
+          route: "share",
+          copyStatus: "",
+        }));
+        window.scrollTo(0, 0);
+      },
+
+      endVoting: () => { this.setState({ closed: true, route: "reveal", copyStatus: "", moderationStatus: "" }); window.scrollTo(0, 0); },
+      reopenVoting: () => { this.setState({ closed: false, route: "results", copyStatus: "" }); window.scrollTo(0, 0); },
+      copyResult: () => {
+        if (total === 0) { this.copy(`${s.pollTitle} → closed with no votes. tiebreak.test/p/pizza-night`, "Result copied"); return; }
+        const text = isTie
+          ? `${s.pollTitle} → Tied at ${leader.voters.length} votes each: ${tied.map((t) => t.name).join(" and ")}, out of ${total} votes. tiebreak.test/p/pizza-night`
+          : `${s.pollTitle} → ${leader.name} wins with ${leader.voters.length} of ${total} votes. tiebreak.test/p/pizza-night`;
+        this.copy(text, isTie ? "Tie result copied" : "Result copied");
+      },
+      copyLink: () => this.copy("https://tiebreak.test/p/pizza-night", "Link copied"),
+      copyStatus: s.copyStatus,
+
+      authTitle: route === "signup" ? "Sign up" : "Log in",
+      authBlurb: route === "signup"
+        ? "An account is for making polls. The crew you send the link to never needs one."
+        : "Pick up where you left off — your open polls are still counting.",
+      authNote: route === "signup"
+        ? "We use your Google account for sign-in only — your name and email. Tiebreak never posts anywhere or reads your contacts."
+        : "Use the same Google account you signed up with. There’s no password to forget.",
+      authSwapLead: route === "signup" ? "Already have an account?" : "New here?",
+      authSwapAction: route === "signup" ? "Log in" : "Sign up",
+      swapAuth: () => this.go(route === "signup" ? "login" : "signup"),
+      signIn: () => { this.setState({ signedIn: true, route: "dashboard", copyStatus: "" }); window.scrollTo(0, 0); },
+
+      goHome: () => this.go(s.signedIn ? "dashboard" : "landing"),
+      goLogin: () => this.go("login"),
+      goSignup: () => this.go("signup"),
+      goDashboard: () => this.go("dashboard"),
+      goCreate: () => this.go("create"),
+      goResults: () => this.go(s.closed ? "reveal" : "results"),
+      startGuest: () => this.go("vote"),
+      breakLink: () => this.go("404"),
+      resetAll: () => { window.location.reload(); },
+      stop: (e) => e.stopPropagation(),
+    };
+  }
+}
+</script>
+</body>
+</html>
