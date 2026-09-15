@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { authClient } from "@/lib/auth-client";
 
@@ -57,10 +57,32 @@ function GoogleMark() {
   );
 }
 
+const callbackErrors: Record<string, string> = {
+  access_denied: "Google sign-in was cancelled.",
+  internal_server_error: "Google sign-in could not be completed.",
+  state_invalid: "Google sign-in expired. Try again.",
+  state_mismatch: "Google sign-in expired. Try again.",
+  state_not_found: "Google sign-in expired. Try again.",
+};
+
+function getCallbackError() {
+  const errorCode = new URLSearchParams(window.location.search).get("error");
+  return errorCode
+    ? (callbackErrors[errorCode] ?? "Google sign-in could not be completed.")
+    : null;
+}
+
 export default function AuthScreen({ mode }: { mode: AuthMode }) {
   const [isPending, setIsPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const screenCopy = copy[mode];
+
+  useEffect(() => {
+    const callbackError = getCallbackError();
+    if (callbackError) {
+      setError(callbackError);
+    }
+  }, []);
 
   async function continueWithGoogle() {
     setError(null);
@@ -70,6 +92,7 @@ export default function AuthScreen({ mode }: { mode: AuthMode }) {
       const result = await authClient.signIn.social({
         provider: "google",
         callbackURL: "/dashboard",
+        errorCallbackURL: mode === "signup" ? "/signup" : "/login",
       });
 
       if (result.error) {
@@ -174,20 +197,6 @@ export default function AuthScreen({ mode }: { mode: AuthMode }) {
             Try as guest
           </a>
         </div>
-
-        {mode === "signup" ? (
-          <p className="mt-8 font-body text-cocoa-soft text-sm leading-body">
-            By signing up you agree to the{" "}
-            <a className="text-tangerine-deep" href="/">
-              Terms
-            </a>{" "}
-            and{" "}
-            <a className="text-tangerine-deep" href="/">
-              Privacy policy
-            </a>
-            .
-          </p>
-        ) : null}
       </main>
     </div>
   );

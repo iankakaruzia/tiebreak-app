@@ -98,7 +98,7 @@ git commit -m "feat: configure Google OAuth"
 - Create: `apps/web/src/app/signup/page.tsx`
 - Modify: `apps/web/src/lib/auth-client.ts`
 - Test: `apps/web/src/components/auth-screen.test.tsx`
-- Create: `apps/web/vitest.config.ts`
+- Create: `apps/web/vitest.config.mts`
 - Create: `apps/web/vitest.setup.ts`
 - Modify: `apps/web/package.json`
 
@@ -108,7 +108,7 @@ git commit -m "feat: configure Google OAuth"
 
 - [ ] **Step 1: Add the failing component tests**
 
-Configure the web package's Vitest/jsdom test command with `apps/web/vitest.config.ts` and `apps/web/vitest.setup.ts`; add `vitest@4.1.11`, `jsdom`, `@testing-library/react`, and `@testing-library/jest-dom` as web dev dependencies. Add tests that mock `@/lib/auth-client`, render each mode, and assert:
+Configure the web package's Vitest/jsdom test command with `apps/web/vitest.config.mts` and `apps/web/vitest.setup.ts`; add `vitest@4.1.11`, `jsdom`, `@testing-library/react`, and `@testing-library/jest-dom` as web dev dependencies. Add tests that mock `@/lib/auth-client`, render each mode, and assert:
 
 ```tsx
 expect(screen.getByRole("heading", { name: "Sign up" })).toBeInTheDocument();
@@ -148,7 +148,7 @@ Expected: PASS with both auth routes included in the App Router type set.
 - [ ] **Step 6: Commit the auth screens**
 
 ```bash
-git add apps/web/package.json apps/web/vitest.config.ts apps/web/vitest.setup.ts apps/web/src/components/auth-screen.tsx apps/web/src/components/auth-screen.test.tsx apps/web/src/app/login/page.tsx apps/web/src/app/signup/page.tsx apps/web/src/lib/auth-client.ts apps/web/src/components/sign-in-form.tsx apps/web/src/components/sign-up-form.tsx pnpm-lock.yaml
+git add apps/web/package.json apps/web/vitest.config.mts apps/web/vitest.setup.ts apps/web/src/components/auth-screen.tsx apps/web/src/components/auth-screen.test.tsx apps/web/src/app/login/page.tsx apps/web/src/app/signup/page.tsx apps/web/src/lib/auth-client.ts apps/web/src/components/sign-in-form.tsx apps/web/src/components/sign-up-form.tsx pnpm-lock.yaml
 git commit -m "feat: add Google-only auth screens"
 ```
 

@@ -28,6 +28,7 @@ describe("AuthScreen", () => {
   beforeEach(() => {
     socialSignIn.mockReset();
     socialSignIn.mockResolvedValue({});
+    window.history.replaceState({}, "", "/");
   });
 
   test("renders the Google-only sign-up screen", () => {
@@ -66,7 +67,28 @@ describe("AuthScreen", () => {
     expect(socialSignIn).toHaveBeenCalledWith({
       provider: "google",
       callbackURL: "/dashboard",
+      errorCallbackURL: "/signup",
     });
+  });
+
+  test("shows a safe callback error and omits unavailable legal links", async () => {
+    window.history.replaceState(
+      {},
+      "",
+      "/signup?error=access_denied&error_description=untrusted-details",
+    );
+    render(<AuthScreen mode="signup" />);
+
+    expect(await screen.findByRole("status")).toHaveTextContent(
+      "Google sign-in was cancelled.",
+    );
+    expect(
+      screen.queryByRole("link", { name: "Terms" }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("link", { name: "Privacy policy" }),
+    ).not.toBeInTheDocument();
+    expect(screen.queryByText("untrusted-details")).not.toBeInTheDocument();
   });
 
   test("shows an accessible pending state while Google sign-in starts", async () => {
