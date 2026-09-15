@@ -26,7 +26,10 @@
       "!**/.svelte-kit",
       "!**/wrangler.jsonc",
       "!**/.source",
-      "!**/convex/_generated"
+      "!**/convex/_generated",
+      "!**/docs/design_handoff_tiebreak",
+      "!**/tsconfig.json",
+      "!**/env.ts"
     ]
   },
   "formatter": {
