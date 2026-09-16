@@ -11,6 +11,7 @@
   },
   "scripts": {
     "check-types": "tsc --noEmit",
+    "test": "vitest run",
     "db:push": "drizzle-kit push",
     "db:generate": "drizzle-kit generate",
     "db:migrate:deploy": "drizzle-kit migrate",
@@ -26,6 +27,7 @@
     "@tiebreak-app/config": "workspace:*",
     "drizzle-kit": "^0.31.10",
     "typescript": "catalog:",
+    "vitest": "4.1.11",
     "varlock": "catalog:"
   }
 }
