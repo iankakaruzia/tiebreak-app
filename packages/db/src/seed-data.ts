@@ -3,6 +3,7 @@ import sampleData from "../../../data/sample-polls.json";
 import type { NewOption, NewPoll, NewVote } from "./schema/polls";
 
 const fixtureNow = new Date("2026-09-17T15:00:00Z");
+const fixturePizzaClose = new Date("2026-09-17T18:00:00Z");
 
 type SampleAvatar = {
   seed: string;
@@ -59,8 +60,18 @@ export type SeedRows = {
   votes: NewVote[];
 };
 
-export function buildSeedRows(now = new Date()): SeedRows {
-  const shift = now.getTime() - fixtureNow.getTime();
+export function buildSeedRows(now?: Date): SeedRows {
+  const seedNow = now ?? new Date();
+  let shift = seedNow.getTime() - fixtureNow.getTime();
+
+  if (!now) {
+    const targetPizzaClose = new Date(seedNow);
+    targetPizzaClose.setUTCHours(23, 59, 0, 0);
+    if (targetPizzaClose <= seedNow) {
+      targetPizzaClose.setUTCDate(targetPizzaClose.getUTCDate() + 1);
+    }
+    shift = targetPizzaClose.getTime() - fixturePizzaClose.getTime();
+  }
   const shiftedDate = (value: string) =>
     new Date(new Date(value).getTime() + shift);
   const shiftedNullable = (value: string | null) =>

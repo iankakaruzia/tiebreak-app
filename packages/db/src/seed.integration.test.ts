@@ -66,6 +66,31 @@ describe("seeded poll dataset", () => {
         .where(eq(votes.pollId, "birthday-brunch")),
     ).toEqual([{ total: 0 }]);
 
+    await db.delete(polls).where(eq(polls.id, "seed-preservation-test"));
+    await db.insert(polls).values({
+      id: "seed-preservation-test",
+      creatorId: null,
+      creatorName: "Test creator",
+      creatorAvatar: { seed: "Test creator", tint: "cbe2d8" },
+      title: "Creator poll",
+      type: "single",
+      maxChoices: 1,
+      suggestionsEnabled: false,
+      status: "open",
+      createdAt: new Date("2026-09-17T15:00:00Z"),
+      closesAt: new Date("2026-09-17T18:00:00Z"),
+      settledAt: null,
+      shareUrl: "tiebreak.test/p/seed-preservation-test",
+    });
+    await seed(new Date("2026-09-17T15:00:00Z"));
+    expect(
+      await db
+        .select({ id: polls.id })
+        .from(polls)
+        .where(eq(polls.id, "seed-preservation-test")),
+    ).toEqual([{ id: "seed-preservation-test" }]);
+    await db.delete(polls).where(eq(polls.id, "seed-preservation-test"));
+
     await expect(
       db.insert(votes).values({
         id: "duplicate-token-test",
