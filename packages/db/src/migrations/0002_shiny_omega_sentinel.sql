@@ -1,0 +1,5 @@
+ALTER TABLE "options" ADD CONSTRAINT "options_suggested_avatar_shape_check" CHECK ((suggested_by_avatar IS NULL OR (jsonb_typeof(suggested_by_avatar) = 'object' AND jsonb_typeof(suggested_by_avatar->'seed') = 'string' AND jsonb_typeof(suggested_by_avatar->'tint') = 'string')));--> statement-breakpoint
+ALTER TABLE "polls" ADD CONSTRAINT "polls_max_choices_check" CHECK (max_choices > 0);--> statement-breakpoint
+ALTER TABLE "polls" ADD CONSTRAINT "polls_settlement_state_check" CHECK (((status = 'open' AND settled_at IS NULL) OR (status = 'settled' AND settled_at IS NOT NULL)));--> statement-breakpoint
+ALTER TABLE "polls" ADD CONSTRAINT "polls_creator_avatar_shape_check" CHECK ((jsonb_typeof(creator_avatar) = 'object' AND jsonb_typeof(creator_avatar->'seed') = 'string' AND jsonb_typeof(creator_avatar->'tint') = 'string'));--> statement-breakpoint
+ALTER TABLE "votes" ADD CONSTRAINT "votes_voter_avatar_shape_check" CHECK ((jsonb_typeof(voter_avatar) = 'object' AND jsonb_typeof(voter_avatar->'seed') = 'string' AND jsonb_typeof(voter_avatar->'tint') = 'string'));

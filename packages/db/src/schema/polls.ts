@@ -57,7 +57,18 @@ export const polls = pgTable(
     }),
     shareUrl: text("share_url").notNull(),
   },
-  (table) => [index("polls_creator_id_idx").on(table.creatorId)],
+  (table) => [
+    index("polls_creator_id_idx").on(table.creatorId),
+    check("polls_max_choices_check", sql`max_choices > 0`),
+    check(
+      "polls_settlement_state_check",
+      sql`((status = 'open' AND settled_at IS NULL) OR (status = 'settled' AND settled_at IS NOT NULL))`,
+    ),
+    check(
+      "polls_creator_avatar_shape_check",
+      sql`(jsonb_typeof(creator_avatar) = 'object' AND jsonb_typeof(creator_avatar->'seed') = 'string' AND jsonb_typeof(creator_avatar->'tint') = 'string')`,
+    ),
+  ],
 );
 
 export const options = pgTable(
@@ -80,6 +91,10 @@ export const options = pgTable(
     check(
       "options_suggestion_fields_check",
       sql`((source = 'creator' AND suggestion_status IS NULL AND suggested_by_name IS NULL AND suggested_by_avatar IS NULL) OR (source = 'suggestion' AND suggestion_status IS NOT NULL AND suggested_by_name IS NOT NULL AND suggested_by_avatar IS NOT NULL))`,
+    ),
+    check(
+      "options_suggested_avatar_shape_check",
+      sql`(suggested_by_avatar IS NULL OR (jsonb_typeof(suggested_by_avatar) = 'object' AND jsonb_typeof(suggested_by_avatar->'seed') = 'string' AND jsonb_typeof(suggested_by_avatar->'tint') = 'string'))`,
     ),
   ],
 );
@@ -114,6 +129,10 @@ export const votes = pgTable(
       foreignColumns: [options.pollId, options.id],
       name: "votes_poll_id_option_id_options_poll_id_id_fk",
     }),
+    check(
+      "votes_voter_avatar_shape_check",
+      sql`(jsonb_typeof(voter_avatar) = 'object' AND jsonb_typeof(voter_avatar->'seed') = 'string' AND jsonb_typeof(voter_avatar->'tint') = 'string')`,
+    ),
   ],
 );
 

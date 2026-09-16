@@ -15,6 +15,13 @@
       "when": 1789525853031,
       "tag": "0001_cheerful_banshee",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1789526583387,
+      "tag": "0002_shiny_omega_sentinel",
+      "breakpoints": true
     }
   ]
 }

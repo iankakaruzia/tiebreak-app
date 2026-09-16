@@ -41,7 +41,7 @@ pnpm run db:migrate
 pnpm --filter @tiebreak-app/db db:seed
 ```
 
-The seed is rerunnable and replaces only the five fixture poll ids; it does not delete creator-created polls.
+The seed is rerunnable and replaces only the five reserved fixture poll ids (`pizza-night`, `friday-film-club`, `meal-out`, `lake-weekend`, and `birthday-brunch`); creator-created polls must use other ids and are not deleted.
 
 Then, run the development server:
 
