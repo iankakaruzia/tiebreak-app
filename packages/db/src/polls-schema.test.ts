@@ -1,7 +1,7 @@
 import { getTableColumns } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 
-import { options, polls, votes } from "./polls";
+import { options, polls, votes } from "./schema/polls";
 
 describe("poll schema", () => {
   it("defines the poll-domain tables without denormalized counts", () => {
