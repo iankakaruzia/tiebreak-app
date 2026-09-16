@@ -1,6 +1,6 @@
 # Tiebreak board
 
-Now: **F2 Schema and seed**
+Now: **F3 Landing and guest**
 Next: F3 Landing and guest
 Blocked: none
 
@@ -29,7 +29,7 @@ WCAG 2.2 AA applies to every slice. Differentiators stay off this board.
   Spec: C2 · Screens: 02, 03
   Notes: Better Auth Google only; remove email/password; official G mark. Sessions persist. `/dashboard` protected. Vote URLs never require auth. Logout.
 
-- [ ] **F2 Schema and seed**
+- [x] **F2 Schema and seed**
   Spec: technical-requirements · Screens: —
   Notes: Polls / options / votes. `open` → `settled` → reopened. Seed from `data/sample-polls.json`; shift timestamps relative to now.
 
