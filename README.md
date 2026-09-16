@@ -34,11 +34,14 @@ This project uses PostgreSQL with Drizzle ORM.
 1. Make sure you have a PostgreSQL database set up.
 2. Update your `apps/web/.env` file with your PostgreSQL connection details.
 
-3. Apply the schema to your database:
+3. Apply migrations to your database:
 
 ```bash
-pnpm run db:push
+pnpm run db:migrate
+pnpm --filter @tiebreak-app/db db:seed
 ```
+
+The seed is rerunnable and replaces only the five reserved fixture poll ids (`pizza-night`, `friday-film-club`, `meal-out`, `lake-weekend`, and `birthday-brunch`); creator-created polls must use other ids and are not deleted.
 
 Then, run the development server:
 
@@ -47,6 +50,12 @@ pnpm run dev
 ```
 
 Open [http://localhost:3001](http://localhost:3001) in your browser to see the fullstack application.
+
+### Poll data model
+
+Polls move from `open` to `settled` when their UTC closing time passes or the creator ends voting; a later reopen explicitly returns a poll to `open` with a new deadline. Suggestions are options with `pending`, `approved`, or `declined` status. Votes are final rows, and result counts are derived from those rows rather than stored separately.
+
+The casual voter token prevents duplicate option selections in the database without requiring voter accounts. Later vote-write logic treats a token's selections as one submission and enforces each poll's `maxChoices`; a determined voter can still use another browser. Open-poll APIs must return counts without voter attribution; attribution is available only after settlement. The sample seed shifts its UTC timestamps relative to the current time and stores avatars as `{ seed, tint }`.
 
 ## UI Customization
 

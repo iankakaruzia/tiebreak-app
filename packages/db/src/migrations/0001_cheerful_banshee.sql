@@ -1,0 +1,3 @@
+CREATE UNIQUE INDEX "options_poll_id_id_uidx" ON "options" USING btree ("poll_id","id");--> statement-breakpoint
+ALTER TABLE "votes" ADD CONSTRAINT "votes_poll_id_option_id_options_poll_id_id_fk" FOREIGN KEY ("poll_id","option_id") REFERENCES "public"."options"("poll_id","id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "options" ADD CONSTRAINT "options_suggestion_fields_check" CHECK (((source = 'creator' AND suggestion_status IS NULL AND suggested_by_name IS NULL AND suggested_by_avatar IS NULL) OR (source = 'suggestion' AND suggestion_status IS NOT NULL AND suggested_by_name IS NOT NULL AND suggested_by_avatar IS NOT NULL)));
