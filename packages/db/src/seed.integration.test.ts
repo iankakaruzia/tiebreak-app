@@ -65,5 +65,42 @@ describe("seeded poll dataset", () => {
         .from(votes)
         .where(eq(votes.pollId, "birthday-brunch")),
     ).toEqual([{ total: 0 }]);
+
+    await expect(
+      db.insert(votes).values({
+        id: "duplicate-token-test",
+        pollId: "pizza-night",
+        optionId: "detroit",
+        voterName: "Test voter",
+        voterAvatar: { seed: "Test voter", tint: "cbe2d8" },
+        voterToken: "vt-priya-01",
+        castAt: new Date("2026-09-17T15:00:00Z"),
+      }),
+    ).rejects.toThrow();
+
+    await expect(
+      db.insert(votes).values({
+        id: "cross-poll-option-test",
+        pollId: "pizza-night",
+        optionId: "jaws",
+        voterName: "Test voter",
+        voterAvatar: { seed: "Test voter", tint: "cbe2d8" },
+        voterToken: "vt-cross-poll-01",
+        castAt: new Date("2026-09-17T15:00:00Z"),
+      }),
+    ).rejects.toThrow();
+
+    await expect(
+      db.insert(options).values({
+        id: "invalid-suggestion-test",
+        pollId: "pizza-night",
+        label: "Invalid creator suggestion",
+        source: "creator",
+        displayOrder: 99,
+        suggestionStatus: "pending",
+        suggestedByName: null,
+        suggestedByAvatar: null,
+      }),
+    ).rejects.toThrow();
   });
 });
