@@ -14,13 +14,20 @@ describe("seeded poll dataset", () => {
       throw new Error("DATABASE_URL is required for the seed integration test");
     }
 
-    await seed(new Date("2026-09-17T15:00:00Z"));
-    await seed(new Date("2026-09-17T15:00:00Z"));
+    await seed();
+    await seed();
 
     const db = createDb({ DATABASE_URL: databaseUrl });
     const pollRows = await db.select().from(polls);
     const optionRows = await db.select().from(options);
     const voteRows = await db.select().from(votes);
+    const defaultPizza = pollRows.find((poll) => poll.id === "pizza-night");
+    const now = new Date();
+    expect(defaultPizza?.status).toBe("open");
+    expect(defaultPizza?.closesAt.getTime()).toBeGreaterThan(now.getTime());
+    expect(defaultPizza?.closesAt.toISOString().slice(0, 10)).toBe(
+      now.toISOString().slice(0, 10),
+    );
 
     expect(pollRows).toHaveLength(5);
     expect(pollRows.every((poll) => poll.creatorName === "Morgan")).toBe(true);

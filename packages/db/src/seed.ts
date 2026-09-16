@@ -6,7 +6,7 @@ import { createDb } from "./index";
 import { options, polls, votes } from "./schema/polls";
 import { buildSeedRows } from "./seed-data";
 
-export async function seed(now = new Date()) {
+export async function seed(now?: Date) {
   const databaseUrl = process.env.DATABASE_URL;
   if (!databaseUrl) {
     throw new Error("DATABASE_URL is required to seed the database");
