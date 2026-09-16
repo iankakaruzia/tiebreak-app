@@ -1,6 +1,8 @@
-import { relations } from "drizzle-orm";
+import { relations, sql } from "drizzle-orm";
 import {
   boolean,
+  check,
+  foreignKey,
   index,
   integer,
   jsonb,
@@ -72,7 +74,14 @@ export const options = pgTable(
     suggestedByName: text("suggested_by_name"),
     suggestedByAvatar: jsonb("suggested_by_avatar").$type<Avatar>(),
   },
-  (table) => [index("options_poll_id_idx").on(table.pollId)],
+  (table) => [
+    index("options_poll_id_idx").on(table.pollId),
+    uniqueIndex("options_poll_id_id_uidx").on(table.pollId, table.id),
+    check(
+      "options_suggestion_fields_check",
+      sql`((source = 'creator' AND suggestion_status IS NULL AND suggested_by_name IS NULL AND suggested_by_avatar IS NULL) OR (source = 'suggestion' AND suggestion_status IS NOT NULL AND suggested_by_name IS NOT NULL AND suggested_by_avatar IS NOT NULL))`,
+    ),
+  ],
 );
 
 export const votes = pgTable(
@@ -100,6 +109,11 @@ export const votes = pgTable(
       table.pollId,
       table.voterToken,
     ),
+    foreignKey({
+      columns: [table.pollId, table.optionId],
+      foreignColumns: [options.pollId, options.id],
+      name: "votes_poll_id_option_id_options_poll_id_id_fk",
+    }),
   ],
 );
 

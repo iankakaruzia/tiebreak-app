@@ -34,11 +34,14 @@ This project uses PostgreSQL with Drizzle ORM.
 1. Make sure you have a PostgreSQL database set up.
 2. Update your `apps/web/.env` file with your PostgreSQL connection details.
 
-3. Apply the schema to your database:
+3. Apply migrations to your database:
 
 ```bash
-pnpm run db:push
+pnpm run db:migrate
+pnpm --filter @tiebreak-app/db db:seed
 ```
+
+The seed is rerunnable and replaces only the five fixture poll ids; it does not delete creator-created polls.
 
 Then, run the development server:
 

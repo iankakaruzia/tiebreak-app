@@ -1,7 +1,16 @@
 import { getTableColumns } from "drizzle-orm";
+import { getTableConfig } from "drizzle-orm/pg-core";
 import { describe, expect, it } from "vitest";
 
-import { options, polls, votes } from "./schema/polls";
+import {
+  optionSource,
+  options,
+  pollStatus,
+  polls,
+  pollType,
+  suggestionStatus,
+  votes,
+} from "./schema/polls";
 
 describe("poll schema", () => {
   it("defines the poll-domain tables without denormalized counts", () => {
@@ -28,5 +37,19 @@ describe("poll schema", () => {
     expect(voteColumns).toHaveProperty("voterToken");
     expect(voteColumns).toHaveProperty("voterAvatar");
     expect(voteColumns).toHaveProperty("castAt");
+
+    expect(pollStatus.enumValues).toEqual(["open", "settled"]);
+    expect(pollType.enumValues).toEqual(["single", "multi"]);
+    expect(optionSource.enumValues).toEqual(["creator", "suggestion"]);
+    expect(suggestionStatus.enumValues).toEqual([
+      "pending",
+      "approved",
+      "declined",
+    ]);
+    expect(
+      getTableConfig(votes).indexes.some(
+        (index) => index.config.name === "votes_poll_id_voter_token_uidx",
+      ),
+    ).toBe(true);
   });
 });

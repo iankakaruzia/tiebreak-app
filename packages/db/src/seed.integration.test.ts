@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 
 import { createDb } from "./index";
 import { options, polls, votes } from "./schema/polls";
+import { seed } from "./seed";
 
 describe("seeded poll dataset", () => {
   it("contains Morgan's five polls and all fixture edge cases", async () => {
@@ -12,6 +13,9 @@ describe("seeded poll dataset", () => {
     if (!databaseUrl) {
       throw new Error("DATABASE_URL is required for the seed integration test");
     }
+
+    await seed(new Date("2026-09-17T15:00:00Z"));
+    await seed(new Date("2026-09-17T15:00:00Z"));
 
     const db = createDb({ DATABASE_URL: databaseUrl });
     const pollRows = await db.select().from(polls);

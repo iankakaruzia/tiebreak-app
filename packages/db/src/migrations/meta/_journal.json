@@ -8,6 +8,13 @@
       "when": 1789525144736,
       "tag": "0000_abandoned_justin_hammer",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1789525853031,
+      "tag": "0001_cheerful_banshee",
+      "breakpoints": true
     }
   ]
 }

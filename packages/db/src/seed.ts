@@ -1,5 +1,7 @@
 import "varlock/auto-load";
 
+import { inArray } from "drizzle-orm";
+
 import { createDb } from "./index";
 import { options, polls, votes } from "./schema/polls";
 import { buildSeedRows } from "./seed-data";
@@ -12,9 +14,10 @@ export async function seed(now = new Date()) {
 
   const db = createDb({ DATABASE_URL: databaseUrl });
   const rows = buildSeedRows(now);
+  const fixturePollIds = rows.polls.map((poll) => poll.id);
 
   await db.batch([
-    db.delete(polls),
+    db.delete(polls).where(inArray(polls.id, fixturePollIds)),
     db.insert(polls).values(rows.polls),
     db.insert(options).values(rows.options),
     db.insert(votes).values(rows.votes),
