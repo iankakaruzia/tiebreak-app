@@ -55,7 +55,7 @@ Open [http://localhost:3001](http://localhost:3001) in your browser to see the f
 
 Polls move from `open` to `settled` when their UTC closing time passes or the creator ends voting; a later reopen explicitly returns a poll to `open` with a new deadline. Suggestions are options with `pending`, `approved`, or `declined` status. Votes are final rows, and result counts are derived from those rows rather than stored separately.
 
-The casual voter token is unique per poll in the database, which prevents refresh double-submits without requiring voter accounts. It is not forensic identity: someone using another browser can still vote again. Open-poll APIs must return counts without voter attribution; attribution is available only after settlement. The sample seed shifts its UTC timestamps relative to the current time and stores avatars as `{ seed, tint }`.
+The casual voter token prevents duplicate option selections in the database without requiring voter accounts. Later vote-write logic treats a token's selections as one submission and enforces each poll's `maxChoices`; a determined voter can still use another browser. Open-poll APIs must return counts without voter attribution; attribution is available only after settlement. The sample seed shifts its UTC timestamps relative to the current time and stores avatars as `{ seed, tint }`.
 
 ## UI Customization
 

@@ -6,6 +6,7 @@ import { createDb } from "./index";
 import { options, polls, votes } from "./schema/polls";
 import { buildSeedRows } from "./seed-data";
 
+/** Replace the reserved fixture polls without touching creator-created polls. */
 export async function seed(now?: Date) {
   const databaseUrl = process.env.DATABASE_URL;
   if (!databaseUrl) {

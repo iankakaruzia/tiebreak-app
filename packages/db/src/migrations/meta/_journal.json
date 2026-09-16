@@ -22,6 +22,13 @@
       "when": 1789526583387,
       "tag": "0002_shiny_omega_sentinel",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1789598438088,
+      "tag": "0003_great_old_lace",
+      "breakpoints": true
     }
   ]
 }

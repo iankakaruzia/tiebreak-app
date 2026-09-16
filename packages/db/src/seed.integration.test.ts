@@ -1,6 +1,6 @@
 import "varlock/auto-load";
 
-import { count, eq } from "drizzle-orm";
+import { count, eq, inArray } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 
 import { createDb } from "./index";
@@ -14,27 +14,44 @@ describe("seeded poll dataset", () => {
       throw new Error("DATABASE_URL is required for the seed integration test");
     }
 
-    await seed();
-    await seed();
+    const seedTime = new Date("2026-09-17T15:00:00Z");
+    await seed(seedTime);
+    await seed(seedTime);
 
     const db = createDb({ DATABASE_URL: databaseUrl });
     const pollRows = await db.select().from(polls);
     const optionRows = await db.select().from(options);
     const voteRows = await db.select().from(votes);
-    const defaultPizza = pollRows.find((poll) => poll.id === "pizza-night");
-    const now = new Date();
-    expect(defaultPizza?.status).toBe("open");
-    expect(defaultPizza?.closesAt.getTime()).toBeGreaterThan(now.getTime());
-    expect(defaultPizza?.closesAt.toISOString().slice(0, 10)).toBe(
-      now.toISOString().slice(0, 10),
+    const fixturePollIds = [
+      "pizza-night",
+      "friday-film-club",
+      "meal-out",
+      "lake-weekend",
+      "birthday-brunch",
+    ];
+    const fixturePollRows = pollRows.filter((poll) =>
+      fixturePollIds.includes(poll.id),
+    );
+    const fixtureOptionRows = optionRows.filter((option) =>
+      fixturePollIds.includes(option.pollId),
+    );
+    const fixtureVoteRows = voteRows.filter((vote) =>
+      fixturePollIds.includes(vote.pollId),
     );
 
-    expect(pollRows).toHaveLength(5);
-    expect(pollRows.every((poll) => poll.creatorName === "Morgan")).toBe(true);
-    expect(optionRows).toHaveLength(17);
-    expect(voteRows).toHaveLength(32);
+    const defaultPizza = fixturePollRows.find(
+      (poll) => poll.id === "pizza-night",
+    );
+    expect(defaultPizza?.closesAt).toEqual(new Date("2026-09-17T18:00:00Z"));
 
-    const pizzaOptions = optionRows.filter(
+    expect(fixturePollRows).toHaveLength(5);
+    expect(fixturePollRows.every((poll) => poll.creatorName === "Morgan")).toBe(
+      true,
+    );
+    expect(fixtureOptionRows).toHaveLength(17);
+    expect(fixtureVoteRows).toHaveLength(32);
+
+    const pizzaOptions = fixtureOptionRows.filter(
       (option) => option.pollId === "pizza-night",
     );
     expect(
@@ -43,7 +60,9 @@ describe("seeded poll dataset", () => {
     expect(
       pizzaOptions.filter((option) => option.suggestionStatus === "pending"),
     ).toHaveLength(1);
-    expect(voteRows.some((vote) => vote.optionId === "salads")).toBe(false);
+    expect(fixtureVoteRows.some((vote) => vote.optionId === "salads")).toBe(
+      false,
+    );
 
     const filmCounts = await db
       .select({ optionId: votes.optionId, total: count() })
@@ -53,16 +72,18 @@ describe("seeded poll dataset", () => {
     expect(filmCounts.find((row) => row.optionId === "heat")?.total).toBe(2);
     expect(filmCounts.find((row) => row.optionId === "eeaao")?.total).toBe(2);
 
-    const meal = pollRows.find((poll) => poll.id === "meal-out");
+    const meal = fixturePollRows.find((poll) => poll.id === "meal-out");
     expect(meal?.status).toBe("settled");
     expect(meal?.settledAt?.getTime()).toBeLessThan(
       meal?.closesAt.getTime() ?? 0,
     );
 
-    const lake = pollRows.find((poll) => poll.id === "lake-weekend");
+    const lake = fixturePollRows.find((poll) => poll.id === "lake-weekend");
     expect(lake?.settledAt?.getTime()).toBe(lake?.closesAt.getTime());
 
-    const brunch = pollRows.find((poll) => poll.id === "birthday-brunch");
+    const brunch = fixturePollRows.find(
+      (poll) => poll.id === "birthday-brunch",
+    );
     expect(brunch?.status).toBe("open");
     expect(brunch?.type).toBe("multi");
     expect(brunch?.maxChoices).toBe(2);
@@ -74,29 +95,32 @@ describe("seeded poll dataset", () => {
     ).toEqual([{ total: 0 }]);
 
     await db.delete(polls).where(eq(polls.id, "seed-preservation-test"));
-    await db.insert(polls).values({
-      id: "seed-preservation-test",
-      creatorId: null,
-      creatorName: "Test creator",
-      creatorAvatar: { seed: "Test creator", tint: "cbe2d8" },
-      title: "Creator poll",
-      type: "single",
-      maxChoices: 1,
-      suggestionsEnabled: false,
-      status: "open",
-      createdAt: new Date("2026-09-17T15:00:00Z"),
-      closesAt: new Date("2026-09-17T18:00:00Z"),
-      settledAt: null,
-      shareUrl: "tiebreak.test/p/seed-preservation-test",
-    });
-    await seed(new Date("2026-09-17T15:00:00Z"));
-    expect(
-      await db
-        .select({ id: polls.id })
-        .from(polls)
-        .where(eq(polls.id, "seed-preservation-test")),
-    ).toEqual([{ id: "seed-preservation-test" }]);
-    await db.delete(polls).where(eq(polls.id, "seed-preservation-test"));
+    try {
+      await db.insert(polls).values({
+        id: "seed-preservation-test",
+        creatorId: null,
+        creatorName: "Test creator",
+        creatorAvatar: { seed: "Test creator", tint: "cbe2d8" },
+        title: "Creator poll",
+        type: "single",
+        maxChoices: 1,
+        suggestionsEnabled: false,
+        status: "open",
+        createdAt: seedTime,
+        closesAt: new Date("2026-09-17T18:00:00Z"),
+        settledAt: null,
+        shareUrl: "tiebreak.test/p/seed-preservation-test",
+      });
+      await seed(seedTime);
+      expect(
+        await db
+          .select({ id: polls.id })
+          .from(polls)
+          .where(eq(polls.id, "seed-preservation-test")),
+      ).toEqual([{ id: "seed-preservation-test" }]);
+    } finally {
+      await db.delete(polls).where(eq(polls.id, "seed-preservation-test"));
+    }
 
     await expect(
       db.insert(votes).values({
@@ -134,5 +158,40 @@ describe("seeded poll dataset", () => {
         suggestedByAvatar: null,
       }),
     ).rejects.toThrow();
-  });
+
+    const multiChoiceVoteIds = [
+      "multi-choice-selection-1",
+      "multi-choice-selection-2",
+    ] as const;
+    try {
+      await db.insert(votes).values([
+        {
+          id: multiChoiceVoteIds[0],
+          pollId: "birthday-brunch",
+          optionId: "marlowe",
+          voterName: "Multi voter",
+          voterAvatar: { seed: "Multi voter", tint: "cbe2d8" },
+          voterToken: "vt-multi-choice-01",
+          castAt: seedTime,
+        },
+        {
+          id: multiChoiceVoteIds[1],
+          pollId: "birthday-brunch",
+          optionId: "francas",
+          voterName: "Multi voter",
+          voterAvatar: { seed: "Multi voter", tint: "cbe2d8" },
+          voterToken: "vt-multi-choice-01",
+          castAt: seedTime,
+        },
+      ]);
+      expect(
+        await db
+          .select({ total: count() })
+          .from(votes)
+          .where(inArray(votes.id, multiChoiceVoteIds)),
+      ).toEqual([{ total: 2 }]);
+    } finally {
+      await db.delete(votes).where(inArray(votes.id, multiChoiceVoteIds));
+    }
+  }, 15_000);
 });

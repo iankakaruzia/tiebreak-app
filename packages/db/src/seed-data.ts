@@ -60,6 +60,7 @@ export type SeedRows = {
   votes: NewVote[];
 };
 
+/** Convert the checked-in fixture into timestamp-shifted database rows. */
 export function buildSeedRows(now?: Date): SeedRows {
   const seedNow = now ?? new Date();
   let shift = seedNow.getTime() - fixtureNow.getTime();

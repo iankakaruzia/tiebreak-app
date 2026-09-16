@@ -9,7 +9,7 @@ Implement the persistence foundation for polls, options, and votes. This slice d
 - `polls` stores the creator identity, title, voting type, `maxChoices`, suggestion setting, lifecycle status, UTC timestamps, nullable settlement time, and display-only share URL.
 - `options` belongs to a poll and stores the fixture id, label, source, display order, nullable suggestion status, and nullable suggester name/avatar. Suggestions are options with a status rather than a separate table.
 - `votes` belongs to both a poll and option and stores voter name/avatar, voter token, and cast time. Counts are always derived from vote rows.
-- Foreign keys cascade from polls to options and votes. A unique `(pollId, voterToken)` constraint provides the database-level casual one-vote-per-browser guarantee.
+- Foreign keys cascade from polls to options and votes. A unique `(pollId, optionId, voterToken)` constraint prevents duplicate selections; later vote-write logic must atomically enforce one submission per voter token and the poll's `maxChoices` limit.
 - Avatars are stored as JSON-compatible `{ seed, tint }` values; no rendered URLs are persisted.
 
 ## Seed Behavior
@@ -24,4 +24,4 @@ The schema represents `open`, `settled`, and suggestion `pending`/`approved`/`de
 
 ## Voter-Token Trade-off
 
-The voter token is a casual browser-level guard, not forensic identity. The database prevents accidental duplicate submissions from one token on one poll, while a determined voter can still use another browser or token. This matches the product's social setting and keeps voting account-free.
+The voter token is a casual browser-level guard, not forensic identity. The database prevents accidental duplicate selections from one token, while later vote-write logic prevents duplicate submissions and enforces `maxChoices`; a determined voter can still use another browser or token. This matches the product's social setting and keeps voting account-free.

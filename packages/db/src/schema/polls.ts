@@ -120,8 +120,9 @@ export const votes = pgTable(
   (table) => [
     index("votes_poll_id_idx").on(table.pollId),
     index("votes_option_id_idx").on(table.optionId),
-    uniqueIndex("votes_poll_id_voter_token_uidx").on(
+    uniqueIndex("votes_poll_id_option_id_voter_token_uidx").on(
       table.pollId,
+      table.optionId,
       table.voterToken,
     ),
     foreignKey({

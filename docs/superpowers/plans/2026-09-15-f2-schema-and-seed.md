@@ -16,7 +16,7 @@
 - Preserve the sample fixture shape and derive counts from `votes`; add no denormalized vote-count columns.
 - Store closing and cast times as UTC timestamps and preserve fixture intervals with one shared offset.
 - Store avatars as `{ seed, tint }`, never rendered image URLs.
-- Enforce `(pollId, voterToken)` uniqueness in the database.
+- Enforce `(pollId, optionId, voterToken)` uniqueness in the database; later vote-write logic validates one submission and `maxChoices` atomically.
 - Keep open-poll attribution unavailable to later API consumers by storing vote rows without exposing them here.
 - Follow the existing Better Auth Google-only setup; do not add email/password.
 - Use ASCII source text and existing Drizzle/TypeScript conventions.
@@ -28,7 +28,7 @@
 **Files:**
 - Create: `packages/db/src/schema/polls.ts`
 - Modify: `packages/db/src/schema/index.ts`
-- Test: `packages/db/src/schema/polls.test.ts`
+- Test: `packages/db/src/polls-schema.test.ts`
 
 **Interfaces:**
 - Produces exported Drizzle tables `polls`, `options`, and `votes`, relations, avatar type, and inferred insert/select types for the seed and later API slices.
@@ -39,19 +39,19 @@ Create a Vitest test that imports the three tables and verifies their table name
 
 - [ ] **Step 2: Run the focused test and verify it fails**
 
-Run: `pnpm --filter @tiebreak-app/db test -- src/schema/polls.test.ts`
+Run: `pnpm --filter @tiebreak-app/db test -- src/polls-schema.test.ts`
 
 Expected: FAIL because `packages/db/src/schema/polls.ts` and its exports do not exist.
 
 - [ ] **Step 3: Define the schema**
 
-Use `pgEnum` for poll status (`open`, `settled`), poll type (`single`, `multi`), option source (`creator`, `suggestion`), and suggestion status (`pending`, `approved`, `declined`). Use text primary keys so fixture ids remain stable. Store avatars in `jsonb(...).$type<Avatar>()`, use timezone-aware `timestamp(..., { withTimezone: true, mode: "date" })`, reference `user.id` optionally for seeded guest ownership, and store Morgan's display identity on the poll for the read-only guest dataset. Add `onDelete: "cascade"` from polls to options/votes and a unique index on `(pollId, voterToken)`.
+Use `pgEnum` for poll status (`open`, `settled`), poll type (`single`, `multi`), option source (`creator`, `suggestion`), and suggestion status (`pending`, `approved`, `declined`). Use text primary keys so fixture ids remain stable. Store avatars in `jsonb(...).$type<Avatar>()`, use timezone-aware `timestamp(..., { withTimezone: true, mode: "date" })`, reference `user.id` optionally for seeded guest ownership, and store Morgan's display identity on the poll for the read-only guest dataset. Add `onDelete: "cascade"` from polls to options/votes and a unique index on `(pollId, optionId, voterToken)`.
 
 Define relations for `polls -> options/votes`, `options -> poll/votes`, and `votes -> poll/option`. Export `$inferInsert` and `$inferSelect` types.
 
 - [ ] **Step 4: Run the focused test and typecheck**
 
-Run: `pnpm --filter @tiebreak-app/db test -- src/schema/polls.test.ts`
+Run: `pnpm --filter @tiebreak-app/db test -- src/polls-schema.test.ts`
 
 Expected: PASS.
 
@@ -64,7 +64,7 @@ Expected: PASS.
 Run:
 
 ```bash
-git add packages/db/src/schema/polls.ts packages/db/src/schema/index.ts packages/db/src/schema/polls.test.ts
+git add packages/db/src/schema/polls.ts packages/db/src/schema/index.ts packages/db/src/polls-schema.test.ts
 git commit -m "feat: add poll schema"
 ```
 
@@ -208,7 +208,7 @@ Expected: PASS against the migrated and seeded PostgreSQL database. The test mus
 
 - [ ] **Step 3: Update the README**
 
-Add a short F2 section documenting the `open -> settled -> reopened` lifecycle boundary, deadline evaluation on read, UTC storage, attribution withheld from open-poll APIs, and the casual voter-token trade-off: unique per poll/token prevents refresh double-submits but does not prevent a determined voter from using another browser.
+Add a short F2 section documenting the `open -> settled -> reopened` lifecycle boundary, deadline evaluation on read, UTC storage, attribution withheld from open-poll APIs, and the casual voter-token trade-off: unique per poll/option/token prevents duplicate selections while later vote-write logic enforces one submission and `maxChoices`; another browser remains possible.
 
 - [ ] **Step 4: Update the board**
 

@@ -48,7 +48,8 @@ describe("poll schema", () => {
     ]);
     expect(
       getTableConfig(votes).indexes.some(
-        (index) => index.config.name === "votes_poll_id_voter_token_uidx",
+        (index) =>
+          index.config.name === "votes_poll_id_option_id_voter_token_uidx",
       ),
     ).toBe(true);
   });
