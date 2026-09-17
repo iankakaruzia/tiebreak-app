@@ -124,6 +124,7 @@ git commit -m "feat: expose creator dashboard query"
 **Files:**
 - Create: `apps/web/src/app/dashboard/dashboard-view.tsx`
 - Create: `apps/web/src/app/dashboard/dashboard-view.test.tsx`
+- Create: `apps/web/src/app/polls/new/page.tsx` as an empty typed-route shell only; F5 owns its UI and behavior.
 - Modify: `packages/ui/src/components/wordmark.tsx` if a cocoa-dot override is needed without changing other screens
 
 **Interfaces:**

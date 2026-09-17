@@ -1,4 +1,7 @@
 "use client";
+
+import { Button } from "@tiebreak-app/ui/components/button";
+import { Wordmark } from "@tiebreak-app/ui/components/wordmark";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -9,6 +12,44 @@ export default function Header() {
 
   if (pathname === "/" || pathname === "/login" || pathname === "/signup") {
     return null;
+  }
+
+  if (pathname === "/dashboard") {
+    return (
+      <header className="min-h-[var(--nav-height)] bg-cream px-5 sm:px-8">
+        <div className="mx-auto flex min-h-[var(--nav-height)] w-full max-w-page items-center gap-5">
+          <Wordmark markClassName="fill-cocoa stroke-cocoa" />
+          <nav aria-label="Dashboard" className="flex items-center gap-1.5">
+            <Link
+              aria-current="page"
+              className="inline-flex min-h-11 items-center rounded-full bg-cream-deep px-4 font-body font-bold text-sm"
+              href="/dashboard"
+            >
+              My polls
+            </Link>
+            <a
+              className="inline-flex min-h-11 items-center rounded-full px-4 font-body font-bold text-cocoa-soft text-sm hover:bg-cream-deep"
+              href="#settled"
+            >
+              Closed
+            </a>
+          </nav>
+          <div className="ml-auto flex items-center gap-3">
+            <Button
+              render={<Link href="/polls/new" />}
+              variant="outline"
+              className="hidden min-h-11 sm:inline-flex"
+            >
+              <span aria-hidden="true" className="text-xl leading-none">
+                +
+              </span>
+              New poll
+            </Button>
+            <UserMenu />
+          </div>
+        </div>
+      </header>
+    );
   }
 
   const links = [
