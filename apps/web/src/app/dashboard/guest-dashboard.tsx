@@ -95,12 +95,12 @@ export default function GuestDashboard() {
         </div>
 
         {featured ? (
-          <section aria-labelledby="needs-you" className="mt-10">
+          <section aria-labelledby="featured-poll" className="mt-10">
             <h2
               className="font-display font-extrabold text-cocoa-soft text-xs uppercase tracking-[0.08em]"
-              id="needs-you"
+              id="featured-poll"
             >
-              Needs you
+              Featured poll
             </h2>
             <div className="mt-3 max-w-4xl">
               <PollCard featured poll={featured} />

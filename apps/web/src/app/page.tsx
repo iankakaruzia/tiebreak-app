@@ -212,13 +212,22 @@ export default function Home() {
             aria-label="Footer"
             className="flex items-center gap-5 font-body text-[0.9375rem] text-cocoa-soft"
           >
-            <a className="rounded-full py-2" href="#main-content">
+            <a
+              className="inline-flex min-h-11 items-center rounded-full py-2"
+              href="#main-content"
+            >
               Privacy
             </a>
-            <a className="rounded-full py-2" href="#main-content">
+            <a
+              className="inline-flex min-h-11 items-center rounded-full py-2"
+              href="#main-content"
+            >
               Terms
             </a>
-            <a className="rounded-full py-2" href="#main-content">
+            <a
+              className="inline-flex min-h-11 items-center rounded-full py-2"
+              href="#main-content"
+            >
               Contact
             </a>
           </nav>

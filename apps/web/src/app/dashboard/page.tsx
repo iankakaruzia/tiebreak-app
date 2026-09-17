@@ -1,9 +1,15 @@
+import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
 import { auth } from "../../services";
 import Dashboard from "./dashboard";
 import GuestDashboard from "./guest-dashboard";
+
+export const metadata: Metadata = {
+  title: "Morgan's polls · Tiebreak",
+  description: "A read-only sample of Morgan's group decision polls.",
+};
 
 export default async function DashboardPage({
   searchParams,
