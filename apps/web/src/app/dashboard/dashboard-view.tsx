@@ -287,7 +287,8 @@ function SectionLabel({ id, children }: { id: string; children: ReactNode }) {
   );
 }
 
-function formatClosing(date: Date) {
+function formatClosing(dateValue: string) {
+  const date = new Date(dateValue);
   const now = new Date();
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   const closingDay = new Date(

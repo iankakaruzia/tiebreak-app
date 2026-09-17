@@ -9,8 +9,8 @@ export type DashboardPoll = {
   id: string;
   title: string;
   status: Poll["status"];
-  closesAt: Date;
-  settledAt: Date | null;
+  closesAt: string;
+  settledAt: string | null;
   shareUrl: string;
   voteCount: number;
   pendingSuggestionCount: number;
@@ -33,7 +33,10 @@ export function buildDashboardViewModel(
   const polls = rows.map(toDashboardPoll);
   const open = polls
     .filter((poll) => poll.status === "open")
-    .sort((left, right) => left.closesAt.getTime() - right.closesAt.getTime());
+    .sort(
+      (left, right) =>
+        new Date(left.closesAt).getTime() - new Date(right.closesAt).getTime(),
+    );
   const settled = polls.filter((poll) => poll.status === "settled");
 
   return {
@@ -66,8 +69,8 @@ function toDashboardPoll(row: DashboardPollRow): DashboardPoll {
     id: row.id,
     title: row.title,
     status: row.status,
-    closesAt: row.closesAt,
-    settledAt: row.settledAt,
+    closesAt: row.closesAt.toISOString(),
+    settledAt: row.settledAt?.toISOString() ?? null,
     shareUrl: row.shareUrl,
     voteCount: eligibleVotes.length,
     pendingSuggestionCount: row.options.filter(
