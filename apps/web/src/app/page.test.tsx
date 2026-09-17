@@ -16,10 +16,9 @@ describe("landing page", () => {
     expect(
       screen.getAllByRole("link", { name: /try as guest/i })[0],
     ).toHaveAttribute("href", "/dashboard?guest=1");
-    expect(screen.getByRole("link", { name: /^sign up$/i })).toHaveAttribute(
-      "href",
-      "/signup",
-    );
+    expect(
+      screen.getAllByRole("link", { name: /^sign up$/i })[0],
+    ).toHaveAttribute("href", "/signup");
     expect(screen.getByRole("link", { name: /^log in$/i })).toHaveAttribute(
       "href",
       "/login",

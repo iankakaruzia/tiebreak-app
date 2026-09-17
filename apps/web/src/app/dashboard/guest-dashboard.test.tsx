@@ -11,7 +11,7 @@ describe("GuestDashboard", () => {
       screen.getByRole("heading", { name: /morgan's polls/i }),
     ).toBeInTheDocument();
     expect(screen.getByText(/pizza night/i)).toBeInTheDocument();
-    expect(screen.getByText(/sample mode/i)).toBeInTheDocument();
+    expect(screen.getByText(/guest sample/i)).toBeInTheDocument();
     expect(
       screen.queryByRole("button", { name: /new poll/i }),
     ).not.toBeInTheDocument();

@@ -35,8 +35,13 @@ describe("DashboardPage", () => {
 
   test("redirects logged-out creator traffic to login", async () => {
     getSession.mockResolvedValue(null);
+    redirect.mockImplementation(() => {
+      throw new Error("NEXT_REDIRECT");
+    });
 
-    await DashboardPage({ searchParams: Promise.resolve({}) });
+    await expect(
+      DashboardPage({ searchParams: Promise.resolve({}) }),
+    ).rejects.toThrow("NEXT_REDIRECT");
 
     expect(redirect).toHaveBeenCalledWith("/login");
   });

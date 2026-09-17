@@ -7,7 +7,7 @@ import UserMenu from "./user-menu";
 export default function Header() {
   const pathname = usePathname();
 
-  if (pathname === "/login" || pathname === "/signup") {
+  if (pathname === "/" || pathname === "/login" || pathname === "/signup") {
     return null;
   }
 
