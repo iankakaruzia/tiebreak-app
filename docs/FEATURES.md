@@ -1,7 +1,7 @@
 # Tiebreak board
 
-Now: **F3 Landing and guest**
-Next: F4 Dashboard
+Now: **F4 Dashboard**
+Next: F5 Create and share
 Blocked: none
 
 Board = status. Spec = behavior. Handoff = pixels.
@@ -33,9 +33,9 @@ WCAG 2.2 AA applies to every slice. Differentiators stay off this board.
   Spec: technical-requirements · Screens: —
   Notes: Polls / options / votes. `open` → `settled` → reopened. Seed from `data/sample-polls.json`; shift timestamps relative to now.
 
-- [ ] **F3 Landing and guest**
+- [x] **F3 Landing and guest**
   Spec: C1 · Screens: 01
-  Notes: “Try as guest” is the tangerine object. No fake testimonials. Guest lands on Morgan’s seeded dashboard.
+  Notes: Public landing matches screen 01; “Try as guest” is the tangerine object and opens Morgan’s read-only seeded dashboard. No fake testimonials.
 
 - [ ] **F4 Dashboard**
   Spec: C3, DC3 · Screens: 04, 05
