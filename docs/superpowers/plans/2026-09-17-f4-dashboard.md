@@ -28,7 +28,7 @@
 
 **Files:**
 - Create: `packages/api/src/dashboard.ts`
-- Create: `packages/api/src/dashboard.test.ts`
+- Create: `apps/web/src/app/dashboard/dashboard-logic.test.ts`
 
 **Interfaces:**
 - Consumes: `Poll`, `Option`, and `Vote` rows from `@tiebreak-app/db`.
@@ -52,7 +52,7 @@ Also assert that a vote for a pending suggestion is excluded, the featured poll 
 
 - [ ] **Step 2: Run the focused test and verify failure**
 
-Run: `pnpm exec vitest run packages/api/src/dashboard.test.ts`
+Run: `pnpm --filter web exec vitest run src/app/dashboard/dashboard-logic.test.ts`
 
 Expected: FAIL because `buildDashboardViewModel` does not exist.
 
@@ -62,14 +62,14 @@ In `packages/api/src/dashboard.ts`, define explicit serializable view-model type
 
 - [ ] **Step 4: Run the focused test and verify success**
 
-Run: `pnpm exec vitest run packages/api/src/dashboard.test.ts`
+Run: `pnpm --filter web exec vitest run src/app/dashboard/dashboard-logic.test.ts`
 
 Expected: PASS.
 
 - [ ] **Step 5: Commit the derivation unit**
 
 ```bash
-git add packages/api/src/dashboard.ts packages/api/src/dashboard.test.ts
+git add packages/api/src/dashboard.ts apps/web/src/app/dashboard/dashboard-logic.test.ts
 git commit -m "feat: derive dashboard poll summaries"
 ```
 
@@ -108,7 +108,7 @@ Pass the result to `buildDashboardViewModel`. Do not expose guest fixture data o
 
 - [ ] **Step 4: Run API tests and typecheck**
 
-Run: `pnpm --filter web test -- src/app/dashboard/dashboard-query.test.ts` and `pnpm --filter @tiebreak-app/api check-types`.
+Run: `pnpm --filter web test -- src/app/dashboard/dashboard-logic.test.ts src/app/dashboard/dashboard-query.test.ts` and `pnpm --filter @tiebreak-app/api check-types`.
 
 Expected: PASS with no TypeScript errors.
 
