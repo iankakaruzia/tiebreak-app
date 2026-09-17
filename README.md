@@ -23,6 +23,12 @@ Tiebreak uses Google OAuth only for creators, with sessions that persist through
 
 Landing-page guest entry uses `/dashboard?guest=1` to keep the public demo explicit and isolated from the authenticated creator dashboard. It renders Morgan's seeded sample fixture in read-only mode so visitors can inspect real poll states without creating an account.
 
+### Dashboard design decisions
+
+The creator dashboard has two intentional modes. A first-run creator sees `Call it for the crew.` with one `New poll` action; the blank ghost cards teach the shape of a poll without inventing titles, counts, or fake activity. There is no secondary example path because the first shared link is the product's success moment.
+
+Once polls exist, the dashboard becomes triage: database-owned polls are grouped into featured, still-open, and settled sections. The open poll closing soonest is featured, pending suggestion counts stay visible on the cards, and settled cards use a quieter surface and outline. The guest dashboard remains the seeded, read-only Morgan sample rather than sharing creator data.
+
 ## Getting Started
 
 First, install the dependencies:
