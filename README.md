@@ -19,6 +19,10 @@ This project was created with [Better-T-Stack](https://github.com/AmanVarshney01
 
 Tiebreak uses Google OAuth only for creators, with sessions that persist through Better Auth. The `/dashboard` is creator-only. Public shared vote and result URLs use an unguessable poll link rather than requiring voter accounts. The casual voter identity/token model belongs to the later voting slice and is not changed here.
 
+### Guest sample dashboard
+
+Landing-page guest entry uses `/dashboard?guest=1` to keep the public demo explicit and isolated from the authenticated creator dashboard. It renders Morgan's seeded sample fixture in read-only mode so visitors can inspect real poll states without creating an account.
+
 ## Getting Started
 
 First, install the dependencies:
