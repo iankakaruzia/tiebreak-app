@@ -22,7 +22,11 @@ export default function Header() {
         <nav className="flex gap-4 text-lg">
           {links.map(({ to, label }) => {
             return (
-              <Link key={to} href={to}>
+              <Link
+                className="inline-flex min-h-11 items-center rounded-full px-2 py-2"
+                key={to}
+                href={to}
+              >
                 {label}
               </Link>
             );
