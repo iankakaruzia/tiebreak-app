@@ -1,3 +1,4 @@
+import { buildDashboardViewModel } from "../dashboard";
 import { protectedProcedure, publicProcedure, router } from "../index";
 
 export const appRouter = router({
@@ -9,6 +10,14 @@ export const appRouter = router({
       message: "This is private",
       user: ctx.session.user,
     };
+  }),
+  dashboard: protectedProcedure.query(async ({ ctx }) => {
+    const polls = await ctx.db.query.polls.findMany({
+      where: (polls, { eq }) => eq(polls.creatorId, ctx.session.user.id),
+      with: { options: true, votes: true },
+    });
+
+    return buildDashboardViewModel(polls);
   }),
 });
 export type AppRouter = typeof appRouter;
