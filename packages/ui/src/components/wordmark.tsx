@@ -10,7 +10,7 @@ function Wordmark({ className, markClassName, ...props }: WordmarkProps) {
     <a
       aria-label="Tiebreak home"
       className={cn(
-        "inline-flex items-center gap-2 font-display font-extrabold text-cocoa text-xl no-underline",
+        "inline-flex min-h-11 items-center gap-2 rounded-full px-1 py-2 font-display font-extrabold text-cocoa text-xl no-underline",
         className,
       )}
       href="/"

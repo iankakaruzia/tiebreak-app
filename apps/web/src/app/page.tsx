@@ -38,7 +38,10 @@ export default function Home() {
         <div className="mx-auto flex w-full max-w-page items-center">
           <Wordmark className="text-2xl" />
           <div className="ml-auto flex items-center gap-5 font-body font-bold text-base">
-            <Link className="rounded-full px-1 py-2" href="/login">
+            <Link
+              className="inline-flex min-h-11 items-center rounded-full px-1 py-2"
+              href="/login"
+            >
               Log in
             </Link>
             <Link
@@ -124,7 +127,7 @@ export default function Home() {
                 <div className="mt-3 flex gap-1">
                   {Array.from({ length: 11 }, (_, index) => (
                     <span
-                      className={`h-2.5 min-w-0 flex-1 rounded-[3px] ${index < 5 ? "bg-butter" : "bg-tangerine-deep"}`}
+                      className={`h-2.5 min-w-0 flex-1 rounded-[3px] ${index < 5 ? "bg-butter" : "bg-cream-edge"}`}
                       key={index}
                     />
                   ))}
@@ -186,8 +189,8 @@ export default function Home() {
                 Have a look around first
               </h2>
               <p className="mt-2.5 max-w-[34rem] text-pretty font-body text-[1.0625rem] text-cocoa-soft leading-body">
-                Guest mode drops you into a crew mid-argument about pizza. Vote,
-                moderate a suggestion, close it and see the reveal.
+                Guest mode drops you into Morgan&apos;s crew mid-argument about
+                pizza, with open and settled polls to explore.
               </p>
             </div>
             <Link

@@ -17,8 +17,9 @@ const karla = Karla({
 });
 
 export const metadata: Metadata = {
-  title: "tiebreak-app",
-  description: "tiebreak-app",
+  title: "Tiebreak — settle it with the crew",
+  description:
+    "Settle group decisions with one link, one vote each, and a live race.",
 };
 
 export default function RootLayout({

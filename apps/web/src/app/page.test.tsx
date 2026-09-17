@@ -10,12 +10,11 @@ describe("landing page", () => {
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
       "Stop the group chat going in circles",
     );
-    expect(screen.getAllByRole("link", { name: /try as guest/i })).toHaveLength(
-      2,
-    );
-    expect(
-      screen.getAllByRole("link", { name: /try as guest/i })[0],
-    ).toHaveAttribute("href", "/dashboard?guest=1");
+    const guestLinks = screen.getAllByRole("link", { name: /try as guest/i });
+    expect(guestLinks).toHaveLength(2);
+    for (const link of guestLinks) {
+      expect(link).toHaveAttribute("href", "/dashboard?guest=1");
+    }
     expect(
       screen.getAllByRole("link", { name: /^sign up$/i })[0],
     ).toHaveAttribute("href", "/signup");

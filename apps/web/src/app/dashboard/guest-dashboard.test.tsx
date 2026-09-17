@@ -11,6 +11,10 @@ describe("GuestDashboard", () => {
       screen.getByRole("heading", { name: /morgan's polls/i }),
     ).toBeInTheDocument();
     expect(screen.getByText(/pizza night/i)).toBeInTheDocument();
+    expect(screen.getByText(/friday film club/i)).toBeInTheDocument();
+    expect(screen.getByText(/birthday brunch/i)).toBeInTheDocument();
+    expect(screen.getByText(/meal out/i)).toBeInTheDocument();
+    expect(screen.getByText(/lake weekend/i)).toBeInTheDocument();
     expect(screen.getByText(/guest sample/i)).toBeInTheDocument();
     expect(
       screen.queryByRole("button", { name: /new poll/i }),
