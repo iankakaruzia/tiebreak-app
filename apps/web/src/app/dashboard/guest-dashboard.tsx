@@ -40,7 +40,7 @@ function PollCard({
           {poll.status === "open" ? "Open" : "Settled"}
         </span>
         {featured ? (
-          <span className="inline-flex min-h-7 items-center rounded-full border-2 border-cocoa bg-tangerine px-3 text-cream-bright">
+          <span className="inline-flex min-h-7 items-center rounded-full border-2 border-cocoa bg-tangerine-deep px-3 text-cream-bright">
             Closing soonest
           </span>
         ) : null}

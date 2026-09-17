@@ -23,7 +23,7 @@ const packBars = [60, 40, 20];
 
 export default function Home() {
   return (
-    <div className="min-h-svh bg-cream text-cocoa">
+    <div className="min-h-svh w-full min-w-0 overflow-x-clip bg-cream text-cocoa">
       <a
         className="sr-only focus:not-sr-only focus:fixed focus:top-5 focus:left-5 focus:z-10 focus:rounded-full focus:bg-card focus:px-4 focus:py-3 focus:font-body focus:font-bold focus:text-cocoa"
         href="#main-content"
@@ -63,7 +63,7 @@ export default function Home() {
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-4">
               <Link
-                className="inline-flex min-h-14 items-center gap-2 rounded-full border-[2.5px] border-cocoa bg-tangerine px-8 py-4 font-display font-extrabold text-[1.0625rem] text-cream-bright no-underline shadow-[inset_0_-3px_0_rgb(56_38_26_/_40%)] transition-colors hover:bg-tangerine-hover active:translate-y-[1.5px] active:shadow-none"
+                className="inline-flex min-h-14 items-center gap-2 rounded-full border-[2.5px] border-cocoa bg-tangerine-deep px-8 py-4 font-display font-extrabold text-[1.0625rem] text-cream-bright no-underline shadow-[inset_0_-3px_0_rgb(56_38_26_/_40%)] transition-colors hover:bg-tangerine-hover active:translate-y-[1.5px] active:shadow-none"
                 href="/dashboard?guest=1"
               >
                 Try as guest
