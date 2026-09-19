@@ -192,6 +192,11 @@ function PopulatedDashboard({
           {data.settled.length > 0 ? (
             <PollSection label="Settled" polls={data.settled} settled />
           ) : null}
+          {data.settled.length === 0 ? (
+            <span className="sr-only" id="settled">
+              No settled polls
+            </span>
+          ) : null}
         </div>
       </main>
     </>
