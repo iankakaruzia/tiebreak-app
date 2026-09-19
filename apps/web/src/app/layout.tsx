@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Gabarito, Karla } from "next/font/google";
+import { Suspense } from "react";
 
 import "../index.css";
 import { PaperGrain } from "@tiebreak-app/ui/components/paper-grain";
@@ -32,7 +33,9 @@ export default function RootLayout({
       <body className={`${gabarito.variable} ${karla.variable} antialiased`}>
         <Providers>
           <div className="grid h-svh grid-rows-[auto_1fr]">
-            <Header />
+            <Suspense fallback={null}>
+              <Header />
+            </Suspense>
             {children}
           </div>
         </Providers>
