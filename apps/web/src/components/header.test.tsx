@@ -66,5 +66,8 @@ describe("Header", () => {
     expect(
       screen.queryByRole("navigation", { name: "Dashboard" }),
     ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("link", { name: "Dashboard" }),
+    ).not.toBeInTheDocument();
   });
 });

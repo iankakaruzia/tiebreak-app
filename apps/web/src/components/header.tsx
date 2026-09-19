@@ -56,6 +56,10 @@ export default function Header() {
     );
   }
 
+  if (pathname === "/dashboard" && searchParams.get("guest") === "1") {
+    return null;
+  }
+
   const links = [
     { to: "/", label: "Home" },
     { to: "/dashboard", label: "Dashboard" },
