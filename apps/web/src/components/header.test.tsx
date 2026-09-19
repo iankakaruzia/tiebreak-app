@@ -1,12 +1,14 @@
 import { cleanup, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 
 import Header from "./header";
 
 const usePathname = vi.hoisted(() => vi.fn());
+const useSearchParams = vi.hoisted(() => vi.fn());
 
 vi.mock("next/navigation", () => ({
   usePathname,
+  useSearchParams,
 }));
 
 vi.mock("next/link", () => ({
@@ -24,7 +26,14 @@ vi.mock("./user-menu", () => ({
 }));
 
 describe("Header", () => {
-  afterEach(cleanup);
+  beforeEach(() => {
+    useSearchParams.mockReturnValue(new URLSearchParams());
+  });
+
+  afterEach(() => {
+    cleanup();
+    useSearchParams.mockReturnValue(new URLSearchParams());
+  });
 
   test.each(["/login", "/signup"])(
     "does not render the scaffold on %s",
@@ -43,5 +52,19 @@ describe("Header", () => {
     render(<Header />);
 
     expect(screen.getByRole("navigation")).toBeInTheDocument();
+  });
+
+  test("does not render creator navigation for guest dashboard mode", () => {
+    usePathname.mockReturnValue("/dashboard");
+    useSearchParams.mockReturnValue(new URLSearchParams("guest=1"));
+
+    render(<Header />);
+
+    expect(
+      screen.queryByRole("link", { name: "New poll" }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("navigation", { name: "Dashboard" }),
+    ).not.toBeInTheDocument();
   });
 });

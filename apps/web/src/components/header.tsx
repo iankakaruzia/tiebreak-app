@@ -4,18 +4,19 @@ import { buttonVariants } from "@tiebreak-app/ui/components/button";
 import { Wordmark } from "@tiebreak-app/ui/components/wordmark";
 import { cn } from "@tiebreak-app/ui/lib/utils";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 
 import UserMenu from "./user-menu";
 
 export default function Header() {
   const pathname = usePathname();
+  const searchParams = useSearchParams();
 
   if (pathname === "/" || pathname === "/login" || pathname === "/signup") {
     return null;
   }
 
-  if (pathname === "/dashboard") {
+  if (pathname === "/dashboard" && searchParams.get("guest") !== "1") {
     return (
       <header className="min-h-[var(--nav-height)] bg-cream px-5 sm:px-8">
         <div className="mx-auto flex min-h-[var(--nav-height)] w-full max-w-page items-center gap-5">

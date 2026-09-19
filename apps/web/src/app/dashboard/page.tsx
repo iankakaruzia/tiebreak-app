@@ -45,11 +45,5 @@ export default async function DashboardPage({
     redirect("/login");
   }
 
-  return (
-    <div>
-      <h1>Dashboard</h1>
-      <p>Welcome {session.user.name}</p>
-      <Dashboard session={session} />
-    </div>
-  );
+  return <Dashboard session={session} />;
 }
