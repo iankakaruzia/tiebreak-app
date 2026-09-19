@@ -87,9 +87,5 @@ describe("DashboardView", () => {
     expect(screen.getByText("Closing soonest")).toBeInTheDocument();
     expect(screen.getByText("1 suggestion waiting")).toBeInTheDocument();
     expect(screen.getByText("Thursday 24 September won")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /new poll/i })).toHaveAttribute(
-      "href",
-      "/polls/new",
-    );
   });
 });

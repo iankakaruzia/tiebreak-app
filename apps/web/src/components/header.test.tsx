@@ -52,6 +52,10 @@ describe("Header", () => {
     render(<Header />);
 
     expect(screen.getByRole("navigation")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "New poll" })).toHaveAttribute(
+      "href",
+      "/polls/new",
+    );
   });
 
   test("does not render creator navigation for guest dashboard mode", () => {
