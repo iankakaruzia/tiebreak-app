@@ -2,7 +2,8 @@ import type {
   DashboardPoll,
   DashboardViewModel,
 } from "@tiebreak-app/api/dashboard";
-import { Button } from "@tiebreak-app/ui/components/button";
+import { Button, buttonVariants } from "@tiebreak-app/ui/components/button";
+import { cn } from "@tiebreak-app/ui/lib/utils";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
@@ -38,16 +39,18 @@ function EmptyDashboard({ creatorName }: { creatorName: string }) {
             sees who backed what until you close it.
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-4">
-            <Button
-              render={<Link href="/polls/new" />}
-              size="lg"
-              className="min-h-14 gap-3 px-8 text-lg"
+            <Link
+              className={cn(
+                buttonVariants({ size: "lg" }),
+                "min-h-14 gap-3 px-8 text-lg",
+              )}
+              href="/polls/new"
             >
               <span aria-hidden="true" className="text-2xl leading-none">
                 +
               </span>
               New poll
-            </Button>
+            </Link>
             <p className="font-body text-cocoa-soft text-sm">
               Takes about a minute
             </p>

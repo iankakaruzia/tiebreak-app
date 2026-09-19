@@ -1,7 +1,8 @@
 "use client";
 
-import { Button } from "@tiebreak-app/ui/components/button";
+import { buttonVariants } from "@tiebreak-app/ui/components/button";
 import { Wordmark } from "@tiebreak-app/ui/components/wordmark";
+import { cn } from "@tiebreak-app/ui/lib/utils";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -35,16 +36,18 @@ export default function Header() {
             </a>
           </nav>
           <div className="ml-auto flex items-center gap-3">
-            <Button
-              render={<Link href="/polls/new" />}
-              variant="outline"
-              className="hidden min-h-11 sm:inline-flex"
+            <Link
+              className={cn(
+                buttonVariants({ variant: "outline" }),
+                "hidden min-h-11 sm:inline-flex",
+              )}
+              href="/polls/new"
             >
               <span aria-hidden="true" className="text-xl leading-none">
                 +
               </span>
               New poll
-            </Button>
+            </Link>
             <UserMenu />
           </div>
         </div>
