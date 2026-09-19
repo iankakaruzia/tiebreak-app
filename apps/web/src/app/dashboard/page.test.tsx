@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, test, vi } from "vitest";
-
+import Dashboard from "./dashboard";
 import DashboardPage from "./page";
 
 const getSession = vi.hoisted(() => vi.fn());
@@ -44,5 +44,17 @@ describe("DashboardPage", () => {
     ).rejects.toThrow("NEXT_REDIRECT");
 
     expect(redirect).toHaveBeenCalledWith("/login");
+  });
+
+  test("renders the creator dashboard without the legacy wrapper", async () => {
+    getSession.mockResolvedValue({ user: { name: "Morgan" } });
+
+    const result = await DashboardPage({ searchParams: Promise.resolve({}) });
+
+    expect(result).toEqual(
+      expect.objectContaining({
+        type: Dashboard,
+      }),
+    );
   });
 });

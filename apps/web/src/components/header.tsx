@@ -1,13 +1,65 @@
 "use client";
+
+import { buttonVariants } from "@tiebreak-app/ui/components/button";
+import { Wordmark } from "@tiebreak-app/ui/components/wordmark";
+import { cn } from "@tiebreak-app/ui/lib/utils";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 
 import UserMenu from "./user-menu";
 
 export default function Header() {
   const pathname = usePathname();
+  const searchParams = useSearchParams();
 
   if (pathname === "/" || pathname === "/login" || pathname === "/signup") {
+    return null;
+  }
+
+  if (pathname === "/dashboard" && searchParams.get("guest") !== "1") {
+    return (
+      <header className="min-h-[var(--nav-height)] bg-cream px-5 sm:px-8">
+        <div className="mx-auto flex min-h-[var(--nav-height)] w-full max-w-page items-center gap-5">
+          <Wordmark markClassName="fill-cocoa stroke-cocoa" />
+          <nav
+            aria-label="Dashboard"
+            className="hidden items-center gap-1.5 sm:flex"
+          >
+            <Link
+              aria-current="page"
+              className="inline-flex min-h-11 items-center rounded-full bg-cream-deep px-4 font-body font-bold text-sm"
+              href="/dashboard"
+            >
+              My polls
+            </Link>
+            <a
+              className="inline-flex min-h-11 items-center rounded-full px-4 font-body font-bold text-cocoa-soft text-sm hover:bg-cream-deep"
+              href="#settled"
+            >
+              Closed
+            </a>
+          </nav>
+          <div className="ml-auto flex items-center gap-3">
+            <Link
+              className={cn(
+                buttonVariants({ variant: "outline" }),
+                "min-h-11 px-3 text-sm sm:px-5 sm:text-base",
+              )}
+              href="/polls/new"
+            >
+              <span aria-hidden="true" className="text-xl leading-none">
+                +
+              </span>
+              New poll
+            </Link>
+            <UserMenu />
+          </div>
+        </div>
+      </header>
+    );
+  }
+
+  if (pathname === "/dashboard" && searchParams.get("guest") === "1") {
     return null;
   }
 

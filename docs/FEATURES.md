@@ -1,7 +1,7 @@
 # Tiebreak board
 
-Now: **F4 Dashboard**
-Next: F5 Create and share
+Now: **F5 Create and share**
+Next: F6 Vote and confirm
 Blocked: none
 
 Board = status. Spec = behavior. Handoff = pixels.
@@ -37,9 +37,9 @@ WCAG 2.2 AA applies to every slice. Differentiators stay off this board.
   Spec: C1 · Screens: 01
   Notes: Public landing matches screen 01; “Try as guest” is the tangerine object and opens Morgan’s read-only seeded dashboard. No fake testimonials.
 
-- [ ] **F4 Dashboard**
+- [x] **F4 Dashboard**
   Spec: C3, DC3 · Screens: 04, 05
-  Notes: Empty first-run (“Call it for the crew.”) vs populated triage. Featured = closing soonest. Pending-suggestion counts. Settled cards visually distinct.
+  Notes: Empty first-run (“Call it for the crew.”) vs populated triage. Featured = closing soonest. Pending-suggestion counts. Settled cards visually distinct. Empty first run focuses solely on New poll; ghost cards teach the shape without fabricated data.
 
 - [ ] **F5 Create and share**
   Spec: C4 · Screens: 06
