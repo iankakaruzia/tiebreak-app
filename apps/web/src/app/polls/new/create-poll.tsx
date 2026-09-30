@@ -1,0 +1,371 @@
+"use client";
+
+import { Button } from "@tiebreak-app/ui/components/button";
+import { Input } from "@tiebreak-app/ui/components/input";
+import { Label } from "@tiebreak-app/ui/components/label";
+import { useRef, useState } from "react";
+
+type PollMode = "single" | "multi";
+type Errors = Record<string, string>;
+
+function tomorrow() {
+  const date = new Date();
+  date.setDate(date.getDate() + 1);
+  return date.toISOString().slice(0, 10);
+}
+
+export default function CreatePoll() {
+  const [title, setTitle] = useState("");
+  const [options, setOptions] = useState(["", ""]);
+  const [closingDate, setClosingDate] = useState(tomorrow);
+  const [closingTime, setClosingTime] = useState("19:00");
+  const [mode, setMode] = useState<PollMode>("single");
+  const [maxChoices, setMaxChoices] = useState("2");
+  const [suggestionsEnabled, setSuggestionsEnabled] = useState(true);
+  const [errors, setErrors] = useState<Errors>({});
+  const titleRef = useRef<HTMLInputElement>(null);
+  const optionRefs = useRef<Array<HTMLInputElement | null>>([]);
+  const dateRef = useRef<HTMLInputElement>(null);
+  const timeRef = useRef<HTMLInputElement>(null);
+  const maxChoicesRef = useRef<HTMLInputElement>(null);
+
+  function updateOption(index: number, value: string) {
+    setOptions((current) =>
+      current.map((option, optionIndex) =>
+        optionIndex === index ? value : option,
+      ),
+    );
+  }
+
+  function validate() {
+    const nextErrors: Errors = {};
+    const trimmedOptions = options.map((option) => option.trim());
+
+    if (!title.trim()) nextErrors.title = "Add a question first.";
+    if (options.length < 2) nextErrors.options = "Add at least two options.";
+    if (options.length > 10)
+      nextErrors.options = "Use no more than ten options.";
+
+    trimmedOptions.forEach((option, index) => {
+      if (!option) nextErrors[`option-${index}`] = "Add an option.";
+    });
+
+    const duplicate = new Set<string>();
+    trimmedOptions.forEach((option, index) => {
+      const key = option.toLowerCase();
+      if (
+        key &&
+        trimmedOptions.filter((value) => value.toLowerCase() === key).length > 1
+      ) {
+        duplicate.add(`option-${index}`);
+      }
+    });
+    duplicate.forEach((key) => {
+      nextErrors[key] = "Options must be unique.";
+    });
+
+    if (!closingDate) nextErrors.closingDate = "Choose a closing date.";
+    if (!closingTime) nextErrors.closingTime = "Choose a closing time.";
+    if (closingDate && closingTime) {
+      const closesAt = new Date(`${closingDate}T${closingTime}`);
+      if (Number.isNaN(closesAt.getTime()) || closesAt <= new Date()) {
+        nextErrors.closingDate = "Choose a future closing time.";
+        nextErrors.closingTime = "Choose a future closing time.";
+      }
+    }
+
+    if (mode === "multi") {
+      const limit = Number(maxChoices);
+      if (!Number.isInteger(limit) || limit < 2 || limit > options.length) {
+        nextErrors.maxChoices =
+          "The pick limit cannot exceed the options or be less than two.";
+      }
+    }
+
+    setErrors(nextErrors);
+
+    const targets = errorTargets(nextErrors);
+    const firstInvalid = [
+      titleRef.current,
+      ...optionRefs.current,
+      dateRef.current,
+      timeRef.current,
+      mode === "multi" ? maxChoicesRef.current : null,
+    ].find((element) => element && targets[element.id]);
+
+    firstInvalid?.focus();
+    return Object.keys(nextErrors).length === 0;
+  }
+
+  return (
+    <main className="min-h-full bg-cream px-5 pt-10 pb-16 text-cocoa sm:px-8 sm:pt-14">
+      <form
+        className="mx-auto w-full max-w-form"
+        noValidate
+        onSubmit={(event) => {
+          event.preventDefault();
+          validate();
+        }}
+      >
+        <h1 className="font-display font-extrabold text-[2.5rem] leading-tight tracking-tight [text-shadow:0.04em_0.04em_0_var(--color-butter)]">
+          New poll
+        </h1>
+
+        <div className="mt-7">
+          <Label htmlFor="poll-title">What are you deciding?</Label>
+          <Input
+            ref={titleRef}
+            id="poll-title"
+            className="mt-2 rounded-full"
+            value={title}
+            required
+            aria-describedby={errors.title ? "poll-title-error" : undefined}
+            aria-invalid={errors.title ? true : undefined}
+            onChange={(event) => setTitle(event.target.value)}
+          />
+          <ErrorMessage id="poll-title-error" message={errors.title} />
+        </div>
+
+        <fieldset
+          className="mt-7 min-w-0 border-0 p-0"
+          aria-describedby={errors.options ? "options-error" : undefined}
+        >
+          <legend className="font-body font-bold text-base">Options</legend>
+          <p className="mt-1 font-body text-cocoa-soft text-sm">
+            {options.length} of 10 · minimum 2
+          </p>
+          <div className="mt-3 grid gap-2.5">
+            {options.map((option, index) => {
+              const errorId = `option-${index}-error`;
+              const error = errors[`option-${index}`];
+              return (
+                <div className="flex items-start gap-2.5" key={index}>
+                  <div className="min-w-0 flex-1">
+                    <Label className="sr-only" htmlFor={`option-${index}`}>
+                      Option {index + 1}
+                    </Label>
+                    <Input
+                      ref={(element) => {
+                        optionRefs.current[index] = element;
+                      }}
+                      id={`option-${index}`}
+                      className="rounded-full"
+                      value={option}
+                      required
+                      aria-describedby={error ? errorId : undefined}
+                      aria-invalid={error ? true : undefined}
+                      onChange={(event) =>
+                        updateOption(index, event.target.value)
+                      }
+                    />
+                    <ErrorMessage id={errorId} message={error} />
+                  </div>
+                  <button
+                    type="button"
+                    className="mt-1 flex size-11 shrink-0 items-center justify-center rounded-full border-[2.5px] border-cocoa bg-card font-display font-extrabold text-xl hover:bg-cream-deep disabled:cursor-not-allowed disabled:opacity-50"
+                    aria-label={`Remove option ${index + 1}`}
+                    disabled={options.length <= 2}
+                    onClick={() =>
+                      setOptions((current) =>
+                        current.filter(
+                          (_, optionIndex) => optionIndex !== index,
+                        ),
+                      )
+                    }
+                  >
+                    <span aria-hidden="true">−</span>
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+          <Button
+            type="button"
+            variant="outline"
+            className="mt-3 min-h-12 border-cocoa-faint border-dashed font-body font-bold"
+            disabled={options.length >= 10}
+            onClick={() => setOptions((current) => [...current, ""])}
+          >
+            <span
+              aria-hidden="true"
+              className="font-display text-xl leading-none"
+            >
+              +
+            </span>
+            Add an option
+          </Button>
+          <ErrorMessage id="options-error" message={errors.options} />
+        </fieldset>
+
+        <div className="mt-7 grid gap-4 sm:grid-cols-2">
+          <div>
+            <Label htmlFor="closing-date">Closing date</Label>
+            <Input
+              ref={dateRef}
+              id="closing-date"
+              className="mt-2 rounded-full"
+              type="date"
+              value={closingDate}
+              required
+              aria-describedby={
+                errors.closingDate ? "closing-date-error" : undefined
+              }
+              aria-invalid={errors.closingDate ? true : undefined}
+              onChange={(event) => setClosingDate(event.target.value)}
+            />
+            <ErrorMessage
+              id="closing-date-error"
+              message={errors.closingDate}
+            />
+          </div>
+          <div>
+            <Label htmlFor="closing-time">Closing time</Label>
+            <Input
+              ref={timeRef}
+              id="closing-time"
+              className="mt-2 rounded-full"
+              type="time"
+              value={closingTime}
+              required
+              aria-describedby={
+                errors.closingTime ? "closing-time-error" : undefined
+              }
+              aria-invalid={errors.closingTime ? true : undefined}
+              onChange={(event) => setClosingTime(event.target.value)}
+            />
+            <ErrorMessage
+              id="closing-time-error"
+              message={errors.closingTime}
+            />
+          </div>
+        </div>
+
+        <fieldset className="mt-7 min-w-0 border-0 p-0">
+          <legend className="pb-3 font-body font-bold text-base">
+            How many picks?
+          </legend>
+          <div
+            className="flex flex-wrap gap-2.5"
+            role="radiogroup"
+            aria-label="How many picks"
+          >
+            <label
+              className={`inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-full border-[2.5px] border-cocoa px-5 font-body font-bold ${mode === "single" ? "bg-teal text-cream" : "bg-card hover:bg-cream-deep"}`}
+            >
+              <input
+                className="sr-only"
+                type="radio"
+                name="poll-mode"
+                value="single"
+                checked={mode === "single"}
+                onChange={() => setMode("single")}
+              />
+              {mode === "single" ? <span aria-hidden="true">✓</span> : null}
+              One vote each
+            </label>
+            <label
+              className={`inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-full border-[2.5px] border-cocoa px-5 font-body font-bold ${mode === "multi" ? "bg-teal text-cream" : "bg-card hover:bg-cream-deep"}`}
+            >
+              <input
+                className="sr-only"
+                type="radio"
+                name="poll-mode"
+                value="multi"
+                checked={mode === "multi"}
+                onChange={() => setMode("multi")}
+              />
+              Pick up to N
+            </label>
+          </div>
+          {mode === "multi" ? (
+            <div className="mt-3 max-w-40">
+              <Label htmlFor="max-choices">Maximum picks</Label>
+              <Input
+                ref={maxChoicesRef}
+                id="max-choices"
+                className="mt-2 rounded-full"
+                type="number"
+                min={2}
+                max={options.length}
+                value={maxChoices}
+                aria-describedby={
+                  errors.maxChoices ? "max-choices-error" : undefined
+                }
+                aria-invalid={errors.maxChoices ? true : undefined}
+                onChange={(event) => setMaxChoices(event.target.value)}
+              />
+              <ErrorMessage
+                id="max-choices-error"
+                message={errors.maxChoices}
+              />
+            </div>
+          ) : null}
+        </fieldset>
+
+        <div className="mt-7 flex items-center gap-5 rounded-[22px] border-[2.5px] border-cocoa bg-card p-5">
+          <div className="flex-1">
+            <p className="font-body font-bold text-md">
+              Let voters suggest options
+            </p>
+            <p className="mt-1 font-body text-cocoa-soft text-sm leading-body">
+              Suggestions land with you first — nothing hits the ballot until
+              you approve it.
+            </p>
+          </div>
+          <button
+            type="button"
+            role="switch"
+            aria-label="Let voters suggest options"
+            aria-checked={suggestionsEnabled}
+            className={`flex h-10 w-[68px] shrink-0 items-center rounded-full border-[2.5px] border-cocoa p-0.5 transition-colors ${suggestionsEnabled ? "justify-end bg-teal" : "justify-start bg-cream-deep"}`}
+            onClick={() => setSuggestionsEnabled((current) => !current)}
+          >
+            <span
+              aria-hidden="true"
+              className="block size-7 rounded-full border-2 border-cocoa bg-cream"
+            />
+          </button>
+        </div>
+
+        <div className="mt-8 flex flex-wrap items-center gap-4">
+          <Button type="submit" size="lg" className="min-h-14 px-8 text-md">
+            Create poll
+          </Button>
+          <a
+            className="font-body font-bold text-base text-cocoa"
+            href="/dashboard"
+          >
+            Cancel
+          </a>
+        </div>
+      </form>
+    </main>
+  );
+}
+
+function ErrorMessage({ id, message }: { id: string; message?: string }) {
+  return message ? (
+    <p id={id} className="mt-1 font-body text-cocoa text-sm" role="alert">
+      {message}
+    </p>
+  ) : null;
+}
+
+function errorTargets(errors: Errors): Record<string, string | undefined> {
+  return {
+    "poll-title": errors.title,
+    "option-0": errors["option-0"],
+    "option-1": errors["option-1"],
+    "option-2": errors["option-2"],
+    "option-3": errors["option-3"],
+    "option-4": errors["option-4"],
+    "option-5": errors["option-5"],
+    "option-6": errors["option-6"],
+    "option-7": errors["option-7"],
+    "option-8": errors["option-8"],
+    "option-9": errors["option-9"],
+    "closing-date": errors.closingDate,
+    "closing-time": errors.closingTime,
+    "max-choices": errors.maxChoices,
+  };
+}
