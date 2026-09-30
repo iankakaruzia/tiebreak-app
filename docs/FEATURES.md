@@ -1,7 +1,7 @@
 # Tiebreak board
 
-Now: **F5 Create and share**
-Next: F6 Vote and confirm
+Now: **F6 Vote and confirm**
+Next: F7 Suggest and moderate
 Blocked: none
 
 Board = status. Spec = behavior. Handoff = pixels.
@@ -41,9 +41,9 @@ WCAG 2.2 AA applies to every slice. Differentiators stay off this board.
   Spec: C3, DC3 · Screens: 04, 05
   Notes: Empty first-run (“Call it for the crew.”) vs populated triage. Featured = closing soonest. Pending-suggestion counts. Settled cards visually distinct. Empty first run focuses solely on New poll; ghost cards teach the shape without fabricated data.
 
-- [ ] **F5 Create and share**
+- [x] **F5 Create and share**
   Spec: C4 · Screens: 06
-  Notes: Sub-minute form, share step, truncated link, Copy link + `role="status"`.
+  Notes: Sub-minute form, real origin-based share URL, in-page share state, truncated link, Copy link + `role="status"`.
 
 - [ ] **F6 Vote and confirm**
   Spec: C5 · Screens: 07, 08

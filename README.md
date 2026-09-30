@@ -29,6 +29,10 @@ The creator dashboard has two intentional modes. A first-run creator sees `Call 
 
 Once polls exist, the dashboard becomes triage: database-owned polls are grouped into featured, still-open, and settled sections. The open poll closing soonest is featured, pending suggestion counts stay visible on the cards, and settled cards use a quieter surface and outline. The guest dashboard remains the seeded, read-only Morgan sample rather than sharing creator data.
 
+### Create and share
+
+The protected `/polls/new` flow keeps the creator's draft in the form until the server creates the poll. The create mutation builds an opaque UUID and uses the request origin to persist the real share URL as `/p/<id>`; the mock `tiebreak.test` URLs remain display-only fixture data. A successful create replaces the form in place with the share state, which renders the returned title, full URL, closing note, and `Back to dashboard` action. The URL bar is visually truncated, but `Copy link` writes the full returned URL to the clipboard and announces `Link copied` through `role="status"` only after a successful write.
+
 ## Getting Started
 
 First, install the dependencies:
