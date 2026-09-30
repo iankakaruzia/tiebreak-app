@@ -1,10 +1,46 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, test } from "vitest";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
+import { afterEach, describe, expect, test, vi } from "vitest";
+
+const mutateAsync = vi.hoisted(() => vi.fn());
+const useMutation = vi.hoisted(() => vi.fn(() => ({ mutateAsync })));
+
+vi.mock("@tanstack/react-query", () => ({ useMutation }));
+
+vi.mock("@/utils/trpc", () => ({
+  trpc: {
+    polls: {
+      create: {
+        mutationOptions: () => ({}),
+      },
+    },
+  },
+}));
 
 import CreatePoll from "./create-poll";
 
 describe("CreatePoll", () => {
-  afterEach(cleanup);
+  afterEach(() => {
+    cleanup();
+    mutateAsync.mockReset();
+  });
+
+  function fillValidPoll() {
+    fireEvent.change(screen.getByLabelText("What are you deciding?"), {
+      target: { value: "Dinner" },
+    });
+    fireEvent.change(screen.getByLabelText("Option 1"), {
+      target: { value: "Pizza" },
+    });
+    fireEvent.change(screen.getByLabelText("Option 2"), {
+      target: { value: "Salad" },
+    });
+  }
 
   test("renders the labelled required fields and poll controls", () => {
     render(<CreatePoll />);
@@ -191,5 +227,113 @@ describe("CreatePoll", () => {
     expect(
       screen.getByText(/The pick limit cannot exceed the options/),
     ).toBeInTheDocument();
+  });
+
+  test("renders the share state from the create mutation result", async () => {
+    mutateAsync.mockResolvedValue({
+      id: "poll-123",
+      title: "Dinner",
+      shareUrl: "https://tiebreak.test/p/poll-123",
+      closesAt: "2026-10-01T19:00:00.000Z",
+    });
+    render(<CreatePoll />);
+    fillValidPoll();
+
+    fireEvent.submit(screen.getByRole("button", { name: "Create poll" }));
+
+    expect(await screen.findByText("Poll created")).toBeInTheDocument();
+    expect(screen.getByText("Dinner")).toBeInTheDocument();
+    expect(screen.getByText("Paste this into the chat.")).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Copy link" }),
+    ).toBeInTheDocument();
+  });
+
+  test("copies the full returned URL while the URL bar is visually truncated", async () => {
+    const shareUrl = "https://tiebreak.test/p/poll-123-with-a-long-share-token";
+    mutateAsync.mockResolvedValue({
+      id: "poll-123",
+      title: "Dinner",
+      shareUrl,
+      closesAt: "2026-10-01T19:00:00.000Z",
+    });
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { writeText },
+    });
+    render(<CreatePoll />);
+    fillValidPoll();
+    fireEvent.submit(screen.getByRole("button", { name: "Create poll" }));
+
+    const url = await screen.findByTestId("poll-share-url");
+    expect(url).toHaveTextContent(shareUrl);
+    expect(url).toHaveClass("truncate");
+
+    fireEvent.click(screen.getByRole("button", { name: "Copy link" }));
+
+    await waitFor(() => expect(writeText).toHaveBeenCalledWith(shareUrl));
+  });
+
+  test("announces Link copied only after a successful clipboard write", async () => {
+    mutateAsync.mockResolvedValue({
+      id: "poll-123",
+      title: "Dinner",
+      shareUrl: "https://tiebreak.test/p/poll-123",
+      closesAt: "2026-10-01T19:00:00.000Z",
+    });
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { writeText: vi.fn().mockResolvedValue(undefined) },
+    });
+    render(<CreatePoll />);
+    fillValidPoll();
+    fireEvent.submit(screen.getByRole("button", { name: "Create poll" }));
+    await screen.findByRole("button", { name: "Copy link" });
+
+    fireEvent.click(screen.getByRole("button", { name: "Copy link" }));
+
+    expect(await screen.findByRole("status")).toHaveTextContent("Link copied");
+  });
+
+  test("does not announce Link copied when the clipboard write fails", async () => {
+    mutateAsync.mockResolvedValue({
+      id: "poll-123",
+      title: "Dinner",
+      shareUrl: "https://tiebreak.test/p/poll-123",
+      closesAt: "2026-10-01T19:00:00.000Z",
+    });
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { writeText: vi.fn().mockRejectedValue(new Error("denied")) },
+    });
+    render(<CreatePoll />);
+    fillValidPoll();
+    fireEvent.submit(screen.getByRole("button", { name: "Create poll" }));
+    await screen.findByRole("button", { name: "Copy link" });
+
+    fireEvent.click(screen.getByRole("button", { name: "Copy link" }));
+
+    await waitFor(() =>
+      expect(
+        screen.queryByRole("status", { name: "Link copied" }),
+      ).not.toBeInTheDocument(),
+    );
+  });
+
+  test("provides navigation back to the dashboard", async () => {
+    mutateAsync.mockResolvedValue({
+      id: "poll-123",
+      title: "Dinner",
+      shareUrl: "https://tiebreak.test/p/poll-123",
+      closesAt: "2026-10-01T19:00:00.000Z",
+    });
+    render(<CreatePoll />);
+    fillValidPoll();
+    fireEvent.submit(screen.getByRole("button", { name: "Create poll" }));
+
+    expect(
+      await screen.findByRole("link", { name: "Back to dashboard" }),
+    ).toHaveAttribute("href", "/dashboard");
   });
 });
