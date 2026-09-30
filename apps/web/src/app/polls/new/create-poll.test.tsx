@@ -346,9 +346,9 @@ describe("CreatePoll", () => {
     copyLink.focus();
     expect(copyLink).toHaveFocus();
     fireEvent.keyDown(copyLink, { key: "Enter", code: "Enter" });
-    fireEvent.click(copyLink);
 
     await waitFor(() => expect(writeText).toHaveBeenCalledWith(shareUrl));
+    expect(await screen.findByRole("status")).toHaveTextContent("Link copied");
   });
 
   test("provides navigation back to the dashboard", async () => {

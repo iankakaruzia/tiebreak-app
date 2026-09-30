@@ -472,6 +472,12 @@ function ShareState({ poll }: { poll: CreatedPoll }) {
         <Button
           type="button"
           className={`min-h-13 px-7 ${focusRing}`}
+          onKeyDown={(event) => {
+            if (event.key === "Enter" || event.key === " ") {
+              event.preventDefault();
+              void copyLink();
+            }
+          }}
           onClick={copyLink}
         >
           <svg
