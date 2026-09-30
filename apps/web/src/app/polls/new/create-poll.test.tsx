@@ -26,6 +26,24 @@ describe("CreatePoll", () => {
     ).toHaveAttribute("aria-checked", "true");
   });
 
+  test("renders the framed create shell with navigation and avatar", () => {
+    render(<CreatePoll />);
+
+    expect(
+      screen.getByRole("navigation", { name: "Poll creation" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "Tiebreak home" }),
+    ).toHaveTextContent("Tiebreak");
+    expect(
+      screen.getByRole("img", { name: "Your account" }),
+    ).toBeInTheDocument();
+    expect(screen.getByTestId("poll-create-frame")).toHaveClass(
+      "border-cocoa",
+      "bg-cream",
+    );
+  });
+
   test("adds an option and removes it without allowing fewer than two", () => {
     render(<CreatePoll />);
 
@@ -71,6 +89,27 @@ describe("CreatePoll", () => {
     expect(suggestions).toHaveAttribute("aria-checked", "false");
   });
 
+  test("keeps keyboard focus visible on form controls", () => {
+    render(<CreatePoll />);
+
+    expect(screen.getByLabelText("What are you deciding?")).toHaveClass(
+      "focus-visible:outline-[3px]",
+      "focus-visible:outline-teal",
+    );
+    expect(screen.getByRole("button", { name: "Add an option" })).toHaveClass(
+      "focus-visible:outline-[3px]",
+    );
+    expect(screen.getByRole("button", { name: "Remove option 1" })).toHaveClass(
+      "focus-visible:outline-[3px]",
+    );
+    expect(
+      screen.getByRole("switch", { name: "Let voters suggest options" }),
+    ).toHaveClass("focus-visible:outline-[3px]");
+    expect(
+      screen.getByRole("radio", { name: "One vote each" }).parentElement,
+    ).toHaveClass("focus-within:outline-[3px]");
+  });
+
   test("shows inline validation and focuses the first invalid field", () => {
     render(<CreatePoll />);
     const title = screen.getByLabelText("What are you deciding?");
@@ -80,6 +119,48 @@ describe("CreatePoll", () => {
     expect(screen.getByText("Add a question first.")).toBeInTheDocument();
     expect(title).toHaveAttribute("aria-describedby", "poll-title-error");
     expect(title).toHaveFocus();
+    expect(title).toHaveClass("aria-invalid:border-[3px]");
+  });
+
+  test("shows required errors and focuses the missing closing date", () => {
+    render(<CreatePoll />);
+    fireEvent.change(screen.getByLabelText("What are you deciding?"), {
+      target: { value: "Dinner" },
+    });
+    fireEvent.change(screen.getByLabelText("Option 1"), {
+      target: { value: "Pizza" },
+    });
+    fireEvent.change(screen.getByLabelText("Option 2"), {
+      target: { value: "Salad" },
+    });
+    fireEvent.change(screen.getByLabelText("Closing date"), {
+      target: { value: "" },
+    });
+    fireEvent.change(screen.getByLabelText("Closing time"), {
+      target: { value: "" },
+    });
+
+    fireEvent.submit(screen.getByRole("button", { name: "Create poll" }));
+
+    expect(screen.getByText("Choose a closing date.")).toBeInTheDocument();
+    expect(screen.getByText("Choose a closing time.")).toBeInTheDocument();
+    expect(screen.getByLabelText("Closing date")).toHaveFocus();
+  });
+
+  test("caps options at ten and exposes a focusable options group", () => {
+    render(<CreatePoll />);
+    const addOption = screen.getByRole("button", { name: "Add an option" });
+
+    for (let count = 0; count < 8; count += 1) {
+      fireEvent.click(addOption);
+    }
+
+    expect(screen.getByText("10 of 10 · minimum 2")).toBeInTheDocument();
+    expect(addOption).toBeDisabled();
+    expect(screen.getByRole("group", { name: "Options" })).toHaveAttribute(
+      "tabindex",
+      "-1",
+    );
   });
 
   test("validates duplicate options, a past closing time, and the pick limit", () => {
