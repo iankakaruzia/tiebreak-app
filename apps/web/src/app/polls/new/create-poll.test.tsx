@@ -5,6 +5,7 @@ import {
   screen,
   waitFor,
 } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, test, vi } from "vitest";
 
 const mutateAsync = vi.hoisted(() => vi.fn());
@@ -326,6 +327,7 @@ describe("CreatePoll", () => {
   });
 
   test("keeps Copy link keyboard focusable and activates it from the keyboard", async () => {
+    const user = userEvent.setup();
     const shareUrl = "https://tiebreak.app/p/poll-123";
     const writeText = vi.fn().mockResolvedValue(undefined);
     mutateAsync.mockResolvedValue({
@@ -345,10 +347,16 @@ describe("CreatePoll", () => {
 
     copyLink.focus();
     expect(copyLink).toHaveFocus();
-    fireEvent.keyDown(copyLink, { key: "Enter", code: "Enter" });
+    await user.keyboard("{Enter}");
 
     await waitFor(() => expect(writeText).toHaveBeenCalledWith(shareUrl));
     expect(await screen.findByRole("status")).toHaveTextContent("Link copied");
+
+    writeText.mockClear();
+    await user.keyboard(" ");
+
+    await waitFor(() => expect(writeText).toHaveBeenCalledWith(shareUrl));
+    expect(screen.getByRole("status")).toHaveTextContent("Link copied");
   });
 
   test("provides navigation back to the dashboard", async () => {
