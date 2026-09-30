@@ -10,6 +10,7 @@ export async function createContext(req: NextRequest): Promise<ApiContext> {
   return {
     db,
     auth: null,
+    origin: req.nextUrl.origin,
     session,
   };
 }

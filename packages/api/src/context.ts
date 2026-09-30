@@ -3,6 +3,7 @@ import type { Database } from "@tiebreak-app/db";
 
 export type Context = {
   auth: null;
+  origin: string;
   session: Awaited<
     ReturnType<ReturnType<typeof createAuth>["api"]["getSession"]>
   >;

@@ -21,6 +21,7 @@
   },
   "devDependencies": {
     "@tiebreak-app/config": "workspace:*",
-    "typescript": "catalog:"
+    "typescript": "catalog:",
+    "vitest": "4.1.11"
   }
 }
