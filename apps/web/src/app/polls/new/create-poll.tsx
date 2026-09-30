@@ -134,7 +134,13 @@ export default function CreatePoll() {
             }}
           />
         </nav>
-        <main className="px-5 pt-10 pb-14 sm:px-8">
+        <main
+          className={
+            createdPoll
+              ? "px-5 pt-14 pb-16 sm:px-8"
+              : "px-5 pt-10 pb-14 sm:px-8"
+          }
+        >
           {createdPoll ? (
             <ShareState poll={createdPoll} />
           ) : (
@@ -427,9 +433,25 @@ function ShareState({ poll }: { poll: CreatedPoll }) {
   }
 
   return (
-    <div className="mx-auto w-full max-w-form px-5 text-center sm:px-0">
+    <div className="mx-auto w-full max-w-form text-center">
       <p className="mx-auto inline-flex items-center gap-2 rounded-full bg-teal-soft px-4 py-2 font-display font-extrabold text-sm uppercase tracking-[0.06em]">
-        <span aria-hidden="true">✓</span>
+        <svg
+          aria-hidden="true"
+          data-testid="poll-created-icon"
+          fill="none"
+          height="13"
+          viewBox="0 0 24 24"
+          width="13"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <path
+            d="m4 13 5 5L20 6"
+            stroke="#1F7367"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="4.5"
+          />
+        </svg>
         Poll created
       </p>
       <h1 className="mt-5 font-display font-extrabold text-[2.5rem] leading-tight tracking-tight [text-shadow:0.04em_0.04em_0_var(--color-butter)] sm:text-5xl">
@@ -452,7 +474,32 @@ function ShareState({ poll }: { poll: CreatedPoll }) {
           className={`min-h-13 px-7 ${focusRing}`}
           onClick={copyLink}
         >
-          <span aria-hidden="true">▣</span>
+          <svg
+            aria-hidden="true"
+            data-testid="copy-link-icon"
+            fill="none"
+            height="17"
+            viewBox="0 0 24 24"
+            width="17"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <rect
+              height="12"
+              rx="2.5"
+              stroke="currentColor"
+              strokeWidth="2.3"
+              width="11"
+              x="9"
+              y="9"
+            />
+            <path
+              d="M15 5.5A2.5 2.5 0 0 0 12.5 3h-6A3.5 3.5 0 0 0 3 6.5v8"
+              stroke="currentColor"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth="2.3"
+            />
+          </svg>
           Copy link
         </Button>
       </div>

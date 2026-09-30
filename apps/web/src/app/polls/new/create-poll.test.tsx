@@ -233,7 +233,7 @@ describe("CreatePoll", () => {
     mutateAsync.mockResolvedValue({
       id: "poll-123",
       title: "Dinner",
-      shareUrl: "https://tiebreak.test/p/poll-123",
+      shareUrl: "https://tiebreak.app/p/poll-123",
       closesAt: "2026-10-01T19:00:00.000Z",
     });
     render(<CreatePoll />);
@@ -244,13 +244,16 @@ describe("CreatePoll", () => {
     expect(await screen.findByText("Poll created")).toBeInTheDocument();
     expect(screen.getByText("Dinner")).toBeInTheDocument();
     expect(screen.getByText("Paste this into the chat.")).toBeInTheDocument();
+    expect(screen.getByRole("main")).toHaveClass("pt-14", "pb-16");
+    expect(screen.getByTestId("poll-created-icon").tagName).toBe("svg");
     expect(
       screen.getByRole("button", { name: "Copy link" }),
     ).toBeInTheDocument();
+    expect(screen.getByTestId("copy-link-icon").tagName).toBe("svg");
   });
 
   test("copies the full returned URL while the URL bar is visually truncated", async () => {
-    const shareUrl = "https://tiebreak.test/p/poll-123-with-a-long-share-token";
+    const shareUrl = "https://tiebreak.app/p/poll-123-with-a-long-share-token";
     mutateAsync.mockResolvedValue({
       id: "poll-123",
       title: "Dinner",
@@ -279,7 +282,7 @@ describe("CreatePoll", () => {
     mutateAsync.mockResolvedValue({
       id: "poll-123",
       title: "Dinner",
-      shareUrl: "https://tiebreak.test/p/poll-123",
+      shareUrl: "https://tiebreak.app/p/poll-123",
       closesAt: "2026-10-01T19:00:00.000Z",
     });
     Object.defineProperty(navigator, "clipboard", {
@@ -297,35 +300,62 @@ describe("CreatePoll", () => {
   });
 
   test("does not announce Link copied when the clipboard write fails", async () => {
+    const shareUrl = "https://tiebreak.app/p/poll-123";
+    const writeText = vi.fn().mockRejectedValue(new Error("denied"));
     mutateAsync.mockResolvedValue({
       id: "poll-123",
       title: "Dinner",
-      shareUrl: "https://tiebreak.test/p/poll-123",
+      shareUrl,
       closesAt: "2026-10-01T19:00:00.000Z",
     });
     Object.defineProperty(navigator, "clipboard", {
       configurable: true,
-      value: { writeText: vi.fn().mockRejectedValue(new Error("denied")) },
+      value: { writeText },
     });
     render(<CreatePoll />);
     fillValidPoll();
     fireEvent.submit(screen.getByRole("button", { name: "Create poll" }));
-    await screen.findByRole("button", { name: "Copy link" });
+    const copyLink = await screen.findByRole("button", { name: "Copy link" });
 
     fireEvent.click(screen.getByRole("button", { name: "Copy link" }));
 
-    await waitFor(() =>
-      expect(
-        screen.queryByRole("status", { name: "Link copied" }),
-      ).not.toBeInTheDocument(),
-    );
+    await waitFor(() => expect(writeText).toHaveBeenCalledWith(shareUrl));
+    expect(screen.getByRole("status")).toHaveTextContent("");
+    copyLink.focus();
+    expect(copyLink).toHaveFocus();
+  });
+
+  test("keeps Copy link keyboard focusable and activates it from the keyboard", async () => {
+    const shareUrl = "https://tiebreak.app/p/poll-123";
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    mutateAsync.mockResolvedValue({
+      id: "poll-123",
+      title: "Dinner",
+      shareUrl,
+      closesAt: "2026-10-01T19:00:00.000Z",
+    });
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { writeText },
+    });
+    render(<CreatePoll />);
+    fillValidPoll();
+    fireEvent.submit(screen.getByRole("button", { name: "Create poll" }));
+    const copyLink = await screen.findByRole("button", { name: "Copy link" });
+
+    copyLink.focus();
+    expect(copyLink).toHaveFocus();
+    fireEvent.keyDown(copyLink, { key: "Enter", code: "Enter" });
+    fireEvent.click(copyLink);
+
+    await waitFor(() => expect(writeText).toHaveBeenCalledWith(shareUrl));
   });
 
   test("provides navigation back to the dashboard", async () => {
     mutateAsync.mockResolvedValue({
       id: "poll-123",
       title: "Dinner",
-      shareUrl: "https://tiebreak.test/p/poll-123",
+      shareUrl: "https://tiebreak.app/p/poll-123",
       closesAt: "2026-10-01T19:00:00.000Z",
     });
     render(<CreatePoll />);
