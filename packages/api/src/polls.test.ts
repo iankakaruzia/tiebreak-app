@@ -3,10 +3,12 @@ import { describe, expect, test, vi } from "vitest";
 
 import { appRouter } from "./routers/index";
 
+const futureClosesAt = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
+
 const validInput = {
   title: "Friday dinner",
   options: ["Pizza", "Tacos"],
-  closesAt: "2026-10-01T19:00:00.000Z",
+  closesAt: futureClosesAt,
   type: "single" as const,
   maxChoices: 1,
   suggestionsEnabled: true,
