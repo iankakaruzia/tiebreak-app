@@ -28,7 +28,7 @@ const focusRing =
 type FormState = {
   name: string;
   face: string;
-  tint: Tint;
+  tint: Tint | null;
   optionId: string;
   attempted: boolean;
   confirmOpen: boolean;
@@ -41,7 +41,7 @@ export default function VotePage({ pollId }: { pollId: string }) {
   const [state, setState] = useState<FormState>({
     name: "",
     face: "",
-    tint: "cbe2d8",
+    tint: null,
     optionId: "",
     attempted: false,
     confirmOpen: false,
@@ -93,6 +93,7 @@ export default function VotePage({ pollId }: { pollId: string }) {
   const selectedOption = poll?.options.find(
     (option) => option.id === state.optionId,
   );
+  const activeTint: Tint = state.tint ?? "cbe2d8";
   const hasName = state.name.trim().length > 0;
   const ready = hasName && Boolean(selectedOption);
 
@@ -131,7 +132,7 @@ export default function VotePage({ pollId }: { pollId: string }) {
         pollId,
         optionId: selectedOption.id,
         voterName: state.name.trim(),
-        voterAvatar: { seed: state.face || FACE_SEEDS[0], tint: state.tint },
+        voterAvatar: { seed: state.face || FACE_SEEDS[0], tint: activeTint },
         voterToken,
       });
       setCastSuccess(true);
@@ -158,9 +159,9 @@ export default function VotePage({ pollId }: { pollId: string }) {
         body="This poll is no longer accepting votes."
       />
     );
-  if (votePage.data.alreadyVoted) return <AlreadyVotedState />;
   if (castSuccess)
     return <CastSuccessState option={selectedOption?.label ?? "your choice"} />;
+  if (votePage.data.alreadyVoted) return <AlreadyVotedState />;
 
   return (
     <div className="min-h-full bg-cream px-5 pb-32 text-cocoa sm:px-8">
@@ -202,7 +203,7 @@ export default function VotePage({ pollId }: { pollId: string }) {
             <Input
               ref={nameRef}
               id="voter-name"
-              className={`mt-2 rounded-full bg-cream ${focusRing}`}
+              className={`!h-12 mt-2 min-h-12 rounded-full bg-cream ${focusRing} ${state.attempted && !hasName ? "border-[2.5px] border-cocoa" : ""}`}
               value={state.name}
               required
               autoComplete="name"
@@ -232,7 +233,7 @@ export default function VotePage({ pollId }: { pollId: string }) {
                   key={seed}
                   seed={seed}
                   index={index}
-                  tint={state.tint}
+                  tint={activeTint}
                   selected={state.face === seed}
                   onSelect={() => updateState({ face: seed })}
                 />
@@ -348,12 +349,12 @@ export default function VotePage({ pollId }: { pollId: string }) {
             openConfirmation();
           }}
         >
-          <div className="fixed inset-x-0 bottom-0 z-10 mx-auto w-full max-w-[375px] bg-gradient-to-b from-transparent via-cream/90 to-cream px-5 pt-5 pb-5">
+          <div className="sticky bottom-0 z-10 mx-auto w-full max-w-[375px] bg-gradient-to-b from-transparent via-cream/90 to-cream px-5 pt-5 pb-5">
             <Button
               ref={castButtonRef}
               type="submit"
               disabled={!ready || castVote.isPending}
-              className={`min-h-14 w-full px-5 text-[1.0625rem] ${focusRing}`}
+              className={`min-h-14 w-full px-5 text-[1.0625rem] disabled:bg-cream-deep disabled:text-cocoa-soft disabled:opacity-100 disabled:shadow-none ${focusRing}`}
             >
               {ready
                 ? `Cast my vote for ${selectedOption?.label}`
@@ -393,8 +394,8 @@ export default function VotePage({ pollId }: { pollId: string }) {
                 aria-hidden="true"
                 className="size-[22px] rounded-full border-2 border-cocoa bg-center bg-cover"
                 style={{
-                  backgroundColor: `#${state.tint}`,
-                  backgroundImage: `url(${getAvatarUrl(state.face || FACE_SEEDS[0], state.tint)})`,
+                  backgroundColor: `#${activeTint}`,
+                  backgroundImage: `url(${getAvatarUrl(state.face || FACE_SEEDS[0], activeTint)})`,
                 }}
               />
               Voting as {state.name.trim()}
@@ -531,8 +532,24 @@ function CastSuccessState({ option }: { option: string }) {
 }
 
 function formatClosing(value: string | Date) {
-  return new Intl.DateTimeFormat("en-US", {
-    dateStyle: "long",
-    timeStyle: "short",
-  }).format(new Date(value));
+  const date = new Date(value);
+  const now = new Date();
+  const time = new Intl.DateTimeFormat("en-US", {
+    hour: "numeric",
+    minute: "2-digit",
+  }).format(date);
+
+  if (
+    date.getFullYear() === now.getFullYear() &&
+    date.getMonth() === now.getMonth() &&
+    date.getDate() === now.getDate()
+  ) {
+    return `today ${time}`;
+  }
+
+  return `${new Intl.DateTimeFormat("en-US", {
+    month: "short",
+    day: "numeric",
+    year: date.getFullYear() === now.getFullYear() ? undefined : "numeric",
+  }).format(date)} at ${time}`;
 }

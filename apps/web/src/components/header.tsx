@@ -16,7 +16,8 @@ export default function Header() {
     pathname === "/" ||
     pathname === "/login" ||
     pathname === "/signup" ||
-    pathname === "/polls/new"
+    pathname === "/polls/new" ||
+    pathname.startsWith("/p/")
   ) {
     return null;
   }

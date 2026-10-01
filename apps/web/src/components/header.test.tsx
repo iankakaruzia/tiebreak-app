@@ -46,6 +46,14 @@ describe("Header", () => {
     },
   );
 
+  test("does not render the scaffold on public vote routes", () => {
+    usePathname.mockReturnValue("/p/pizza-night");
+
+    render(<Header />);
+
+    expect(screen.queryByRole("navigation")).not.toBeInTheDocument();
+  });
+
   test("renders the scaffold outside auth routes", () => {
     usePathname.mockReturnValue("/dashboard");
 

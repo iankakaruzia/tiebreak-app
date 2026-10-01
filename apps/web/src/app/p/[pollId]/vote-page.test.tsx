@@ -86,6 +86,11 @@ describe("VotePage", () => {
     expect(
       screen.getAllByRole("radio", { name: /peach|teal|butter|lilac/i }),
     ).toHaveLength(4);
+    expect(
+      screen
+        .getAllByRole("radio", { name: /peach|teal|butter|lilac/i })
+        .every((radio) => radio.getAttribute("aria-checked") === "false"),
+    ).toBe(true);
     const optionGroup = screen.getByRole("group", { name: "Pick one" });
     expect(optionGroup).toBeInTheDocument();
     expect(within(optionGroup).getAllByRole("radio")).toHaveLength(4);
@@ -95,6 +100,13 @@ describe("VotePage", () => {
         .every((radio) => !(radio as HTMLInputElement).checked),
     ).toBe(true);
     expect(screen.getByRole("button", { name: "Cast my vote" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Cast my vote" })).toHaveClass(
+      "disabled:bg-cream-deep",
+      "disabled:text-cocoa-soft",
+      "disabled:opacity-100",
+      "disabled:shadow-none",
+    );
+    expect(document.querySelector("form > .sticky")).toHaveClass("sticky");
   });
 
   test("gates the CTA until the voter has a name and choice, then restates the choice", async () => {
@@ -170,12 +182,37 @@ describe("VotePage", () => {
     const goBack = screen.getByRole("button", { name: "Go back" });
     expect(dialog).toHaveAttribute("aria-modal", "true");
     expect(confirm).toHaveFocus();
+    expect(document.querySelector('[data-slot="dialog-overlay"]')).toHaveClass(
+      "bg-scrim",
+    );
 
+    await user.tab({ shift: true });
+    expect(goBack).toHaveFocus();
+    await user.tab();
+    expect(confirm).toHaveFocus();
     await user.tab({ shift: true });
     expect(goBack).toHaveFocus();
     await user.keyboard("{Escape}");
     await waitFor(() => expect(cast).toHaveFocus());
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  test("preserves name and selection when casting fails", async () => {
+    const user = userEvent.setup();
+    mutateAsync.mockRejectedValue(new Error("network"));
+    render(<VotePage pollId="pizza-night" />);
+    const name = screen.getByLabelText("Your name");
+    await user.type(name, " Priya ");
+    const option = screen.getByLabelText("Detroit-style from Emmy’s");
+    await user.click(option);
+    await user.click(screen.getByRole("button", { name: /Cast my vote for/ }));
+    await user.click(screen.getByRole("button", { name: "Yes, cast it" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Could not cast your vote. Try again.",
+    );
+    expect(name).toHaveValue(" Priya ");
+    expect(option).toBeChecked();
   });
 
   test("closes the confirmation dialog from Go back and the backdrop", async () => {
@@ -211,6 +248,37 @@ describe("VotePage", () => {
       await screen.findByRole("heading", { name: "Your vote is in." }),
     ).toBeInTheDocument();
     expect(screen.getByText("Detroit-style from Emmy’s")).toBeInTheDocument();
+  });
+
+  test("keeps cast success visible if the refreshed query says already voted", async () => {
+    const user = userEvent.setup();
+    mutateAsync.mockImplementation(async () => {
+      queryState.data = { ...data, alreadyVoted: true };
+      return { pollId: "pizza-night", voteId: "vote-1" };
+    });
+    render(<VotePage pollId="pizza-night" />);
+    await user.type(screen.getByLabelText("Your name"), "Priya");
+    await user.click(screen.getByLabelText("Detroit-style from Emmy’s"));
+    await user.click(screen.getByRole("button", { name: /Cast my vote for/ }));
+    await user.click(screen.getByRole("button", { name: "Yes, cast it" }));
+
+    expect(
+      await screen.findByRole("heading", { name: "Your vote is in." }),
+    ).toBeInTheDocument();
+  });
+
+  test("uses the handoff today status copy for a closing time today", () => {
+    const closesAt = new Date();
+    closesAt.setHours(19, 0, 0, 0);
+    queryState.data = {
+      ...data,
+      poll: { ...data.poll, closesAt: closesAt.toISOString() },
+    };
+    render(<VotePage pollId="pizza-night" />);
+
+    expect(
+      screen.getByText("Voting open · closes today 7:00 PM"),
+    ).toBeInTheDocument();
   });
 
   test("renders the already-voted state without a second ballot", () => {
