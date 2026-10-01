@@ -62,6 +62,7 @@ describe("polls.create", () => {
 
   test.each([
     ["single polls with more than one choice", { maxChoices: 2 }],
+    ["multi polls with only one choice", { type: "multi", maxChoices: 1 }],
     [
       "multi polls with fewer than one choice",
       { type: "multi", maxChoices: 0 },

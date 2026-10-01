@@ -9,7 +9,12 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, test, vi } from "vitest";
 
 const mutateAsync = vi.hoisted(() => vi.fn());
-const useMutation = vi.hoisted(() => vi.fn(() => ({ mutateAsync })));
+const mutationState = vi.hoisted(() => ({
+  isPending: false,
+}));
+const useMutation = vi.hoisted(() =>
+  vi.fn(() => ({ mutateAsync, ...mutationState })),
+);
 
 vi.mock("@tanstack/react-query", () => ({ useMutation }));
 
@@ -29,6 +34,7 @@ describe("CreatePoll", () => {
   afterEach(() => {
     cleanup();
     mutateAsync.mockReset();
+    mutationState.isPending = false;
   });
 
   function fillValidPoll() {
@@ -79,6 +85,15 @@ describe("CreatePoll", () => {
       "border-cocoa",
       "bg-cream",
     );
+  });
+
+  test("provides a skip link to the create page main content", () => {
+    render(<CreatePoll />);
+
+    expect(
+      screen.getByRole("link", { name: "Skip to content" }),
+    ).toHaveAttribute("href", "#main-content");
+    expect(screen.getByRole("main")).toHaveAttribute("id", "main-content");
   });
 
   test("adds an option and removes it without allowing fewer than two", () => {
@@ -253,6 +268,65 @@ describe("CreatePoll", () => {
     expect(screen.getByTestId("copy-link-icon").tagName).toBe("svg");
   });
 
+  test("disables create and ignores repeated submits while creation is pending", async () => {
+    let resolveMutation!: (value: {
+      title: string;
+      shareUrl: string;
+      closesAt: string;
+    }) => void;
+    mutateAsync.mockReturnValue(
+      new Promise((resolve) => {
+        resolveMutation = resolve;
+      }),
+    );
+    render(<CreatePoll />);
+    fillValidPoll();
+    const submit = screen.getByRole("button", { name: "Create poll" });
+
+    fireEvent.submit(submit);
+    fireEvent.submit(submit);
+
+    expect(submit).toBeDisabled();
+    expect(mutateAsync).toHaveBeenCalledOnce();
+
+    resolveMutation({
+      title: "Dinner",
+      shareUrl: "https://tiebreak.app/p/poll-123",
+      closesAt: "2026-10-01T19:00:00.000Z",
+    });
+    expect(await screen.findByText("Poll created")).toBeInTheDocument();
+  });
+
+  test("keeps the draft and offers a retry after creation fails", async () => {
+    mutateAsync.mockRejectedValueOnce(new Error("network failure"));
+    render(<CreatePoll />);
+    fillValidPoll();
+
+    fireEvent.submit(screen.getByRole("button", { name: "Create poll" }));
+
+    expect(
+      await screen.findByRole("alert", {
+        name: "Poll creation failed",
+      }),
+    ).toHaveTextContent("Could not create your poll. Try again.");
+    expect(screen.getByLabelText("What are you deciding?")).toHaveValue(
+      "Dinner",
+    );
+    expect(
+      screen.getByRole("button", { name: "Try again" }),
+    ).toBeInTheDocument();
+
+    mutateAsync.mockResolvedValueOnce({
+      title: "Dinner",
+      shareUrl: "https://tiebreak.app/p/poll-123",
+      closesAt: "2026-10-01T19:00:00.000Z",
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+
+    expect(await screen.findByText("Poll created")).toBeInTheDocument();
+    expect(mutateAsync).toHaveBeenCalledTimes(2);
+  });
+
   test("copies the full returned URL while the URL bar is visually truncated", async () => {
     const shareUrl = "https://tiebreak.app/p/poll-123-with-a-long-share-token";
     mutateAsync.mockResolvedValue({
@@ -277,6 +351,27 @@ describe("CreatePoll", () => {
     fireEvent.click(screen.getByRole("button", { name: "Copy link" }));
 
     await waitFor(() => expect(writeText).toHaveBeenCalledWith(shareUrl));
+  });
+
+  test("wraps a long title and uses bright tangerine for Copy link", async () => {
+    mutateAsync.mockResolvedValue({
+      id: "poll-123",
+      title: "AReallyLongUnbrokenPollTitleThatMustNotOverflowAtPhoneWidth",
+      shareUrl: "https://tiebreak.app/p/poll-123",
+      closesAt: "2026-10-01T19:00:00.000Z",
+    });
+    render(<CreatePoll />);
+    fillValidPoll();
+    fireEvent.submit(screen.getByRole("button", { name: "Create poll" }));
+
+    expect(
+      await screen.findByRole("heading", {
+        name: "AReallyLongUnbrokenPollTitleThatMustNotOverflowAtPhoneWidth",
+      }),
+    ).toHaveClass("break-words");
+    expect(screen.getByRole("button", { name: "Copy link" })).toHaveClass(
+      "bg-tangerine",
+    );
   });
 
   test("announces Link copied only after a successful clipboard write", async () => {

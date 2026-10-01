@@ -46,6 +46,14 @@ const createPollInput = z
         message: "Choice limit cannot exceed the option count",
       });
     }
+
+    if (value.type === "multi" && value.maxChoices < 2) {
+      context.addIssue({
+        code: "custom",
+        path: ["maxChoices"],
+        message: "Pick-up-to-N polls require at least two choices",
+      });
+    }
   });
 
 export const createPoll = protectedProcedure

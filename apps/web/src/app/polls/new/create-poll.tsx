@@ -36,6 +36,8 @@ export default function CreatePoll() {
   const [suggestionsEnabled, setSuggestionsEnabled] = useState(true);
   const [errors, setErrors] = useState<Errors>({});
   const [createdPoll, setCreatedPoll] = useState<CreatedPoll | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState(false);
   const createPollMutation = useMutation(trpc.polls.create.mutationOptions());
   const titleRef = useRef<HTMLInputElement>(null);
   const optionRefs = useRef<Array<HTMLInputElement | null>>([]);
@@ -113,8 +115,36 @@ export default function CreatePoll() {
     return Object.keys(nextErrors).length === 0;
   }
 
+  async function submitPoll() {
+    if (isSubmitting || !validate()) return;
+
+    setSubmitError(false);
+    setIsSubmitting(true);
+    try {
+      const result = await createPollMutation.mutateAsync({
+        title: title.trim(),
+        options: options.map((option) => option.trim()),
+        closesAt: new Date(`${closingDate}T${closingTime}`).toISOString(),
+        type: mode,
+        maxChoices: mode === "single" ? 1 : Number(maxChoices),
+        suggestionsEnabled,
+      });
+      setCreatedPoll(result);
+    } catch {
+      setSubmitError(true);
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
+
   return (
     <div className="min-h-full bg-cream-deep px-3 py-5 text-cocoa sm:px-8 sm:py-10">
+      <a
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-10 focus:rounded-full focus:bg-card focus:px-4 focus:py-3 focus:font-body focus:font-bold focus:text-cocoa"
+        href="#main-content"
+      >
+        Skip to content
+      </a>
       <div
         className="mx-auto w-full max-w-[80rem] overflow-hidden rounded-[26px] border-[2.5px] border-cocoa bg-cream"
         data-testid="poll-create-frame"
@@ -135,6 +165,7 @@ export default function CreatePoll() {
           />
         </nav>
         <main
+          id="main-content"
           className={
             createdPoll
               ? "px-5 pt-14 pb-16 sm:px-8"
@@ -147,21 +178,9 @@ export default function CreatePoll() {
             <form
               className="mx-auto w-full max-w-form"
               noValidate
-              onSubmit={async (event) => {
+              onSubmit={(event) => {
                 event.preventDefault();
-                if (!validate()) return;
-
-                const result = await createPollMutation.mutateAsync({
-                  title: title.trim(),
-                  options: options.map((option) => option.trim()),
-                  closesAt: new Date(
-                    `${closingDate}T${closingTime}`,
-                  ).toISOString(),
-                  type: mode,
-                  maxChoices: mode === "single" ? 1 : Number(maxChoices),
-                  suggestionsEnabled,
-                });
-                setCreatedPoll(result);
+                void submitPoll();
               }}
             >
               <h1 className="font-display font-extrabold text-[2.5rem] leading-tight tracking-tight [text-shadow:0.04em_0.04em_0_var(--color-butter)]">
@@ -401,9 +420,10 @@ export default function CreatePoll() {
                 <Button
                   type="submit"
                   size="lg"
+                  disabled={isSubmitting || createPollMutation.isPending}
                   className={`min-h-14 px-8 text-md ${focusRing}`}
                 >
-                  Create poll
+                  {isSubmitting ? "Creating poll..." : "Create poll"}
                 </Button>
                 <a
                   className={`font-body font-bold text-base text-cocoa ${focusRing}`}
@@ -412,6 +432,22 @@ export default function CreatePoll() {
                   Cancel
                 </a>
               </div>
+              {submitError ? (
+                <div
+                  aria-label="Poll creation failed"
+                  className="mt-4 flex flex-wrap items-center gap-3 rounded-[16px] border-[2.5px] border-cocoa bg-card p-4 font-body text-cocoa"
+                  role="alert"
+                >
+                  <span>Could not create your poll. Try again.</span>
+                  <button
+                    className={`font-body font-bold underline ${focusRing}`}
+                    type="button"
+                    onClick={() => void submitPoll()}
+                  >
+                    Try again
+                  </button>
+                </div>
+              ) : null}
             </form>
           )}
         </main>
@@ -454,7 +490,7 @@ function ShareState({ poll }: { poll: CreatedPoll }) {
         </svg>
         Poll created
       </p>
-      <h1 className="mt-5 font-display font-extrabold text-[2.5rem] leading-tight tracking-tight [text-shadow:0.04em_0.04em_0_var(--color-butter)] sm:text-5xl">
+      <h1 className="mt-5 break-words font-display font-extrabold text-[2.5rem] leading-tight tracking-tight [text-shadow:0.04em_0.04em_0_var(--color-butter)] sm:text-5xl">
         {poll.title}
       </h1>
       <p className="mt-4 font-body text-cocoa-soft text-lg">
@@ -471,7 +507,7 @@ function ShareState({ poll }: { poll: CreatedPoll }) {
         </p>
         <Button
           type="button"
-          className={`min-h-13 px-7 ${focusRing}`}
+          className={`min-h-13 bg-tangerine px-7 text-cream-bright shadow-none hover:bg-tangerine-hover ${focusRing}`}
           onClick={copyLink}
         >
           <svg
