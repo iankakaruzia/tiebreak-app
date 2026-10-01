@@ -288,9 +288,16 @@ describe("polls.castVote", () => {
   test("casts a vote and returns the poll and generated vote IDs", async () => {
     const values = vi.fn();
     const insert = vi.fn(() => ({ values }));
+    const execute = vi.fn();
+    const findFirst = vi.fn().mockResolvedValue(undefined);
     const transaction = vi.fn(
-      async (callback: (tx: { insert: typeof insert }) => unknown) =>
-        callback({ insert }),
+      async (
+        callback: (tx: {
+          execute: typeof execute;
+          query: { votes: { findFirst: typeof findFirst } };
+          insert: typeof insert;
+        }) => unknown,
+      ) => callback({ execute, query: { votes: { findFirst } }, insert }),
     );
     const caller = appRouter.createCaller(createVoteContext({ transaction }));
 
@@ -335,8 +342,16 @@ describe("polls.castVote", () => {
   });
 
   test("rejects a duplicate poll-scoped token", async () => {
+    const findFirst = vi.fn().mockResolvedValue({ id: "vote-1" });
+    const transaction = vi.fn(async (callback: (tx: unknown) => unknown) =>
+      callback({
+        execute: vi.fn(),
+        query: { votes: { findFirst } },
+        insert: vi.fn(),
+      }),
+    );
     const caller = appRouter.createCaller(
-      createVoteContext({ existingVote: { id: "vote-1" } }),
+      createVoteContext({ existingVote: { id: "vote-1" }, transaction }),
     );
 
     await expect(caller.polls.castVote(validVote)).rejects.toMatchObject({
@@ -351,5 +366,72 @@ describe("polls.castVote", () => {
     await expect(caller.polls.castVote(validVote)).rejects.toMatchObject({
       code: "CONFLICT",
     });
+  });
+
+  test("maps a wrapped database uniqueness violation to CONFLICT", async () => {
+    const transaction = vi.fn().mockRejectedValue({ cause: { code: "23505" } });
+    const caller = appRouter.createCaller(createVoteContext({ transaction }));
+
+    await expect(caller.polls.castVote(validVote)).rejects.toMatchObject({
+      code: "CONFLICT",
+    });
+  });
+
+  test("serializes concurrent casts for one token across different options", async () => {
+    let storedVote = false;
+    let lock = Promise.resolve();
+    const execute = vi.fn();
+    const findFirst = vi.fn(async () =>
+      storedVote ? { id: "vote-1" } : undefined,
+    );
+    const values = vi.fn(() => {
+      storedVote = true;
+    });
+    const insert = vi.fn(() => ({ values }));
+    const transaction = vi.fn(
+      async (
+        callback: (tx: {
+          execute: typeof execute;
+          query: { votes: { findFirst: typeof findFirst } };
+          insert: typeof insert;
+        }) => unknown,
+      ) => {
+        const previous = lock;
+        let release!: () => void;
+        lock = new Promise<void>((resolve) => {
+          release = resolve;
+        });
+        await previous;
+        try {
+          return await callback({
+            execute,
+            query: { votes: { findFirst } },
+            insert,
+          });
+        } finally {
+          release();
+        }
+      },
+    );
+    const context = createVoteContext({ transaction, existingVote: undefined });
+    const caller = appRouter.createCaller(context);
+
+    const first = caller.polls.castVote(validVote);
+    const second = caller.polls.castVote({
+      ...validVote,
+      optionId: "option-3",
+    });
+
+    await expect(Promise.allSettled([first, second])).resolves.toEqual([
+      {
+        status: "fulfilled",
+        value: expect.objectContaining({ pollId: "poll-1" }),
+      },
+      {
+        status: "rejected",
+        reason: expect.objectContaining({ code: "CONFLICT" }),
+      },
+    ]);
+    expect(execute).toHaveBeenCalledTimes(2);
   });
 });

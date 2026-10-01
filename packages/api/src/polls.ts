@@ -1,5 +1,6 @@
 import { options, polls, votes } from "@tiebreak-app/db/schema/polls";
 import { TRPCError } from "@trpc/server";
+import { sql } from "drizzle-orm";
 import { z } from "zod";
 
 import { protectedProcedure, publicProcedure } from "./index";
@@ -123,13 +124,13 @@ const castVoteInput = z.object({
   voterToken: z.string().min(1),
 });
 
-function isUniqueViolation(error: unknown) {
-  return (
-    typeof error === "object" &&
-    error !== null &&
-    "code" in error &&
-    (error as { code?: unknown }).code === "23505"
-  );
+function isUniqueViolation(error: unknown): boolean {
+  if (typeof error !== "object" || error === null) {
+    return false;
+  }
+
+  const candidate = error as { code?: unknown; cause?: unknown };
+  return candidate.code === "23505" || isUniqueViolation(candidate.cause);
 }
 
 export const getVotePage = publicProcedure
@@ -211,21 +212,28 @@ export const castVote = publicProcedure
       });
     }
 
-    const existingVote = await ctx.db.query.votes.findFirst({
-      where: (votes, { and, eq }) =>
-        and(
-          eq(votes.pollId, input.pollId),
-          eq(votes.voterToken, input.voterToken),
-        ),
-      columns: { id: true },
-    });
-    if (existingVote) {
-      throw new TRPCError({ code: "CONFLICT", message: "Vote already cast" });
-    }
-
     const voteId = crypto.randomUUID();
     try {
       await ctx.db.transaction(async (transaction) => {
+        await transaction.execute(
+          sql`select pg_advisory_xact_lock(hashtextextended(${input.pollId}, 0))`,
+        );
+
+        const existingVote = await transaction.query.votes.findFirst({
+          where: (votes, { and, eq }) =>
+            and(
+              eq(votes.pollId, input.pollId),
+              eq(votes.voterToken, input.voterToken),
+            ),
+          columns: { id: true },
+        });
+        if (existingVote) {
+          throw new TRPCError({
+            code: "CONFLICT",
+            message: "Vote already cast",
+          });
+        }
+
         await transaction.insert(votes).values({
           id: voteId,
           pollId: input.pollId,
