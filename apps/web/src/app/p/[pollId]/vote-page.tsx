@@ -120,7 +120,7 @@ export default function VotePage({ pollId }: { pollId: string }) {
 
   function closeConfirmation() {
     updateState({ confirmOpen: false });
-    requestAnimationFrame(() => castButtonRef.current?.focus());
+    castButtonRef.current?.focus();
   }
 
   async function submitVote() {
@@ -336,6 +336,7 @@ export default function VotePage({ pollId }: { pollId: string }) {
           {castError ? (
             <p
               role="alert"
+              aria-live="polite"
               className="mt-4 rounded-2xl border-[2.5px] border-cocoa bg-card p-4 font-body font-bold"
             >
               Could not cast your vote. Try again.
@@ -492,7 +493,13 @@ function StateMessage({ title, body }: { title: string; body: string }) {
     <main className="min-h-full bg-cream px-5 pt-16 text-center">
       <div className="mx-auto max-w-form rounded-[22px] border-[2.5px] border-cocoa bg-card p-6">
         <h1 className="font-display font-extrabold text-3xl">{title}</h1>
-        <p className="mt-3 font-body text-cocoa-soft">{body}</p>
+        <p
+          role="status"
+          aria-live="polite"
+          className="mt-3 font-body text-cocoa-soft"
+        >
+          {body}
+        </p>
       </div>
     </main>
   );
@@ -505,7 +512,11 @@ function AlreadyVotedState() {
         <h1 className="font-display font-extrabold text-3xl">
           You already voted.
         </h1>
-        <p className="mt-3 font-body text-cocoa-soft">
+        <p
+          role="status"
+          aria-live="polite"
+          className="mt-3 font-body text-cocoa-soft"
+        >
           Your vote is already counted for this poll.
         </p>
       </div>

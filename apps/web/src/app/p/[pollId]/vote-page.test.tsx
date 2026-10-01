@@ -199,7 +199,7 @@ describe("VotePage", () => {
 
   test("preserves name and selection when casting fails", async () => {
     const user = userEvent.setup();
-    mutateAsync.mockRejectedValue(new Error("network"));
+    mutateAsync.mockRejectedValue({ data: { code: "CONFLICT" } });
     render(<VotePage pollId="pizza-night" />);
     const name = screen.getByLabelText("Your name");
     await user.type(name, " Priya ");
@@ -213,6 +213,7 @@ describe("VotePage", () => {
     );
     expect(name).toHaveValue(" Priya ");
     expect(option).toBeChecked();
+    expect(screen.getByRole("alert")).toHaveAttribute("aria-live", "polite");
   });
 
   test("closes the confirmation dialog from Go back and the backdrop", async () => {
@@ -288,6 +289,28 @@ describe("VotePage", () => {
     expect(
       screen.getByRole("heading", { name: "You already voted." }),
     ).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "Your vote is already counted for this poll.",
+    );
+    expect(screen.queryByLabelText("Your name")).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: /Cast my vote/ }),
+    ).not.toBeInTheDocument();
+  });
+
+  test("renders a settled poll as a live announced closed state without a ballot", () => {
+    queryState.data = {
+      ...data,
+      poll: { ...data.poll, status: "settled" },
+    };
+    render(<VotePage pollId="pizza-night" />);
+
+    expect(
+      screen.getByRole("heading", { name: "Voting has closed." }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "This poll is no longer accepting votes.",
+    );
     expect(screen.queryByLabelText("Your name")).not.toBeInTheDocument();
     expect(
       screen.queryByRole("button", { name: /Cast my vote/ }),
