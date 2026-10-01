@@ -84,7 +84,16 @@ const votePagePoll = {
 function createVoteContext({
   poll = votePagePoll,
   existingVote = undefined,
-  transaction = vi.fn(async () => undefined),
+  transaction = vi.fn(async (callback: (tx: never) => unknown) =>
+    callback({
+      execute: vi.fn(),
+      query: {
+        polls: { findFirst: vi.fn().mockResolvedValue(poll) },
+        votes: { findFirst: vi.fn().mockResolvedValue(existingVote) },
+      },
+      insert: vi.fn(() => ({ values: vi.fn() })),
+    } as never),
+  ),
 }: {
   poll?: typeof votePagePoll | null;
   existingVote?: { id: string };
@@ -294,10 +303,21 @@ describe("polls.castVote", () => {
       async (
         callback: (tx: {
           execute: typeof execute;
-          query: { votes: { findFirst: typeof findFirst } };
+          query: {
+            polls: { findFirst: ReturnType<typeof vi.fn> };
+            votes: { findFirst: typeof findFirst };
+          };
           insert: typeof insert;
         }) => unknown,
-      ) => callback({ execute, query: { votes: { findFirst } }, insert }),
+      ) =>
+        callback({
+          execute,
+          query: {
+            polls: { findFirst: vi.fn().mockResolvedValue(votePagePoll) },
+            votes: { findFirst },
+          },
+          insert,
+        }),
     );
     const caller = appRouter.createCaller(createVoteContext({ transaction }));
 
@@ -346,7 +366,10 @@ describe("polls.castVote", () => {
     const transaction = vi.fn(async (callback: (tx: unknown) => unknown) =>
       callback({
         execute: vi.fn(),
-        query: { votes: { findFirst } },
+        query: {
+          polls: { findFirst: vi.fn().mockResolvedValue(votePagePoll) },
+          votes: { findFirst },
+        },
         insert: vi.fn(),
       }),
     );
@@ -392,7 +415,10 @@ describe("polls.castVote", () => {
       async (
         callback: (tx: {
           execute: typeof execute;
-          query: { votes: { findFirst: typeof findFirst } };
+          query: {
+            polls: { findFirst: ReturnType<typeof vi.fn> };
+            votes: { findFirst: typeof findFirst };
+          };
           insert: typeof insert;
         }) => unknown,
       ) => {
@@ -405,7 +431,10 @@ describe("polls.castVote", () => {
         try {
           return await callback({
             execute,
-            query: { votes: { findFirst } },
+            query: {
+              polls: { findFirst: vi.fn().mockResolvedValue(votePagePoll) },
+              votes: { findFirst },
+            },
             insert,
           });
         } finally {
@@ -433,5 +462,43 @@ describe("polls.castVote", () => {
       },
     ]);
     expect(execute).toHaveBeenCalledTimes(2);
+  });
+
+  test("rechecks poll status after taking the advisory lock", async () => {
+    const execute = vi.fn();
+    const findPoll = vi.fn().mockResolvedValue({
+      ...votePagePoll,
+      status: "settled",
+      settledAt: new Date(),
+    });
+    const insert = vi.fn(() => ({ values: vi.fn() }));
+    const transaction = vi.fn(
+      async (
+        callback: (tx: {
+          execute: typeof execute;
+          query: {
+            polls: { findFirst: typeof findPoll };
+            votes: { findFirst: ReturnType<typeof vi.fn> };
+          };
+          insert: typeof insert;
+        }) => unknown,
+      ) =>
+        callback({
+          execute,
+          query: {
+            polls: { findFirst: findPoll },
+            votes: { findFirst: vi.fn().mockResolvedValue(undefined) },
+          },
+          insert,
+        }),
+    );
+    const caller = appRouter.createCaller(createVoteContext({ transaction }));
+
+    await expect(caller.polls.castVote(validVote)).rejects.toMatchObject({
+      code: "CONFLICT",
+    });
+    expect(execute).toHaveBeenCalledOnce();
+    expect(findPoll).toHaveBeenCalledOnce();
+    expect(insert).not.toHaveBeenCalled();
   });
 });

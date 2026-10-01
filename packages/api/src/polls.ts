@@ -187,37 +187,38 @@ export const getVotePage = publicProcedure
 export const castVote = publicProcedure
   .input(castVoteInput)
   .mutation(async ({ ctx, input }) => {
-    const poll = await ctx.db.query.polls.findFirst({
-      where: (polls, { eq }) => eq(polls.id, input.pollId),
-      with: { options: true },
-    });
-
-    if (!poll) {
-      throw new TRPCError({ code: "NOT_FOUND", message: "Poll not found" });
-    }
-
-    if (poll.status === "settled" || poll.closesAt <= new Date()) {
-      throw new TRPCError({ code: "CONFLICT", message: "Poll is closed" });
-    }
-
-    const option = poll.options.find(
-      (value) =>
-        value.id === input.optionId &&
-        (value.source === "creator" || value.suggestionStatus === "approved"),
-    );
-    if (!option) {
-      throw new TRPCError({
-        code: "BAD_REQUEST",
-        message: "Option is not available for voting",
-      });
-    }
-
     const voteId = crypto.randomUUID();
     try {
       await ctx.db.transaction(async (transaction) => {
         await transaction.execute(
           sql`select pg_advisory_xact_lock(hashtextextended(${input.pollId}, 0))`,
         );
+
+        const poll = await transaction.query.polls.findFirst({
+          where: (polls, { eq }) => eq(polls.id, input.pollId),
+          with: { options: true },
+        });
+
+        if (!poll) {
+          throw new TRPCError({ code: "NOT_FOUND", message: "Poll not found" });
+        }
+
+        if (poll.status === "settled" || poll.closesAt <= new Date()) {
+          throw new TRPCError({ code: "CONFLICT", message: "Poll is closed" });
+        }
+
+        const option = poll.options.find(
+          (value) =>
+            value.id === input.optionId &&
+            (value.source === "creator" ||
+              value.suggestionStatus === "approved"),
+        );
+        if (!option) {
+          throw new TRPCError({
+            code: "BAD_REQUEST",
+            message: "Option is not available for voting",
+          });
+        }
 
         const existingVote = await transaction.query.votes.findFirst({
           where: (votes, { and, eq }) =>

@@ -289,7 +289,7 @@ export default function VotePage({ pollId }: { pollId: string }) {
                     return (
                       <label
                         key={option.id}
-                        className={`relative flex min-h-[60px] cursor-pointer items-center gap-3.5 rounded-[22px] border-[2.5px] border-cocoa px-[18px] py-3.5 ${selected ? "bg-teal shadow-[inset_0_-2px_0_var(--color-teal-deep)]" : "bg-card"}`}
+                        className={`relative flex min-h-[60px] cursor-pointer items-center gap-3.5 rounded-[22px] border-[2.5px] border-cocoa px-[18px] py-3.5 focus-within:outline-[3px] focus-within:outline-teal focus-within:outline-offset-2 ${selected ? "bg-teal shadow-[inset_0_-2px_0_var(--color-teal-deep)]" : "bg-card"}`}
                       >
                         <input
                           className="absolute size-11 opacity-0"

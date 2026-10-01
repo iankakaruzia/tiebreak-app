@@ -109,6 +109,22 @@ describe("VotePage", () => {
     expect(document.querySelector("form > .sticky")).toHaveClass("sticky");
   });
 
+  test("shows the teal focus indicator on the ballot row when its radio is focused", () => {
+    render(<VotePage pollId="pizza-night" />);
+
+    const option = screen.getByLabelText("Detroit-style from Emmy’s");
+    const row = option.closest("label");
+    if (!row) throw new Error("Expected ballot row label");
+
+    option.focus();
+
+    expect(row).toHaveClass(
+      "focus-within:outline-[3px]",
+      "focus-within:outline-teal",
+      "focus-within:outline-offset-2",
+    );
+  });
+
   test("gates the CTA until the voter has a name and choice, then restates the choice", async () => {
     const user = userEvent.setup();
     render(<VotePage pollId="pizza-night" />);
