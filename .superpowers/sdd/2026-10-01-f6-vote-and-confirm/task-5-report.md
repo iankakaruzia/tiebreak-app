@@ -31,3 +31,9 @@ Complete. Committed as `54cfa1e` with message `docs: complete F6 vote slice`.
 - Clarified that the database unique index protects duplicate `(poll, option, token)` rows without preventing a token from selecting multiple options in future multi-choice polls.
 - Kept the board and all other documentation unchanged.
 - `git diff --check` was run for this fix; the unrelated pre-existing `apps/web/src/env.ts` whitespace remains outside the fix scope.
+
+## Re-review Fix
+
+- Removed the overclaim that the API generally enforces each poll's `maxChoices`.
+- Clarified that the API serializes and rejects a second submission for the same poll-scoped token in the F6 single-choice flow.
+- Kept the database-index wording and the different-browser trade-off unchanged.
