@@ -12,7 +12,12 @@ export default function Header() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
-  if (pathname === "/" || pathname === "/login" || pathname === "/signup") {
+  if (
+    pathname === "/" ||
+    pathname === "/login" ||
+    pathname === "/signup" ||
+    pathname === "/polls/new"
+  ) {
     return null;
   }
 
