@@ -158,7 +158,7 @@ export function SuggestionEntry({
             <Button
               type="submit"
               disabled={!canSend}
-              className={`mt-2.5 min-h-[52px] bg-teal text-cream shadow-press-teal hover:bg-teal-deep disabled:bg-cream-deep disabled:text-cocoa-soft disabled:opacity-100 disabled:shadow-none ${focusRing}`}
+              className={`mt-2.5 min-h-[52px] border-[2.5px] bg-teal text-cream shadow-press-teal hover:bg-teal-deep disabled:bg-cream-deep disabled:text-cocoa-soft disabled:opacity-100 disabled:shadow-none ${focusRing}`}
             >
               Send suggestion
             </Button>
@@ -167,7 +167,7 @@ export function SuggestionEntry({
                 <Button
                   type="button"
                   variant="outline"
-                  className={`min-h-12 ${focusRing}`}
+                  className={`min-h-12 border-[2.5px] ${focusRing}`}
                 />
               }
             >

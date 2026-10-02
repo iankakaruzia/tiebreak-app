@@ -158,7 +158,7 @@ export default function CreatorPoll({ pollId }: { pollId: string }) {
               type="button"
               variant="outline"
               disabled={moderate.isPending}
-              className={`min-h-11 px-[22px] font-body font-bold text-[0.9375rem] ${focusRing}`}
+              className={`min-h-11 border-[2.5px] px-[22px] font-body font-bold text-[0.9375rem] ${focusRing}`}
               onClick={() => void rule(declined, "restore")}
             >
               Undo

@@ -57,7 +57,7 @@ export function PendingSuggestion({
           <Button
             type="button"
             disabled={busy}
-            className={`min-h-11 bg-teal px-[26px] font-body font-bold text-[0.9375rem] text-cream shadow-press-teal hover:bg-teal-deep ${focusRing}`}
+            className={`min-h-11 border-[2.5px] bg-teal px-[26px] font-body font-bold text-[0.9375rem] text-cream shadow-press-teal hover:bg-teal-deep ${focusRing}`}
             onClick={onApprove}
           >
             Add it
@@ -66,7 +66,7 @@ export function PendingSuggestion({
             type="button"
             variant="outline"
             disabled={busy}
-            className={`min-h-11 px-[22px] font-body font-bold text-[0.9375rem] ${focusRing}`}
+            className={`min-h-11 border-[2.5px] px-[22px] font-body font-bold text-[0.9375rem] ${focusRing}`}
             onClick={onDecline}
           >
             Not this time
