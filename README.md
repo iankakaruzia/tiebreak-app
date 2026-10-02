@@ -47,7 +47,7 @@ Only the poll's owner can moderate. The owner's page is `/polls/<id>`, reached f
 
 Focus never falls to the page body when a bubble disappears. After an approval it moves to the next pending bubble, or to the "On the ballot" heading when none remain. After a decline it moves to the receipt, and after Undo to the restored bubble. One `role="status"` line reports every outcome.
 
-The Neon HTTP driver has no interactive transactions, so every suggestion write is a single guarded statement in `packages/db/src/suggestions.ts`. The insert checks that the poll is open, that suggestions are on, and that the label is not already on the ballot. A status change only applies to a row still in the expected status. Two racing requests cannot both win, and repeating a ruling that already happened is a no-op.
+The Neon HTTP driver has no interactive transactions, so every suggestion write is a single guarded statement in `packages/db/src/suggestions.ts`. The insert checks that the poll is open, that suggestions are on, and that the label is not already on the ballot. A status change only applies to a row still in the expected status. Two racing rulings on one suggestion cannot both win, and repeating a ruling that already happened is a no-op. The label check is not race-proof: two voters who send the same new label at the same instant can both land as pending, and the creator sees both.
 
 The fixture polls have no owner by default, so nobody can moderate them. To try moderation on Morgan's `pizza-night`, sign in with Google once, then seed with your account as the owner:
 

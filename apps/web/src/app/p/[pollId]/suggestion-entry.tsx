@@ -12,21 +12,11 @@ import {
 import { Input } from "@tiebreak-app/ui/components/input";
 import { Label } from "@tiebreak-app/ui/components/label";
 import { useRef, useState } from "react";
+import { authoredErrorMessage } from "@/utils/authored-error";
 import { trpc } from "@/utils/trpc";
 
 const focusRing =
   "focus-visible:outline-[3px] focus-visible:outline-teal focus-visible:outline-offset-2";
-const AUTHORED_ERROR_CODES = new Set(["CONFLICT", "FORBIDDEN"]);
-
-function sendErrorMessage(error: unknown) {
-  const candidate = error as { data?: { code?: string }; message?: string };
-  return candidate.data?.code &&
-    AUTHORED_ERROR_CODES.has(candidate.data.code) &&
-    candidate.message
-    ? candidate.message
-    : "Could not send your suggestion. Try again.";
-}
-
 export function SuggestionEntry({
   pollId,
   voterToken,
@@ -71,7 +61,10 @@ export function SuggestionEntry({
       setIdea("");
       setOpen(false);
     } catch (cause) {
-      setError(sendErrorMessage(cause));
+      setError(
+        authoredErrorMessage(cause) ??
+          "Could not send your suggestion. Try again.",
+      );
     }
   }
 
@@ -101,7 +94,13 @@ export function SuggestionEntry({
           : ""}
       </p>
 
-      <Dialog open={open} onOpenChange={setOpen}>
+      <Dialog
+        open={open}
+        onOpenChange={(next) => {
+          setError(null);
+          setOpen(next);
+        }}
+      >
         <DialogContent
           role="dialog"
           aria-modal="true"

@@ -1,4 +1,5 @@
 import {
+  act,
   cleanup,
   render,
   screen,
@@ -205,9 +206,8 @@ describe("CreatorPoll", () => {
         "Suggestion declined — nothing changed on the ballot",
       ),
     );
-    const receipt = screen
-      .getByText(/Sam’s suggestion declined/)
-      .closest("div");
+    const receipt = screen.getByRole("group", { name: "Declined suggestion" });
+    expect(receipt).toHaveTextContent(/Sam’s suggestion declined/);
     expect(receipt).toHaveFocus();
     await userEvent.tab();
     expect(screen.getByRole("button", { name: "Undo" })).toHaveFocus();
@@ -253,6 +253,120 @@ describe("CreatorPoll", () => {
       ),
     );
     expect(bubble("Sam")).toBeInTheDocument();
+  });
+
+  test("Undo keeps the receipt until the restored bubble exists", async () => {
+    afterRuling({ ...base, pending: [] });
+    await userEvent.click(
+      within(bubble("Sam")).getByRole("button", { name: "Not this time" }),
+    );
+    let finishRefetch = () => {};
+    queryState.refetch.mockImplementation(
+      () =>
+        new Promise<void>((resolve) => {
+          finishRefetch = () => {
+            queryState.data = base;
+            resolve();
+          };
+        }),
+    );
+    await userEvent.click(await screen.findByRole("button", { name: "Undo" }));
+    await waitFor(() => expect(queryState.refetch).toHaveBeenCalledTimes(2));
+
+    expect(
+      screen.getByRole("group", { name: "Declined suggestion" }),
+    ).toBeInTheDocument();
+    expect(document.body).not.toHaveFocus();
+
+    await act(async () => finishRefetch());
+    await waitFor(() => expect(bubble("Sam")).toHaveFocus());
+  });
+
+  test("empties the status while a ruling is in flight so a repeated outcome is announced again", async () => {
+    mutateAsync.mockRejectedValueOnce(new Error("nope"));
+    render(<CreatorPoll pollId="pizza-night" />);
+    const addIt = () =>
+      within(bubble("Sam")).getByRole("button", { name: "Add it" });
+    await userEvent.click(addIt());
+    await waitFor(() =>
+      expect(screen.getByRole("status")).toHaveTextContent(
+        "That didn’t go through. Try again.",
+      ),
+    );
+
+    let fail = () => {};
+    mutateAsync.mockImplementationOnce(
+      () =>
+        new Promise((_resolve, reject) => {
+          fail = () => reject(new Error("nope"));
+        }),
+    );
+    await userEvent.click(addIt());
+    await waitFor(() =>
+      expect(screen.getByRole("status")).toBeEmptyDOMElement(),
+    );
+
+    await act(async () => fail());
+    await waitFor(() =>
+      expect(screen.getByRole("status")).toHaveTextContent(
+        "That didn’t go through. Try again.",
+      ),
+    );
+  });
+
+  test("shows the server's reason and refreshes when a ruling conflicts", async () => {
+    mutateAsync.mockRejectedValue({
+      data: { code: "CONFLICT" },
+      message: "Voting has closed.",
+    });
+    render(<CreatorPoll pollId="pizza-night" />);
+    await userEvent.click(
+      within(bubble("Sam")).getByRole("button", { name: "Add it" }),
+    );
+
+    await waitFor(() =>
+      expect(screen.getByRole("status")).toHaveTextContent(
+        "Voting has closed.",
+      ),
+    );
+    expect(queryState.refetch).toHaveBeenCalledOnce();
+  });
+
+  test("drops the receipt and focuses the ballot heading when Undo conflicts", async () => {
+    afterRuling({ ...base, pending: [] });
+    await userEvent.click(
+      within(bubble("Sam")).getByRole("button", { name: "Not this time" }),
+    );
+    mutateAsync.mockRejectedValue({
+      data: { code: "CONFLICT" },
+      message: "Sam has sent a newer suggestion.",
+    });
+    queryState.refetch.mockImplementation(async () => {
+      queryState.data = { ...base, pending: [ada] };
+    });
+    await userEvent.click(await screen.findByRole("button", { name: "Undo" }));
+
+    await waitFor(() =>
+      expect(screen.getByRole("status")).toHaveTextContent(
+        "Sam has sent a newer suggestion.",
+      ),
+    );
+    expect(
+      screen.queryByRole("button", { name: "Undo" }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "On the ballot" }),
+    ).toHaveFocus();
+    expect(bubble("Ada")).toBeInTheDocument();
+  });
+
+  test("keeps showing the poll when a background refresh fails", () => {
+    queryState.isError = true;
+    render(<CreatorPoll pollId="pizza-night" />);
+
+    expect(
+      screen.getByRole("heading", { level: 1, name: base.title }),
+    ).toBeInTheDocument();
   });
 
   test("renders a missing-poll message when the poll is not the caller's", () => {

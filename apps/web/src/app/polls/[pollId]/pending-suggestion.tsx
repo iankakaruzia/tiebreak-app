@@ -57,6 +57,7 @@ export function PendingSuggestion({
           <Button
             type="button"
             disabled={busy}
+            focusableWhenDisabled
             className={`min-h-11 border-[2.5px] bg-teal px-[26px] font-body font-bold text-[0.9375rem] text-cream shadow-press-teal hover:bg-teal-deep ${focusRing}`}
             onClick={onApprove}
           >
@@ -66,6 +67,7 @@ export function PendingSuggestion({
             type="button"
             variant="outline"
             disabled={busy}
+            focusableWhenDisabled
             className={`min-h-11 border-[2.5px] px-[22px] font-body font-bold text-[0.9375rem] ${focusRing}`}
             onClick={onDecline}
           >

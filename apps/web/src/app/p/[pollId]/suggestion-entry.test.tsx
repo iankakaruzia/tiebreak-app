@@ -147,6 +147,23 @@ describe("SuggestionEntry", () => {
     expect(idea()).toHaveValue("Pizza");
   });
 
+  test("clears a previous error when the dialog is reopened", async () => {
+    mutateAsync.mockRejectedValue(new Error("ECONNRESET"));
+    render(<Harness />);
+    await userEvent.click(trigger());
+    await userEvent.type(idea(), "Tacos");
+    await userEvent.click(send());
+    await screen.findByRole("alert");
+    await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    await waitFor(() =>
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
+    );
+    await userEvent.click(trigger());
+
+    await waitFor(() => expect(idea()).toHaveFocus());
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
   test("shows a generic message for an unexpected failure", async () => {
     mutateAsync.mockRejectedValue(new Error("ECONNRESET"));
     render(<Harness />);

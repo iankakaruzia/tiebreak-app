@@ -3,6 +3,7 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Button } from "@tiebreak-app/ui/components/button";
 import { useEffect, useRef, useState } from "react";
+import { authoredErrorMessage } from "@/utils/authored-error";
 import { trpc } from "@/utils/trpc";
 
 import { getAvatarUrl } from "../../p/[pollId]/vote-helpers";
@@ -43,7 +44,7 @@ export default function CreatorPoll({ pollId }: { pollId: string }) {
       </main>
     );
   }
-  if (poll.isError || !poll.data) {
+  if (!poll.data) {
     return (
       <main className="min-h-full bg-cream px-5 pt-16 text-center text-cocoa">
         <h1 className="font-display font-extrabold text-3xl">
@@ -57,15 +58,33 @@ export default function CreatorPoll({ pollId }: { pollId: string }) {
   }
 
   const data = poll.data;
+  const busy = moderate.isPending || poll.isFetching;
 
   async function rule(
     suggestion: PendingSuggestionData,
     action: "approve" | "decline" | "restore",
   ) {
+    // Emptied first so a repeated outcome changes the live region again.
+    setStatus("");
     try {
       await moderate.mutateAsync({ pollId, optionId: suggestion.id, action });
-    } catch {
-      setStatus("That didn’t go through. Try again.");
+    } catch (error) {
+      const reason = authoredErrorMessage(error);
+      await poll.refetch();
+      if (reason && action === "restore") {
+        focusRequest.current = BALLOT_HEADING_ID;
+        setDeclined(null);
+      }
+      setStatus(reason ?? "That didn’t go through. Try again.");
+      return;
+    }
+
+    if (action === "restore") {
+      // The receipt holds focus until the restored bubble is on the page.
+      await poll.refetch();
+      focusRequest.current = `pending-${suggestion.id}`;
+      setDeclined(null);
+      setStatus("Suggestion restored. It is waiting on you again.");
       return;
     }
 
@@ -73,14 +92,10 @@ export default function CreatorPoll({ pollId }: { pollId: string }) {
       const next = data.pending.find((item) => item.id !== suggestion.id);
       focusRequest.current = next ? `pending-${next.id}` : BALLOT_HEADING_ID;
       setStatus(`${suggestion.label} added to the ballot with 0 votes`);
-    } else if (action === "decline") {
+    } else {
       focusRequest.current = RECEIPT_ID;
       setDeclined(suggestion);
       setStatus("Suggestion declined — nothing changed on the ballot");
-    } else {
-      focusRequest.current = `pending-${suggestion.id}`;
-      setDeclined(null);
-      setStatus("Suggestion restored. It is waiting on you again.");
     }
     await poll.refetch();
   }
@@ -138,15 +153,18 @@ export default function CreatorPoll({ pollId }: { pollId: string }) {
           <PendingSuggestion
             key={suggestion.id}
             suggestion={suggestion}
-            busy={moderate.isPending}
+            busy={busy}
             onApprove={() => void rule(suggestion, "approve")}
             onDecline={() => void rule(suggestion, "decline")}
           />
         ))}
 
         {declined ? (
+          // biome-ignore lint/a11y/useSemanticElements: a focusable receipt, not a form fieldset
           <div
             id={RECEIPT_ID}
+            role="group"
+            aria-label="Declined suggestion"
             tabIndex={-1}
             className={`mt-[22px] flex flex-wrap items-center gap-4 rounded-[22px] border-[2.5px] border-cocoa-faint bg-cream-deep px-6 py-4 ${focusRing}`}
           >
@@ -157,7 +175,8 @@ export default function CreatorPoll({ pollId }: { pollId: string }) {
             <Button
               type="button"
               variant="outline"
-              disabled={moderate.isPending}
+              disabled={busy}
+              focusableWhenDisabled
               className={`min-h-11 border-[2.5px] px-[22px] font-body font-bold text-[0.9375rem] ${focusRing}`}
               onClick={() => void rule(declined, "restore")}
             >
