@@ -53,4 +53,14 @@ describe("poll schema", () => {
       ),
     ).toBe(true);
   });
+
+  it("limits each voter to one pending suggestion per poll", () => {
+    expect(getTableColumns(options)).toHaveProperty("suggestedByToken");
+
+    const index = getTableConfig(options).indexes.find(
+      (item) => item.config.name === "options_one_pending_per_voter_uidx",
+    );
+    expect(index?.config.unique).toBe(true);
+    expect(index?.config.where).toBeDefined();
+  });
 });
