@@ -1,4 +1,5 @@
 import { cleanup, render, screen } from "@testing-library/react";
+import { renderToString } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 
 import Header from "./header";
@@ -45,6 +46,20 @@ describe("Header", () => {
       expect(screen.queryByRole("navigation")).not.toBeInTheDocument();
     },
   );
+
+  test("does not render the scaffold on public vote routes", () => {
+    usePathname.mockReturnValue("/p/pizza-night");
+
+    render(<Header />);
+
+    expect(screen.queryByRole("navigation")).not.toBeInTheDocument();
+  });
+
+  test("renders a stable empty server fallback before the pathname mounts", () => {
+    usePathname.mockReturnValue("/dashboard");
+
+    expect(renderToString(<Header />)).toBe("");
+  });
 
   test("renders the scaffold outside auth routes", () => {
     usePathname.mockReturnValue("/dashboard");

@@ -17,7 +17,7 @@ This project was created with [Better-T-Stack](https://github.com/AmanVarshney01
 
 ## Authentication and Access
 
-Tiebreak uses Google OAuth only for creators, with sessions that persist through Better Auth. The `/dashboard` is creator-only. Public shared vote and result URLs use an unguessable poll link rather than requiring voter accounts. The casual voter identity/token model belongs to the later voting slice and is not changed here.
+Tiebreak uses Google OAuth only for creators, with sessions that persist through Better Auth. The `/dashboard` is creator-only. Public shared vote and result URLs use an unguessable poll link as access control rather than requiring voter accounts. Voters use a poll-scoped localStorage token instead of an account.
 
 ### Guest sample dashboard
 
@@ -69,7 +69,7 @@ Open [http://localhost:3001](http://localhost:3001) in your browser to see the f
 
 Polls move from `open` to `settled` when their UTC closing time passes or the creator ends voting; a later reopen explicitly returns a poll to `open` with a new deadline. Suggestions are options with `pending`, `approved`, or `declined` status. Votes are final rows, and result counts are derived from those rows rather than stored separately.
 
-The casual voter token prevents duplicate option selections in the database without requiring voter accounts. Later vote-write logic treats a token's selections as one submission and enforces each poll's `maxChoices`; a determined voter can still use another browser. Open-poll APIs must return counts without voter attribution; attribution is available only after settlement. The sample seed shifts its UTC timestamps relative to the current time and stores avatars as `{ seed, tint }`.
+The casual voter token is stored in localStorage per poll, preventing duplicate submissions across refreshes and retries without requiring voter accounts. In this F6 single-choice flow, the API serializes and rejects a second submission for the same poll-scoped token; the database unique index guards duplicate `(poll, option, token)` rows while still permitting multiple options for future multi-choice polls. A determined voter can still use another browser. Poll IDs are opaque and unguessable, so the public link is the access-control boundary. Open-poll APIs must return counts without voter attribution; attribution is available only after settlement. The sample seed shifts its UTC timestamps relative to the current time and stores avatars as `{ seed, tint }`.
 
 ## UI Customization
 

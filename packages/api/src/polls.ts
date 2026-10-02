@@ -1,7 +1,9 @@
-import { options, polls } from "@tiebreak-app/db/schema/polls";
+import { options, polls, votes } from "@tiebreak-app/db/schema/polls";
+import { TRPCError } from "@trpc/server";
+import { sql } from "drizzle-orm";
 import { z } from "zod";
 
-import { protectedProcedure } from "./index";
+import { protectedProcedure, publicProcedure } from "./index";
 
 const createPollInput = z
   .object({
@@ -102,4 +104,153 @@ export const createPoll = protectedProcedure
       shareUrl,
       closesAt: closesAt.toISOString(),
     };
+  });
+
+const votePageInput = z.object({
+  pollId: z.string().min(1),
+  voterToken: z.string().min(1),
+});
+
+const voterAvatarInput = z.object({
+  seed: z.string().min(1),
+  tint: z.string().min(1),
+});
+
+const castVoteInput = z.object({
+  pollId: z.string().min(1),
+  optionId: z.string().min(1),
+  voterName: z.string().trim().min(1),
+  voterAvatar: voterAvatarInput,
+  voterToken: z.string().min(1),
+});
+
+function isUniqueViolation(error: unknown): boolean {
+  if (typeof error !== "object" || error === null) {
+    return false;
+  }
+
+  const candidate = error as { code?: unknown; cause?: unknown };
+  return candidate.code === "23505" || isUniqueViolation(candidate.cause);
+}
+
+export const getVotePage = publicProcedure
+  .input(votePageInput)
+  .query(async ({ ctx, input }) => {
+    const poll = await ctx.db.query.polls.findFirst({
+      where: (polls, { eq }) => eq(polls.id, input.pollId),
+      with: { options: true },
+    });
+
+    if (!poll) {
+      throw new TRPCError({ code: "NOT_FOUND", message: "Poll not found" });
+    }
+
+    const alreadyVoted = Boolean(
+      await ctx.db.query.votes.findFirst({
+        where: (votes, { and, eq }) =>
+          and(
+            eq(votes.pollId, input.pollId),
+            eq(votes.voterToken, input.voterToken),
+          ),
+        columns: { id: true },
+      }),
+    );
+    const isExpired = poll.closesAt <= new Date();
+
+    return {
+      poll: {
+        id: poll.id,
+        creatorName: poll.creatorName,
+        creatorAvatar: poll.creatorAvatar,
+        title: poll.title,
+        type: poll.type,
+        maxChoices: poll.maxChoices,
+        suggestionsEnabled: poll.suggestionsEnabled,
+        status: isExpired && poll.status === "open" ? "settled" : poll.status,
+        closesAt: poll.closesAt,
+        options: poll.options
+          .filter(
+            (option) =>
+              option.source === "creator" ||
+              option.suggestionStatus === "approved",
+          )
+          .map((option) => ({
+            id: option.id,
+            label: option.label,
+            displayOrder: option.displayOrder,
+          })),
+      },
+      alreadyVoted,
+    };
+  });
+
+export const castVote = publicProcedure
+  .input(castVoteInput)
+  .mutation(async ({ ctx, input }) => {
+    const voteId = crypto.randomUUID();
+    try {
+      await ctx.db.transaction(async (transaction) => {
+        await transaction.execute(
+          sql`select pg_advisory_xact_lock(hashtextextended(${input.pollId}, 0))`,
+        );
+
+        const poll = await transaction.query.polls.findFirst({
+          where: (polls, { eq }) => eq(polls.id, input.pollId),
+          with: { options: true },
+        });
+
+        if (!poll) {
+          throw new TRPCError({ code: "NOT_FOUND", message: "Poll not found" });
+        }
+
+        if (poll.status === "settled" || poll.closesAt <= new Date()) {
+          throw new TRPCError({ code: "CONFLICT", message: "Poll is closed" });
+        }
+
+        const option = poll.options.find(
+          (value) =>
+            value.id === input.optionId &&
+            (value.source === "creator" ||
+              value.suggestionStatus === "approved"),
+        );
+        if (!option) {
+          throw new TRPCError({
+            code: "BAD_REQUEST",
+            message: "Option is not available for voting",
+          });
+        }
+
+        const existingVote = await transaction.query.votes.findFirst({
+          where: (votes, { and, eq }) =>
+            and(
+              eq(votes.pollId, input.pollId),
+              eq(votes.voterToken, input.voterToken),
+            ),
+          columns: { id: true },
+        });
+        if (existingVote) {
+          throw new TRPCError({
+            code: "CONFLICT",
+            message: "Vote already cast",
+          });
+        }
+
+        await transaction.insert(votes).values({
+          id: voteId,
+          pollId: input.pollId,
+          optionId: option.id,
+          voterName: input.voterName,
+          voterAvatar: input.voterAvatar,
+          voterToken: input.voterToken,
+          castAt: new Date(),
+        });
+      });
+    } catch (error) {
+      if (isUniqueViolation(error)) {
+        throw new TRPCError({ code: "CONFLICT", message: "Vote already cast" });
+      }
+      throw error;
+    }
+
+    return { pollId: input.pollId, voteId };
   });

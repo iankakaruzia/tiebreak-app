@@ -5,18 +5,27 @@ import { Wordmark } from "@tiebreak-app/ui/components/wordmark";
 import { cn } from "@tiebreak-app/ui/lib/utils";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
+import { useEffect, useState } from "react";
 
 import UserMenu from "./user-menu";
 
 export default function Header() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  if (!mounted) return null;
 
   if (
     pathname === "/" ||
     pathname === "/login" ||
     pathname === "/signup" ||
-    pathname === "/polls/new"
+    pathname === "/polls/new" ||
+    pathname.startsWith("/p/")
   ) {
     return null;
   }

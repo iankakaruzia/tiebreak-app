@@ -1,7 +1,7 @@
 # Tiebreak board
 
-Now: **F6 Vote and confirm**
-Next: F7 Suggest and moderate
+Now: **F7 Suggest and moderate**
+Next: F8 Live race
 Blocked: none
 
 Board = status. Spec = behavior. Handoff = pixels.
@@ -45,7 +45,7 @@ WCAG 2.2 AA applies to every slice. Differentiators stay off this board.
   Spec: C4 · Screens: 06
   Notes: Sub-minute form, real origin-based share URL, in-page share state, truncated link, Copy link + `role="status"`.
 
-- [ ] **F6 Vote and confirm**
+- [x] **F6 Vote and confirm**
   Spec: C5 · Screens: 07, 08
   Notes: Phone-first identity + ballot + sticky CTA + confirm dialog. Casual voter token. Votes final.
 
