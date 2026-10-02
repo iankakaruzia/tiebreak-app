@@ -1,5 +1,8 @@
 import type { Option, Poll } from "@tiebreak-app/db/schema/polls";
-import { insertPendingSuggestion } from "@tiebreak-app/db/suggestions";
+import {
+  insertPendingSuggestion,
+  transitionSuggestion,
+} from "@tiebreak-app/db/suggestions";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 
@@ -138,4 +141,59 @@ export const getCreatorPoll = protectedProcedure
           : [];
       }),
     };
+  });
+
+const TRANSITIONS = {
+  approve: { from: "pending", to: "approved", requireOpenPoll: true },
+  decline: { from: "pending", to: "declined", requireOpenPoll: false },
+  restore: { from: "declined", to: "pending", requireOpenPoll: false },
+} as const;
+
+const conflict = (message: string) =>
+  new TRPCError({ code: "CONFLICT", message });
+
+export const moderateSuggestion = protectedProcedure
+  .input(
+    z.object({
+      pollId: z.string().min(1),
+      optionId: z.string().min(1),
+      action: z.enum(["approve", "decline", "restore"]),
+    }),
+  )
+  .mutation(async ({ ctx, input }) => {
+    const poll = await findOwnedPoll(ctx, ctx.session.user.id, input.pollId);
+    const option = poll.options.find(
+      (item) => item.id === input.optionId && item.source === "suggestion",
+    );
+    if (!option) throw notFound();
+
+    const transition = TRANSITIONS[input.action];
+    const result = {
+      optionId: option.id,
+      label: option.label,
+      suggestionStatus: transition.to,
+    };
+    if (option.suggestionStatus === transition.to) return result;
+    if (option.suggestionStatus !== transition.from) {
+      throw conflict("That suggestion was already ruled on.");
+    }
+    if (transition.requireOpenPoll && isClosed(poll)) {
+      throw conflict("Voting has closed.");
+    }
+
+    const moved = await transitionSuggestion(ctx.db, {
+      pollId: poll.id,
+      optionId: option.id,
+      ...transition,
+    }).catch((error: unknown) => {
+      if (isUniqueViolation(error)) {
+        throw conflict(
+          `${option.suggestedByName} has sent a newer suggestion.`,
+        );
+      }
+      throw error;
+    });
+    if (!moved) throw conflict("That suggestion was already ruled on.");
+
+    return result;
   });

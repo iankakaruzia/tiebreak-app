@@ -263,3 +263,97 @@ describe("polls.getCreatorPoll", () => {
     ).rejects.toMatchObject({ code });
   });
 });
+describe("polls.moderateSuggestion", () => {
+  const rule = (
+    action: "approve" | "decline" | "restore",
+    optionId: string,
+    row: Record<string, unknown> | null = poll,
+    userId: string | null = "user-42",
+  ) =>
+    callerFor(row, userId).polls.moderateSuggestion({
+      pollId: "poll-1",
+      optionId,
+      action,
+    });
+
+  test.each([
+    ["approve", "salads", "pending", "approved", true],
+    ["decline", "salads", "pending", "declined", false],
+    ["restore", "kebab", "declined", "pending", false],
+  ] as const)(
+    "%s moves the suggestion",
+    async (action, optionId, from, to, requireOpenPoll) => {
+      await expect(rule(action, optionId)).resolves.toMatchObject({
+        optionId,
+        suggestionStatus: to,
+      });
+      expect(writes.transitionSuggestion).toHaveBeenCalledWith(
+        expect.anything(),
+        { pollId: "poll-1", optionId, from, to, requireOpenPoll },
+      );
+    },
+  );
+
+  test.each([
+    ["approve", "sushi", "approved"],
+    ["decline", "kebab", "declined"],
+    ["restore", "salads", "pending"],
+  ] as const)(
+    "%s is a no-op when it already happened",
+    async (action, optionId, status) => {
+      await expect(rule(action, optionId)).resolves.toMatchObject({
+        suggestionStatus: status,
+      });
+      expect(writes.transitionSuggestion).not.toHaveBeenCalled();
+    },
+  );
+
+  test.each([
+    ["decline", "sushi"],
+    ["restore", "sushi"],
+    ["approve", "kebab"],
+  ] as const)(
+    "%s rejects a suggestion in the wrong state",
+    async (action, optionId) => {
+      await expect(rule(action, optionId)).rejects.toMatchObject({
+        code: "CONFLICT",
+      });
+      expect(writes.transitionSuggestion).not.toHaveBeenCalled();
+    },
+  );
+
+  test("refuses to approve onto a closed poll but still lets the owner decline", async () => {
+    const closed = { ...poll, closesAt: new Date(Date.now() - 1000) };
+
+    await expect(rule("approve", "salads", closed)).rejects.toMatchObject({
+      code: "CONFLICT",
+    });
+    await expect(rule("decline", "salads", closed)).resolves.toMatchObject({
+      suggestionStatus: "declined",
+    });
+  });
+
+  test("reports a conflict when the guarded update loses a race", async () => {
+    writes.transitionSuggestion.mockResolvedValue(false);
+    await expect(rule("approve", "salads")).rejects.toMatchObject({
+      code: "CONFLICT",
+    });
+
+    writes.transitionSuggestion.mockRejectedValue({ cause: { code: "23505" } });
+    await expect(rule("restore", "kebab")).rejects.toMatchObject({
+      code: "CONFLICT",
+    });
+  });
+
+  test.each([
+    ["a signed-out visitor", "salads", poll, null, "UNAUTHORIZED"],
+    ["another creator", "salads", poll, "user-7", "NOT_FOUND"],
+    ["a creator option", "pizza", poll, "user-42", "NOT_FOUND"],
+    ["an unknown option", "nope", poll, "user-42", "NOT_FOUND"],
+  ] as const)("rejects %s", async (_case, optionId, row, userId, code) => {
+    await expect(rule("approve", optionId, row, userId)).rejects.toMatchObject({
+      code,
+    });
+    expect(writes.transitionSuggestion).not.toHaveBeenCalled();
+  });
+});
