@@ -4,14 +4,19 @@ export type Tint = (typeof TINTS)[number];
 
 export function getVoterToken(pollId: string): string {
   const storageKey = `tiebreak:voter:${pollId}`;
-  const existingToken = localStorage.getItem(storageKey);
-
-  if (existingToken) {
-    return existingToken;
+  try {
+    const existingToken = localStorage.getItem(storageKey);
+    if (existingToken) return existingToken;
+  } catch {
+    // Storage can be blocked by browser privacy settings.
   }
 
   const token = crypto.randomUUID();
-  localStorage.setItem(storageKey, token);
+  try {
+    localStorage.setItem(storageKey, token);
+  } catch {
+    // The in-memory token still lets this visit cast once.
+  }
   return token;
 }
 

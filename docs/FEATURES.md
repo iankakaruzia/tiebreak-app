@@ -1,7 +1,7 @@
 # Tiebreak board
 
 Now: **F7 Suggest and moderate**
-Next: F7 Suggest and moderate
+Next: F8 Live race
 Blocked: none
 
 Board = status. Spec = behavior. Handoff = pixels.

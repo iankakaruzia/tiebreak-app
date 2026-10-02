@@ -322,14 +322,6 @@ export default function VotePage({ pollId }: { pollId: string }) {
             ) : null}
           </form>
 
-          {poll.suggestionsEnabled ? (
-            <button
-              type="button"
-              className={`mt-4 min-h-11 w-full border-0 border-cocoa-faint border-b-2 border-dashed bg-transparent py-2.5 font-body font-bold ${focusRing}`}
-            >
-              Suggest something else
-            </button>
-          ) : null}
           <p className="mt-5 font-body text-cocoa-soft text-sm leading-body">
             Votes are final — you’ll confirm before it counts.
           </p>

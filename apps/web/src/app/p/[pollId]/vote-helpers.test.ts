@@ -23,6 +23,18 @@ describe("vote helpers", () => {
     );
   });
 
+  test("returns an ephemeral token when storage is unavailable", () => {
+    vi.spyOn(crypto, "randomUUID").mockReturnValue("ephemeral-token");
+    vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
+      throw new Error("storage blocked");
+    });
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new Error("storage blocked");
+    });
+
+    expect(getVoterToken("poll-1")).toBe("ephemeral-token");
+  });
+
   test("keeps the tint choices in the approved order", () => {
     expect(TINTS).toEqual(["f8c9b9", "cbe2d8", "f6e0a4", "e3d2f2"]);
   });
