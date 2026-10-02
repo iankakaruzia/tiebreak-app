@@ -251,6 +251,7 @@ describe("polls.getVotePage", () => {
         ],
       }),
       alreadyVoted: false,
+      mySuggestion: null,
     });
   });
 

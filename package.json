@@ -18,7 +18,7 @@
     "destroy": "turbo run destroy -F @tiebreak-app/infra --",
     "env:generate": "varlock codegen --path ./apps/web/ && varlock codegen --path ./packages/db/",
     "postinstall": "varlock codegen --path ./apps/web/ && varlock codegen --path ./packages/db/",
-    "test": "pnpm --filter web test && pnpm --filter @tiebreak-app/api exec vitest run src/polls.test.ts",
+    "test": "pnpm --filter web test && pnpm --filter @tiebreak-app/api exec vitest run",
     "check": "biome check --write ."
   },
   "dependencies": {

@@ -1,0 +1,210 @@
+import { beforeEach, describe, expect, test, vi } from "vitest";
+
+const writes = vi.hoisted(() => ({
+  insertPendingSuggestion: vi.fn(),
+  transitionSuggestion: vi.fn(),
+}));
+vi.mock("@tiebreak-app/db/suggestions", () => writes);
+
+import { appRouter } from "./routers/index";
+
+const option = (change: Record<string, unknown>) => ({
+  id: "pizza",
+  pollId: "poll-1",
+  label: "Pizza",
+  source: "creator",
+  displayOrder: 0,
+  suggestionStatus: null,
+  suggestedByName: null,
+  suggestedByAvatar: null,
+  suggestedByToken: null,
+  ...change,
+});
+
+const sam = { seed: "Sam", tint: "f6e0a4" };
+const poll = {
+  id: "poll-1",
+  creatorId: "user-42",
+  creatorName: "Morgan",
+  creatorAvatar: { seed: "Morgan", tint: "cbe2d8" },
+  title: "Friday dinner",
+  type: "single",
+  maxChoices: 1,
+  suggestionsEnabled: true,
+  status: "open",
+  closesAt: new Date(Date.now() + 60 * 60 * 1000),
+  options: [
+    option({}),
+    option({
+      id: "salads",
+      label: "Just salads",
+      source: "suggestion",
+      displayOrder: 1,
+      suggestionStatus: "pending",
+      suggestedByName: "Sam",
+      suggestedByAvatar: sam,
+      suggestedByToken: "t-sam",
+    }),
+    option({
+      id: "sushi",
+      label: "Sushi",
+      source: "suggestion",
+      displayOrder: 2,
+      suggestionStatus: "approved",
+      suggestedByName: "Lee",
+      suggestedByAvatar: { seed: "Lee", tint: "e3d2f2" },
+    }),
+    option({
+      id: "kebab",
+      label: "Kebab",
+      source: "suggestion",
+      displayOrder: 3,
+      suggestionStatus: "declined",
+      suggestedByName: "Ada",
+      suggestedByAvatar: { seed: "Ada", tint: "f8c9b9" },
+      suggestedByToken: "t-ada",
+    }),
+  ],
+  votes: [{ optionId: "pizza" }, { optionId: "pizza" }, { optionId: "sushi" }],
+};
+
+function callerFor(
+  row: Record<string, unknown> | null = poll,
+  userId: string | null = "user-42",
+) {
+  return appRouter.createCaller({
+    auth: null,
+    origin: "https://tiebreak.example",
+    session: userId ? { user: { id: userId, name: "Morgan" } } : null,
+    db: {
+      query: {
+        polls: { findFirst: vi.fn().mockResolvedValue(row) },
+        votes: { findFirst: vi.fn().mockResolvedValue(undefined) },
+      },
+    },
+  } as never);
+}
+
+beforeEach(() => {
+  writes.insertPendingSuggestion.mockReset().mockResolvedValue(true);
+  writes.transitionSuggestion.mockReset().mockResolvedValue(true);
+});
+
+describe("polls.suggest", () => {
+  const input = {
+    pollId: "poll-1",
+    label: "  Tacos  ",
+    voterName: "  Priya ",
+    voterAvatar: { seed: "Priya", tint: "f8c9b9" },
+    voterToken: "t-priya",
+  };
+
+  test("stores a trimmed pending suggestion without a session", async () => {
+    const result = await callerFor(poll, null).polls.suggest(input);
+
+    expect(result).toEqual({
+      optionId: expect.stringMatching(/^[0-9a-f-]{36}$/),
+      label: "Tacos",
+    });
+    expect(writes.insertPendingSuggestion).toHaveBeenCalledWith(
+      expect.anything(),
+      {
+        id: result.optionId,
+        pollId: "poll-1",
+        label: "Tacos",
+        suggestedByName: "Priya",
+        suggestedByAvatar: { seed: "Priya", tint: "f8c9b9" },
+        suggestedByToken: "t-priya",
+      },
+    );
+  });
+
+  test.each([
+    ["a missing poll", null, input, "NOT_FOUND"],
+    [
+      "suggestions turned off",
+      { ...poll, suggestionsEnabled: false },
+      input,
+      "FORBIDDEN",
+    ],
+    ["a settled poll", { ...poll, status: "settled" }, input, "CONFLICT"],
+    [
+      "a poll past its deadline",
+      { ...poll, closesAt: new Date(Date.now() - 1000) },
+      input,
+      "CONFLICT",
+    ],
+    ["a label on the ballot", poll, { ...input, label: " pizza" }, "CONFLICT"],
+    [
+      "a label already pending",
+      poll,
+      { ...input, label: "JUST SALADS" },
+      "CONFLICT",
+    ],
+    [
+      "a voter with one pending",
+      poll,
+      { ...input, voterToken: "t-sam" },
+      "CONFLICT",
+    ],
+    ["a blank label", poll, { ...input, label: "   " }, "BAD_REQUEST"],
+    [
+      "a label over 80 characters",
+      poll,
+      { ...input, label: "x".repeat(81) },
+      "BAD_REQUEST",
+    ],
+    ["a blank name", poll, { ...input, voterName: " " }, "BAD_REQUEST"],
+  ])("rejects %s", async (_case, row, value, code) => {
+    await expect(
+      callerFor(row, null).polls.suggest(value),
+    ).rejects.toMatchObject({
+      code,
+    });
+    expect(writes.insertPendingSuggestion).not.toHaveBeenCalled();
+  });
+
+  test("allows a label that was declined before", async () => {
+    await expect(
+      callerFor(poll, null).polls.suggest({ ...input, label: "Kebab" }),
+    ).resolves.toMatchObject({ label: "Kebab" });
+  });
+
+  test("reports a conflict when the guarded insert loses a race", async () => {
+    writes.insertPendingSuggestion.mockResolvedValue(false);
+    await expect(
+      callerFor(poll, null).polls.suggest(input),
+    ).rejects.toMatchObject({
+      code: "CONFLICT",
+    });
+
+    writes.insertPendingSuggestion.mockRejectedValue({
+      cause: { code: "23505" },
+    });
+    await expect(
+      callerFor(poll, null).polls.suggest(input),
+    ).rejects.toMatchObject({
+      code: "CONFLICT",
+    });
+  });
+});
+
+describe("polls.getVotePage suggestions", () => {
+  test("shows a voter only their own pending suggestion", async () => {
+    const mine = await callerFor(poll, null).polls.getVotePage({
+      pollId: "poll-1",
+      voterToken: "t-sam",
+    });
+    const other = await callerFor(poll, null).polls.getVotePage({
+      pollId: "poll-1",
+      voterToken: "t-priya",
+    });
+
+    expect(mine.mySuggestion).toEqual({ label: "Just salads" });
+    expect(other.mySuggestion).toBeNull();
+    expect(mine.poll.options.map((item) => item.id)).toEqual([
+      "pizza",
+      "sushi",
+    ]);
+  });
+});
