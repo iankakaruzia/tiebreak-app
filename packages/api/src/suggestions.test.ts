@@ -208,3 +208,58 @@ describe("polls.getVotePage suggestions", () => {
     ]);
   });
 });
+describe("polls.getCreatorPoll", () => {
+  test("returns the ballot with derived counts and the pending list", async () => {
+    await expect(
+      callerFor().polls.getCreatorPoll({ pollId: "poll-1" }),
+    ).resolves.toEqual({
+      id: "poll-1",
+      title: "Friday dinner",
+      status: "open",
+      closesAt: poll.closesAt.toISOString(),
+      options: [
+        { id: "pizza", label: "Pizza", voteCount: 2, suggestedBy: null },
+        {
+          id: "sushi",
+          label: "Sushi",
+          voteCount: 1,
+          suggestedBy: { name: "Lee", avatar: { seed: "Lee", tint: "e3d2f2" } },
+        },
+      ],
+      pending: [
+        {
+          id: "salads",
+          label: "Just salads",
+          suggestedBy: { name: "Sam", avatar: sam },
+        },
+      ],
+    });
+  });
+
+  test("reports a poll past its deadline as settled", async () => {
+    await expect(
+      callerFor({
+        ...poll,
+        closesAt: new Date(Date.now() - 1000),
+      }).polls.getCreatorPoll({
+        pollId: "poll-1",
+      }),
+    ).resolves.toMatchObject({ status: "settled" });
+  });
+
+  test.each([
+    ["a signed-out visitor", poll, null, "UNAUTHORIZED"],
+    ["another creator", poll, "user-7", "NOT_FOUND"],
+    [
+      "an unowned fixture poll",
+      { ...poll, creatorId: null },
+      "user-42",
+      "NOT_FOUND",
+    ],
+    ["a missing poll", null, "user-42", "NOT_FOUND"],
+  ])("hides the poll from %s", async (_case, row, userId, code) => {
+    await expect(
+      callerFor(row, userId).polls.getCreatorPoll({ pollId: "poll-1" }),
+    ).rejects.toMatchObject({ code });
+  });
+});

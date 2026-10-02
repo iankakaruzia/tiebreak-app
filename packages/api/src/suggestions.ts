@@ -3,7 +3,8 @@ import { insertPendingSuggestion } from "@tiebreak-app/db/suggestions";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 
-import { publicProcedure } from "./index";
+import type { Context } from "./context";
+import { protectedProcedure, publicProcedure } from "./index";
 import { isUniqueViolation } from "./polls";
 
 const suggestInput = z.object({
@@ -91,4 +92,50 @@ export const suggest = publicProcedure
     }
 
     return { optionId, label: input.label };
+  });
+
+const notFound = () =>
+  new TRPCError({ code: "NOT_FOUND", message: "Poll not found" });
+
+async function findOwnedPoll(ctx: Context, userId: string, pollId: string) {
+  const poll = await ctx.db.query.polls.findFirst({
+    where: (polls, { eq }) => eq(polls.id, pollId),
+    with: { options: true, votes: { columns: { optionId: true } } },
+  });
+  if (!poll || poll.creatorId !== userId) throw notFound();
+  return poll;
+}
+
+const credit = (option: Option) =>
+  option.suggestedByName && option.suggestedByAvatar
+    ? { name: option.suggestedByName, avatar: option.suggestedByAvatar }
+    : null;
+
+export const getCreatorPoll = protectedProcedure
+  .input(z.object({ pollId: z.string().min(1) }))
+  .query(async ({ ctx, input }) => {
+    const poll = await findOwnedPoll(ctx, ctx.session.user.id, input.pollId);
+    const inOrder = poll.options.toSorted(
+      (left, right) => left.displayOrder - right.displayOrder,
+    );
+
+    return {
+      id: poll.id,
+      title: poll.title,
+      status: isClosed(poll) ? ("settled" as const) : poll.status,
+      closesAt: poll.closesAt.toISOString(),
+      options: inOrder.filter(isOnBallot).map((option) => ({
+        id: option.id,
+        label: option.label,
+        voteCount: poll.votes.filter((vote) => vote.optionId === option.id)
+          .length,
+        suggestedBy: credit(option),
+      })),
+      pending: inOrder.flatMap((option) => {
+        const suggestedBy = credit(option);
+        return option.suggestionStatus === "pending" && suggestedBy
+          ? [{ id: option.id, label: option.label, suggestedBy }]
+          : [];
+      }),
+    };
   });
