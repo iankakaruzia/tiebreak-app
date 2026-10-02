@@ -35,7 +35,7 @@ The protected `/polls/new` flow keeps the creator's draft in the form until the 
 
 ### Suggest and moderate
 
-A voter opens "Suggest something else" under the ballot. The dialog asks for the idea and a name, and sends the voter's avatar and poll-scoped token with it. A suggestion is an option row in `pending` status. It is invisible on the public ballot and cannot receive votes until the creator approves it.
+A voter opens "Suggest something else" under the ballot. The dialog asks for the idea and a name, and sends the voter's avatar and poll-scoped token with it. The server caps the idea at 80 characters and the name at 60. A suggestion is an option row in `pending` status. It is invisible on the public ballot and cannot receive votes until the creator approves it.
 
 Each voter can have one pending suggestion per poll. A partial unique index on `(poll_id, suggested_by_token)` where the status is `pending` enforces that in the database, so several friends can each pitch an idea but one person cannot flood the creator. After sending, the voter sees `Your suggestion "X" is waiting on Morgan.` in place of the button, including after a reload.
 

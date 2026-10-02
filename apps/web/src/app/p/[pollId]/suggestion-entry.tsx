@@ -139,6 +139,7 @@ export function SuggestionEntry({
             </Label>
             <Input
               id="suggestion-name"
+              maxLength={60}
               className={`!h-12 min-h-12 rounded-full bg-cream ${focusRing}`}
               value={name}
               required

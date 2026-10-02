@@ -13,8 +13,11 @@ import { isUniqueViolation } from "./polls";
 const suggestInput = z.object({
   pollId: z.string().min(1),
   label: z.string().trim().min(1).max(80),
-  voterName: z.string().trim().min(1),
-  voterAvatar: z.object({ seed: z.string().min(1), tint: z.string().min(1) }),
+  voterName: z.string().trim().min(1).max(60),
+  voterAvatar: z.object({
+    seed: z.string().min(1).max(60),
+    tint: z.string().min(1).max(16),
+  }),
   voterToken: z.string().min(1),
 });
 

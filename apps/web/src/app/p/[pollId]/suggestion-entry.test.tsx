@@ -58,6 +58,14 @@ describe("SuggestionEntry", () => {
     expect(screen.getByLabelText("Your name")).toHaveValue("Priya");
   });
 
+  test("caps the name at the length the server accepts", async () => {
+    render(<Harness initialName="" />);
+    await userEvent.click(trigger());
+    await userEvent.type(screen.getByLabelText("Your name"), "x".repeat(65));
+
+    expect(screen.getByLabelText("Your name")).toHaveValue("x".repeat(60));
+  });
+
   test("keeps Send disabled until the idea and the name are filled", async () => {
     render(<Harness initialName="" />);
     await userEvent.click(trigger());

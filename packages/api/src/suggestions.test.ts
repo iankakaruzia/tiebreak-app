@@ -155,6 +155,24 @@ describe("polls.suggest", () => {
       "BAD_REQUEST",
     ],
     ["a blank name", poll, { ...input, voterName: " " }, "BAD_REQUEST"],
+    [
+      "a name over 60 characters",
+      poll,
+      { ...input, voterName: "x".repeat(61) },
+      "BAD_REQUEST",
+    ],
+    [
+      "an avatar seed over 60 characters",
+      poll,
+      { ...input, voterAvatar: { seed: "x".repeat(61), tint: "f8c9b9" } },
+      "BAD_REQUEST",
+    ],
+    [
+      "an avatar tint over 16 characters",
+      poll,
+      { ...input, voterAvatar: { seed: "Priya", tint: "f".repeat(17) } },
+      "BAD_REQUEST",
+    ],
   ])("rejects %s", async (_case, row, value, code) => {
     await expect(
       callerFor(row, null).polls.suggest(value),
