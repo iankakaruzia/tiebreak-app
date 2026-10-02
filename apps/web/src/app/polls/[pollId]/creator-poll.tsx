@@ -5,7 +5,7 @@ import { Button } from "@tiebreak-app/ui/components/button";
 import { useEffect, useRef, useState } from "react";
 import { trpc } from "@/utils/trpc";
 
-import { getAvatarUrl, type Tint } from "../../p/[pollId]/vote-helpers";
+import { getAvatarUrl } from "../../p/[pollId]/vote-helpers";
 import {
   PendingSuggestion,
   type PendingSuggestionData,
@@ -120,7 +120,7 @@ export default function CreatorPoll({ pollId }: { pollId: string }) {
                       className="size-[22px] rounded-full border-2 border-cocoa bg-center bg-cover"
                       style={{
                         backgroundColor: `#${option.suggestedBy.avatar.tint}`,
-                        backgroundImage: `url(${getAvatarUrl(option.suggestedBy.avatar.seed, option.suggestedBy.avatar.tint as Tint)})`,
+                        backgroundImage: `url(${getAvatarUrl(option.suggestedBy.avatar.seed, option.suggestedBy.avatar.tint)})`,
                       }}
                     />
                     Suggested by {option.suggestedBy.name}

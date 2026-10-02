@@ -27,11 +27,10 @@ const isOnBallot = (option: Option) =>
 const sameLabel = (left: string, right: string) =>
   left.trim().toLowerCase() === right.trim().toLowerCase();
 
-const alreadyWaiting = () =>
-  new TRPCError({
-    code: "CONFLICT",
-    message: "You already have a suggestion waiting.",
-  });
+const conflict = (message: string) =>
+  new TRPCError({ code: "CONFLICT", message });
+
+const alreadyWaiting = () => conflict("You already have a suggestion waiting.");
 
 export const suggest = publicProcedure
   .input(suggestInput)
@@ -51,7 +50,7 @@ export const suggest = publicProcedure
       });
     }
     if (isClosed(poll)) {
-      throw new TRPCError({ code: "CONFLICT", message: "Voting has closed." });
+      throw conflict("Voting has closed.");
     }
     if (
       poll.options.some(
@@ -60,10 +59,7 @@ export const suggest = publicProcedure
           sameLabel(option.label, input.label),
       )
     ) {
-      throw new TRPCError({
-        code: "CONFLICT",
-        message: "That one is already on the ballot.",
-      });
+      throw conflict("That one is already on the ballot.");
     }
     if (
       poll.options.some(
@@ -88,10 +84,7 @@ export const suggest = publicProcedure
       throw error;
     });
     if (!inserted) {
-      throw new TRPCError({
-        code: "CONFLICT",
-        message: "The poll changed. Try again.",
-      });
+      throw conflict("The poll changed. Try again.");
     }
 
     return { optionId, label: input.label };
@@ -148,9 +141,6 @@ const TRANSITIONS = {
   decline: { from: "pending", to: "declined", requireOpenPoll: false },
   restore: { from: "declined", to: "pending", requireOpenPoll: false },
 } as const;
-
-const conflict = (message: string) =>
-  new TRPCError({ code: "CONFLICT", message });
 
 export const moderateSuggestion = protectedProcedure
   .input(

@@ -1,6 +1,6 @@
 import { Button } from "@tiebreak-app/ui/components/button";
 
-import { getAvatarUrl, type Tint } from "../../p/[pollId]/vote-helpers";
+import { getAvatarUrl } from "../../p/[pollId]/vote-helpers";
 
 const focusRing =
   "focus-visible:outline-[3px] focus-visible:outline-teal focus-visible:outline-offset-2";
@@ -43,7 +43,7 @@ export function PendingSuggestion({
           height={50}
           className="size-[50px] flex-none rounded-full border-[2.5px] border-cocoa"
           style={{ backgroundColor: `#${avatar.tint}` }}
-          src={getAvatarUrl(avatar.seed, avatar.tint as Tint)}
+          src={getAvatarUrl(avatar.seed, avatar.tint)}
         />
         <div className="min-w-60 flex-1">
           <p className="font-body font-extrabold text-[1.0625rem]">
