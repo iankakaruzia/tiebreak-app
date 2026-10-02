@@ -13,6 +13,7 @@ import { Input } from "@tiebreak-app/ui/components/input";
 import { Label } from "@tiebreak-app/ui/components/label";
 import { useEffect, useRef, useState } from "react";
 import { trpc } from "@/utils/trpc";
+import { SuggestionEntry } from "./suggestion-entry";
 import { getAvatarUrl, getVoterToken, TINTS, type Tint } from "./vote-helpers";
 
 const FACE_SEEDS = ["Priya", "Ada", "Kai", "Noor", "Theo", "Lena"] as const;
@@ -321,6 +322,18 @@ export default function VotePage({ pollId }: { pollId: string }) {
               </ErrorMessage>
             ) : null}
           </form>
+
+          {poll.suggestionsEnabled ? (
+            <SuggestionEntry
+              pollId={pollId}
+              voterToken={voterToken}
+              creatorName={poll.creatorName}
+              name={state.name}
+              onNameChange={(name) => updateState({ name })}
+              avatar={{ seed: state.face || FACE_SEEDS[0], tint: activeTint }}
+              pendingLabel={votePage.data.mySuggestion?.label ?? null}
+            />
+          ) : null}
 
           <p className="mt-5 font-body text-cocoa-soft text-sm leading-body">
             Votes are final — you’ll confirm before it counts.

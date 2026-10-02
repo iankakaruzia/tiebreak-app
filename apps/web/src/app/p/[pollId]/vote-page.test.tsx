@@ -27,6 +27,7 @@ vi.mock("@/utils/trpc", () => ({
     polls: {
       getVotePage: { queryOptions: () => ({}) },
       castVote: { mutationOptions: () => ({}) },
+      suggest: { mutationOptions: () => ({}) },
     },
   },
 }));
@@ -35,6 +36,7 @@ import VotePage from "./vote-page";
 
 type VotePageData = {
   alreadyVoted: boolean;
+  mySuggestion: { label: string } | null;
   poll: {
     id: string;
     creatorName: string;
@@ -48,6 +50,7 @@ type VotePageData = {
 
 const data: VotePageData = {
   alreadyVoted: false,
+  mySuggestion: null,
   poll: {
     id: "pizza-night",
     creatorName: "Morgan",
@@ -330,6 +333,24 @@ describe("VotePage", () => {
     expect(screen.queryByLabelText("Your name")).not.toBeInTheDocument();
     expect(
       screen.queryByRole("button", { name: /Cast my vote/ }),
+    ).not.toBeInTheDocument();
+  });
+
+  test("offers suggestions only when the creator enabled them", () => {
+    queryState.data = data;
+    const { unmount } = render(<VotePage pollId="pizza-night" />);
+    expect(
+      screen.getByRole("button", { name: "Suggest something else" }),
+    ).toBeInTheDocument();
+    unmount();
+
+    queryState.data = {
+      ...data,
+      poll: { ...data.poll, suggestionsEnabled: false },
+    };
+    render(<VotePage pollId="pizza-night" />);
+    expect(
+      screen.queryByRole("button", { name: "Suggest something else" }),
     ).not.toBeInTheDocument();
   });
 });
