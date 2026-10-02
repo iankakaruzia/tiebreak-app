@@ -168,12 +168,15 @@ function PopulatedDashboard({
                   <PollMeta poll={featured} />
                 </div>
                 <div className="flex flex-col items-stretch gap-2.5">
-                  <Button
-                    disabled
-                    className="min-h-12 whitespace-nowrap bg-cocoa text-cream hover:bg-cocoa"
+                  <Link
+                    className={cn(
+                      buttonVariants(),
+                      "min-h-12 whitespace-nowrap bg-cocoa text-cream shadow-press-cocoa hover:bg-cocoa",
+                    )}
+                    href={`/polls/${featured.id}`}
                   >
                     View live results
-                  </Button>
+                  </Link>
                   <Button
                     disabled
                     variant="outline"
@@ -243,7 +246,16 @@ function PollCard({
     >
       <StatusPill status={settled ? "settled" : "open"} />
       <h3 className="font-display font-extrabold text-xl leading-tight">
-        {poll.title}
+        {settled ? (
+          poll.title
+        ) : (
+          <Link
+            className="underline-offset-4 hover:underline focus-visible:outline-[3px] focus-visible:outline-teal focus-visible:outline-offset-2"
+            href={`/polls/${poll.id}`}
+          >
+            {poll.title}
+          </Link>
+        )}
       </h3>
       {settled ? (
         <>
