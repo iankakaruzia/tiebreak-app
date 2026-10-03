@@ -9,6 +9,7 @@ import { z } from "zod";
 import type { Context } from "./context";
 import { protectedProcedure, publicProcedure } from "./index";
 import { isUniqueViolation } from "./polls";
+import { buildCrew, buildRace, isOnBallot } from "./race";
 
 const suggestInput = z.object({
   pollId: z.string().min(1),
@@ -23,9 +24,6 @@ const suggestInput = z.object({
 
 const isClosed = (poll: Pick<Poll, "status" | "closesAt">) =>
   poll.status === "settled" || poll.closesAt <= new Date();
-
-const isOnBallot = (option: Option) =>
-  option.source === "creator" || option.suggestionStatus === "approved";
 
 const sameLabel = (left: string, right: string) =>
   left.trim().toLowerCase() === right.trim().toLowerCase();
@@ -99,7 +97,17 @@ const notFound = () =>
 async function findOwnedPoll(ctx: Context, userId: string, pollId: string) {
   const poll = await ctx.db.query.polls.findFirst({
     where: (polls, { eq }) => eq(polls.id, pollId),
-    with: { options: true, votes: { columns: { optionId: true } } },
+    with: {
+      options: true,
+      votes: {
+        columns: {
+          optionId: true,
+          voterToken: true,
+          voterAvatar: true,
+          castAt: true,
+        },
+      },
+    },
   });
   if (!poll || poll.creatorId !== userId) throw notFound();
   return poll;
@@ -130,6 +138,8 @@ export const getCreatorPoll = protectedProcedure
           .length,
         suggestedBy: credit(option),
       })),
+      race: buildRace(poll.options, poll.votes),
+      crew: buildCrew(poll.votes),
       pending: inOrder.flatMap((option) => {
         const suggestedBy = credit(option);
         return option.suggestionStatus === "pending" && suggestedBy
