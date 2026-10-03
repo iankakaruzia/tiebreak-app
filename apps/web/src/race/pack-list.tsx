@@ -23,7 +23,7 @@ export function PackList({
       aria-label="Other options"
       className={`rounded-[22px] border-[2.5px] border-cocoa bg-card ${creator ? "mt-5 px-6 py-1.5" : "mt-3.5 px-[18px] py-1"}`}
     >
-      <ul ref={list}>
+      <ul ref={list} className="relative">
         {race.pack.map((option) => (
           <li
             key={option.id}

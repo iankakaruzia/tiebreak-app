@@ -54,7 +54,7 @@ type Race = { totalVoters: number; tally: "ticks" | "meter"; lead: RaceLead; pac
 - `totalVoters` counts distinct voter tokens, so multi-choice percentages stay per voter.
 - Counts are derived from vote rows on every read, following the derive-counts-from-votes rule in `data/README.md`.
 - `getVotePage` adds `race` and `me: { name, choiceIds }`. Both are `null` until this token has voted.
-- `getCreatorPoll` adds `race`, `shareUrl` and `crew: { count, recent, lastCastAt }`. `recent` holds the four newest voter avatars, as on screen 10. Who voted is not attribution; who voted for what is.
+- `getCreatorPoll` adds `race` and `crew: { count, recent, lastCastAt }`. The share link is built in the browser from the page origin. `recent` holds the four newest voter avatars, as on screen 10. Who voted is not attribution; who voted for what is.
 
 ## Presentation
 

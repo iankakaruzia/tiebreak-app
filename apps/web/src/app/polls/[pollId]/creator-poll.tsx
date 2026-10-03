@@ -178,16 +178,16 @@ export default function CreatorPoll({ pollId }: { pollId: string }) {
 
         <Crew crew={data.crew} />
 
-        <div className="mt-[30px]">
-          <LeaderCard race={data.race} variant="creator" />
-        </div>
         <h2
           id={BALLOT_HEADING_ID}
           tabIndex={-1}
-          className={`sr-only focus:not-sr-only focus:mt-4 focus:block focus:w-fit focus:font-display focus:font-extrabold focus:text-cocoa-soft focus:text-xs focus:uppercase focus:tracking-[0.08em] ${focusRing}`}
+          className={`sr-only focus:not-sr-only focus:mt-5 focus:block focus:w-fit focus:font-display focus:font-extrabold focus:text-cocoa-soft focus:text-xs focus:uppercase focus:tracking-[0.08em] ${focusRing}`}
         >
           The race
         </h2>
+        <div className="mt-[30px]">
+          <LeaderCard race={data.race} variant="creator" />
+        </div>
         <PackList race={data.race} variant="creator" />
 
         <div className="mt-[22px] flex flex-wrap items-center justify-between gap-4">
@@ -333,9 +333,9 @@ function Crew({
   return (
     <div className="mt-4 flex flex-wrap items-center gap-3">
       <div aria-hidden="true" className="flex items-center pl-2.5">
-        {crew.recent.map((face) => (
+        {crew.recent.map((face, index) => (
           <span
-            key={`${face.seed}-${face.tint}`}
+            key={index}
             className="-ml-2.5 block size-[34px] rounded-full border-[2.5px] border-cocoa bg-center bg-cover"
             style={{
               backgroundColor: `#${face.tint}`,

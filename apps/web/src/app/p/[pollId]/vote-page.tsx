@@ -163,7 +163,9 @@ export default function VotePage({ pollId }: { pollId: string }) {
   }
 
   if (votePage.isPending || !voterToken) return <LoadingState />;
-  if (votePage.isError || !poll)
+  // A failed background poll keeps its last data, so only a poll that never
+  // loaded counts as missing.
+  if (!votePage.data || !poll)
     return (
       <StateMessage
         title="This poll is missing."

@@ -1,3 +1,4 @@
+import { useQuery } from "@tanstack/react-query";
 import {
   act,
   cleanup,
@@ -56,7 +57,9 @@ vi.mock("@tanstack/react-query", () => ({
 vi.mock("@/utils/trpc", () => ({
   trpc: {
     polls: {
-      getCreatorPoll: { queryOptions: () => ({}) },
+      getCreatorPoll: {
+        queryOptions: (_input: unknown, options: unknown) => options,
+      },
       moderateSuggestion: { mutationOptions: () => ({}) },
     },
   },
@@ -213,6 +216,33 @@ describe("CreatorPoll", () => {
     const live = container.querySelectorAll('[aria-live="polite"]');
     expect(live).toHaveLength(1);
     expect(live[0]).toBeEmptyDOMElement();
+  });
+
+  test("polls while voting is open and stops once the poll settles", () => {
+    render(<CreatorPoll pollId="pizza-night" />);
+    const options = vi.mocked(useQuery).mock.lastCall?.[0] as unknown as {
+      refetchInterval: (query: {
+        state: { data?: CreatorPollData };
+      }) => unknown;
+    };
+
+    expect(options.refetchInterval({ state: { data: base } })).toBe(5000);
+    expect(
+      options.refetchInterval({
+        state: { data: { ...base, status: "settled" } },
+      }),
+    ).toBe(false);
+    expect(options.refetchInterval({ state: {} })).toBe(false);
+  });
+
+  test("shows two recent voters who picked the same face", () => {
+    const face = { seed: "Priya", tint: "cbe2d8" };
+    const errors = vi.spyOn(console, "error").mockImplementation(() => {});
+    queryState.data = { ...base, crew: { ...base.crew, recent: [face, face] } };
+    render(<CreatorPoll pollId="pizza-night" />);
+
+    expect(errors).not.toHaveBeenCalled();
+    errors.mockRestore();
   });
 
   test("a settled poll stops claiming to be live", () => {

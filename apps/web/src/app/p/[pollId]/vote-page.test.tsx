@@ -1,3 +1,4 @@
+import { useQuery } from "@tanstack/react-query";
 import {
   cleanup,
   fireEvent,
@@ -26,7 +27,9 @@ vi.mock("@tanstack/react-query", () => ({
 vi.mock("@/utils/trpc", () => ({
   trpc: {
     polls: {
-      getVotePage: { queryOptions: () => ({}) },
+      getVotePage: {
+        queryOptions: (_input: unknown, options: unknown) => options,
+      },
       castVote: { mutationOptions: () => ({}) },
       suggest: { mutationOptions: () => ({}) },
     },
@@ -399,6 +402,36 @@ describe("VotePage", () => {
     const live = container.querySelectorAll('[aria-live="polite"]');
     expect(live).toHaveLength(1);
     expect(live[0]).toBeEmptyDOMElement();
+  });
+
+  test("keeps the race on screen when a background poll fails", () => {
+    queryState.data = voted;
+    queryState.isError = true;
+    render(<VotePage pollId="pizza-night" />);
+
+    expect(
+      screen.getByRole("region", { name: "Leading option" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("heading", { name: "This poll is missing." }),
+    ).not.toBeInTheDocument();
+  });
+
+  test("polls only once the voter can see an open race", () => {
+    queryState.data = data;
+    render(<VotePage pollId="pizza-night" />);
+    const options = vi.mocked(useQuery).mock.lastCall?.[0] as unknown as {
+      refetchInterval: (query: { state: { data?: VotePageData } }) => unknown;
+    };
+    const interval = (value?: VotePageData) =>
+      options.refetchInterval({ state: { data: value } });
+
+    expect(interval(undefined)).toBe(false);
+    expect(interval(data)).toBe(false);
+    expect(interval(voted)).toBe(5000);
+    expect(
+      interval({ ...voted, poll: { ...voted.poll, status: "settled" } }),
+    ).toBe(false);
   });
 
   test("copies the link and says so", async () => {

@@ -72,10 +72,23 @@ describe("buildRace", () => {
     ]);
   });
 
-  test("a pending suggestion is not in the race", () => {
-    const race = buildRace(pizza, cast({ detroit: 1 }));
+  test("options off the ballot are not in the race, and neither are their votes", () => {
+    const race = buildRace(
+      [
+        ...pizza,
+        option("kebab", 5, {
+          source: "suggestion",
+          suggestionStatus: "declined",
+        }),
+      ],
+      cast({ detroit: 1, salads: 2, kebab: 3 }),
+    );
 
-    expect(JSON.stringify(race)).not.toContain("salads");
+    expect(JSON.stringify(race)).not.toMatch(/salads|kebab/);
+    expect(race.totalVoters).toBe(1);
+    expect(race.lead).toMatchObject({
+      option: { id: "detroit", percent: 100 },
+    });
   });
 
   test("film club: pack rows that tie name each other", () => {
