@@ -1,3 +1,4 @@
+import { useQuery } from "@tanstack/react-query";
 import {
   cleanup,
   fireEvent,
@@ -13,6 +14,7 @@ const queryState = vi.hoisted(() => ({
   data: undefined as VotePageData | undefined,
   isPending: false,
   isError: false,
+  refetch: vi.fn(),
 }));
 const mutateAsync = vi.hoisted(() => vi.fn());
 const mutationState = vi.hoisted(() => ({ isPending: false }));
@@ -25,7 +27,9 @@ vi.mock("@tanstack/react-query", () => ({
 vi.mock("@/utils/trpc", () => ({
   trpc: {
     polls: {
-      getVotePage: { queryOptions: () => ({}) },
+      getVotePage: {
+        queryOptions: (_input: unknown, options: unknown) => options,
+      },
       castVote: { mutationOptions: () => ({}) },
       suggest: { mutationOptions: () => ({}) },
     },
@@ -34,7 +38,29 @@ vi.mock("@/utils/trpc", () => ({
 
 import VotePage from "./vote-page";
 
+type RaceRow = {
+  id: string;
+  label: string;
+  votes: number;
+  percent: number;
+  relativeToLeader: number;
+  suggestedBy: { name: string; avatar: { seed: string; tint: string } } | null;
+  tiedWith: string[];
+  mine: boolean;
+};
+
 type VotePageData = {
+  race: {
+    totalVoters: number;
+    tally: "ticks" | "meter";
+    lead: { kind: "single"; aheadBy: number; backers: number; option: RaceRow };
+    pack: RaceRow[];
+  } | null;
+  me: {
+    name: string;
+    avatar: { seed: string; tint: string };
+    choiceIds: string[];
+  } | null;
   alreadyVoted: boolean;
   mySuggestion: { label: string } | null;
   poll: {
@@ -49,6 +75,8 @@ type VotePageData = {
 };
 
 const data: VotePageData = {
+  race: null,
+  me: null,
   alreadyVoted: false,
   mySuggestion: null,
   poll: {
@@ -67,6 +95,54 @@ const data: VotePageData = {
   },
 };
 
+const packRow = (
+  id: string,
+  label: string,
+  votes: number,
+  percent: number,
+  mine = false,
+): RaceRow => ({
+  id,
+  label,
+  votes,
+  percent,
+  relativeToLeader: votes / 5,
+  suggestedBy: null,
+  tiedWith: [],
+  mine,
+});
+
+const voted: VotePageData = {
+  ...data,
+  alreadyVoted: true,
+  me: {
+    name: "Sam",
+    avatar: { seed: "Sam", tint: "f6e0a4" },
+    choiceIds: ["pepperoni"],
+  },
+  race: {
+    totalVoters: 11,
+    tally: "ticks",
+    lead: {
+      kind: "single",
+      aheadBy: 2,
+      backers: 5,
+      option: {
+        ...packRow("detroit", "Detroit-style from Emmy’s", 5, 45),
+        suggestedBy: {
+          name: "Priya",
+          avatar: { seed: "Priya", tint: "f8c9b9" },
+        },
+      },
+    },
+    pack: [
+      packRow("pepperoni", "Pepperoni from Slice House", 3, 27, true),
+      packRow("veggie", "Veggie supreme from Nino’s", 2, 18),
+      packRow("margherita", "Margherita from Lupa", 1, 9),
+    ],
+  },
+};
+
 describe("VotePage", () => {
   afterEach(() => {
     cleanup();
@@ -75,6 +151,8 @@ describe("VotePage", () => {
     queryState.isError = false;
     mutationState.isPending = false;
     mutateAsync.mockReset();
+    queryState.refetch.mockReset();
+    document.title = "";
     localStorage.clear();
   });
 
@@ -255,36 +333,118 @@ describe("VotePage", () => {
     expect(cast).toHaveFocus();
   });
 
-  test("renders cast success after the mutation succeeds", async () => {
+  test("after casting, focus lands on a personal confirmation above the race", async () => {
     const user = userEvent.setup();
     mutateAsync.mockResolvedValue({ pollId: "pizza-night", voteId: "vote-1" });
-    render(<VotePage pollId="pizza-night" />);
-    await user.type(screen.getByLabelText("Your name"), "Priya");
-    await user.click(screen.getByLabelText("Detroit-style from Emmy’s"));
-    await user.click(screen.getByRole("button", { name: /Cast my vote for/ }));
-    await user.click(screen.getByRole("button", { name: "Yes, cast it" }));
-
-    expect(
-      await screen.findByRole("heading", { name: "Your vote is in." }),
-    ).toBeInTheDocument();
-    expect(screen.getByText("Detroit-style from Emmy’s")).toBeInTheDocument();
-  });
-
-  test("keeps cast success visible if the refreshed query says already voted", async () => {
-    const user = userEvent.setup();
-    mutateAsync.mockImplementation(async () => {
-      queryState.data = { ...data, alreadyVoted: true };
-      return { pollId: "pizza-night", voteId: "vote-1" };
+    queryState.refetch.mockImplementation(async () => {
+      queryState.data = voted;
     });
     render(<VotePage pollId="pizza-night" />);
-    await user.type(screen.getByLabelText("Your name"), "Priya");
-    await user.click(screen.getByLabelText("Detroit-style from Emmy’s"));
+    await user.type(screen.getByLabelText("Your name"), "Sam");
+    await user.click(screen.getByLabelText("Pepperoni from Slice House"));
     await user.click(screen.getByRole("button", { name: /Cast my vote for/ }));
     await user.click(screen.getByRole("button", { name: "Yes, cast it" }));
 
+    const receipt = await screen.findByText("Vote counted, Sam");
     expect(
-      await screen.findByRole("heading", { name: "Your vote is in." }),
+      screen.getByText("You picked Pepperoni from Slice House"),
     ).toBeInTheDocument();
+    await waitFor(() => expect(receipt.closest("#vote-receipt")).toHaveFocus());
+    expect(
+      screen.getByRole("region", { name: "Leading option" }),
+    ).toHaveTextContent("5 of 11 votes · ahead by 2");
+  });
+
+  test("a returning voter sees their pick and the race, with no ballot", () => {
+    queryState.data = voted;
+    render(<VotePage pollId="pizza-night" />);
+
+    expect(
+      screen.getByText("You backed Pepperoni from Slice House"),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("Votes are final. The race is still on."),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("region", { name: "Leading option" }),
+    ).toHaveTextContent("5 of 11 votes · ahead by 2");
+    const pack = screen.getByRole("region", { name: "Other options" });
+    expect(within(pack).getByText("Your vote")).toBeInTheDocument();
+    expect(screen.queryByRole("radio")).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: /cast my vote/i }),
+    ).not.toBeInTheDocument();
+    expect(document.title).toBe(
+      "You voted · Pizza night: what are we ordering? · Tiebreak",
+    );
+    expect(document.getElementById("vote-receipt")).not.toHaveFocus();
+  });
+
+  test("tells the voter attribution waits for the close, and offers no creator controls", () => {
+    queryState.data = voted;
+    render(<VotePage pollId="pizza-night" />);
+
+    expect(
+      screen.getByText(/Who backed what stays hidden until voting closes/),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: /end voting/i }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Suggest something else" }),
+    ).toBeInTheDocument();
+  });
+
+  test("the race has one polite live region, silent on load", () => {
+    queryState.data = voted;
+    const { container } = render(<VotePage pollId="pizza-night" />);
+
+    const live = container.querySelectorAll('[aria-live="polite"]');
+    expect(live).toHaveLength(1);
+    expect(live[0]).toBeEmptyDOMElement();
+  });
+
+  test("keeps the race on screen when a background poll fails", () => {
+    queryState.data = voted;
+    queryState.isError = true;
+    render(<VotePage pollId="pizza-night" />);
+
+    expect(
+      screen.getByRole("region", { name: "Leading option" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("heading", { name: "This poll is missing." }),
+    ).not.toBeInTheDocument();
+  });
+
+  test("polls only once the voter can see an open race", () => {
+    queryState.data = data;
+    render(<VotePage pollId="pizza-night" />);
+    const options = vi.mocked(useQuery).mock.lastCall?.[0] as unknown as {
+      refetchInterval: (query: { state: { data?: VotePageData } }) => unknown;
+    };
+    const interval = (value?: VotePageData) =>
+      options.refetchInterval({ state: { data: value } });
+
+    expect(interval(undefined)).toBe(false);
+    expect(interval(data)).toBe(false);
+    expect(interval(voted)).toBe(5000);
+    expect(
+      interval({ ...voted, poll: { ...voted.poll, status: "settled" } }),
+    ).toBe(false);
+  });
+
+  test("copies the link and says so", async () => {
+    const user = userEvent.setup();
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    vi.spyOn(navigator.clipboard, "writeText").mockImplementation(writeText);
+    queryState.data = voted;
+    render(<VotePage pollId="pizza-night" />);
+
+    await user.click(screen.getByRole("button", { name: /Copy link/ }));
+
+    expect(writeText).toHaveBeenCalledWith(window.location.href);
+    expect(await screen.findByText("Link copied")).toBeInTheDocument();
   });
 
   test("uses the handoff today status copy for a closing time today", () => {
@@ -299,22 +459,6 @@ describe("VotePage", () => {
     expect(
       screen.getByText("Voting open · closes today 7:00 PM"),
     ).toBeInTheDocument();
-  });
-
-  test("renders the already-voted state without a second ballot", () => {
-    queryState.data = { ...data, alreadyVoted: true };
-    render(<VotePage pollId="pizza-night" />);
-
-    expect(
-      screen.getByRole("heading", { name: "You already voted." }),
-    ).toBeInTheDocument();
-    expect(screen.getByRole("status")).toHaveTextContent(
-      "Your vote is already counted for this poll.",
-    );
-    expect(screen.queryByLabelText("Your name")).not.toBeInTheDocument();
-    expect(
-      screen.queryByRole("button", { name: /Cast my vote/ }),
-    ).not.toBeInTheDocument();
   });
 
   test("renders a settled poll as a live announced closed state without a ballot", () => {

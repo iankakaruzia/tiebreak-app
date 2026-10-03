@@ -3,7 +3,12 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Button } from "@tiebreak-app/ui/components/button";
 import { useEffect, useRef, useState } from "react";
+import { LeaderCard } from "@/race/leader-card";
+import { PackList } from "@/race/pack-list";
+import { raceLine, summarize } from "@/race/race-copy";
+import { useLiveAnnouncement } from "@/race/use-live-announcement";
 import { authoredErrorMessage } from "@/utils/authored-error";
+import { formatClosesLabel } from "@/utils/format-closing";
 import { trpc } from "@/utils/trpc";
 
 import { getAvatarUrl } from "../../p/[pollId]/vote-helpers";
@@ -14,14 +19,29 @@ import {
 
 const focusRing =
   "focus-visible:outline-[3px] focus-visible:outline-teal focus-visible:outline-offset-2";
+const RACE_POLL_MS = 5000;
 const BALLOT_HEADING_ID = "ballot-heading";
 const RECEIPT_ID = "decline-receipt";
 
 export default function CreatorPoll({ pollId }: { pollId: string }) {
-  const poll = useQuery(trpc.polls.getCreatorPoll.queryOptions({ pollId }));
+  const poll = useQuery(
+    trpc.polls.getCreatorPoll.queryOptions(
+      { pollId },
+      {
+        refetchInterval: (query) =>
+          query.state.data?.status === "open" ? RACE_POLL_MS : false,
+      },
+    ),
+  );
   const moderate = useMutation(trpc.polls.moderateSuggestion.mutationOptions());
   const [status, setStatus] = useState("");
   const [declined, setDeclined] = useState<PendingSuggestionData | null>(null);
+  // Tracks a ruling in flight. Not poll.isFetching: the race polls every few
+  // seconds, and that must not disable the moderation buttons mid-click.
+  const [busy, setBusy] = useState(false);
+  const announcement = useLiveAnnouncement(
+    poll.data ? summarize(poll.data.race) : "",
+  );
   // The id focus should land on once that element exists. A ruling removes the
   // focused card, so the target is chosen here instead of falling to <body>.
   const focusRequest = useRef<string | null>(null);
@@ -58,9 +78,33 @@ export default function CreatorPoll({ pollId }: { pollId: string }) {
   }
 
   const data = poll.data;
-  const busy = moderate.isPending || poll.isFetching;
+  const open = data.status === "open";
+  const score = raceLine(data.race);
+  const shareUrl = `${window.location.origin}/p/${pollId}`;
+
+  async function copyLink() {
+    setStatus("");
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      setStatus("Link copied");
+    } catch {
+      setStatus("Could not copy. Select the link and copy it by hand.");
+    }
+  }
 
   async function rule(
+    suggestion: PendingSuggestionData,
+    action: "approve" | "decline" | "restore",
+  ) {
+    setBusy(true);
+    try {
+      await applyRuling(suggestion, action);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function applyRuling(
     suggestion: PendingSuggestionData,
     action: "approve" | "decline" | "restore",
   ) {
@@ -101,53 +145,74 @@ export default function CreatorPoll({ pollId }: { pollId: string }) {
   }
 
   return (
-    <main className="min-h-full bg-cream px-5 pt-8 pb-16 text-cocoa sm:px-8">
+    <main className="min-h-full bg-cream px-5 pt-7 pb-20 text-cocoa sm:px-8">
       <div className="mx-auto w-full max-w-content">
-        <p className="inline-flex min-h-7 items-center gap-2 rounded-full bg-teal-soft px-3.5 font-display font-extrabold text-teal-deep text-xs uppercase tracking-[0.06em]">
-          <span aria-hidden="true" className="size-2 rounded-full bg-teal" />
-          {data.status === "open" ? "Voting open" : "Settled"}
-        </p>
-        <h1 className="mt-4 font-display font-extrabold text-[clamp(2.25rem,5vw,3.25rem)] leading-tight tracking-[-0.02em] [text-shadow:0.04em_0.04em_0_var(--color-butter)]">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <p className="inline-flex items-center gap-2 rounded-full bg-teal-soft px-4 py-2 font-display font-extrabold text-[0.8125rem] text-cocoa uppercase tracking-[0.06em]">
+            <span aria-hidden="true" className="size-2 rounded-full bg-teal" />
+            {open ? "Voting open" : "Settled"}
+          </p>
+          {open ? (
+            <p className="inline-flex items-center gap-2 rounded-full border-[1.5px] border-cocoa-faint bg-card px-4 py-2 font-body font-bold text-[0.8125rem] tabular-nums">
+              <svg
+                aria-hidden="true"
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.4"
+                strokeLinecap="round"
+                className="text-cocoa-soft"
+              >
+                <circle cx="12" cy="12" r="9" />
+                <path d="M12 7.5V12l3.5 2" />
+              </svg>
+              {formatClosesLabel(data.closesAt)}
+            </p>
+          ) : null}
+        </div>
+        <h1 className="mt-[18px] text-pretty font-display font-extrabold text-[clamp(2.25rem,5vw,3.25rem)] leading-[1.06] tracking-[-0.02em] [text-shadow:0.045em_0.045em_0_var(--color-butter)]">
           {data.title}
         </h1>
 
-        <section className="mt-8 rounded-[22px] border-[2.5px] border-cocoa bg-card p-6">
-          <h2
-            id={BALLOT_HEADING_ID}
-            tabIndex={-1}
-            className={`font-display font-extrabold text-cocoa-soft text-xs uppercase tracking-[0.08em] ${focusRing}`}
-          >
-            On the ballot
-          </h2>
-          <ul aria-labelledby={BALLOT_HEADING_ID} className="mt-4 grid gap-4">
-            {data.options.map((option) => (
-              <li
-                key={option.id}
-                className="flex flex-wrap items-center gap-x-6 gap-y-2"
+        <Crew crew={data.crew} />
+
+        <h2
+          id={BALLOT_HEADING_ID}
+          tabIndex={-1}
+          className={`sr-only focus:not-sr-only focus:mt-5 focus:block focus:w-fit focus:font-display focus:font-extrabold focus:text-cocoa-soft focus:text-xs focus:uppercase focus:tracking-[0.08em] ${focusRing}`}
+        >
+          The race
+        </h2>
+        <div className="mt-[30px]">
+          <LeaderCard race={data.race} variant="creator" />
+        </div>
+        <PackList race={data.race} variant="creator" />
+
+        <div className="mt-[22px] flex flex-wrap items-center justify-between gap-4">
+          <p className="font-body font-extrabold text-[1.0625rem] tabular-nums">
+            {score ? (
+              <>
+                {score.count} —{" "}
+                <span className="text-tangerine-deep">{score.mood}</span>
+              </>
+            ) : (
+              "No votes yet"
+            )}
+          </p>
+          {open ? (
+            <p className="inline-flex items-center gap-[9px] font-body font-medium text-[0.9375rem] text-cocoa-soft">
+              <span
+                aria-hidden="true"
+                className="inline-flex size-3.5 items-center justify-center rounded-full border-2 border-teal"
               >
-                <span className="min-w-0 flex-1 font-body font-extrabold text-[1.0625rem]">
-                  {option.label}
-                </span>
-                {option.suggestedBy ? (
-                  <span className="inline-flex items-center gap-2 rounded-full bg-cream-deep py-1 pr-3 pl-1 font-body font-bold text-cocoa text-sm">
-                    <span
-                      aria-hidden="true"
-                      className="size-[22px] rounded-full border-2 border-cocoa bg-center bg-cover"
-                      style={{
-                        backgroundColor: `#${option.suggestedBy.avatar.tint}`,
-                        backgroundImage: `url(${getAvatarUrl(option.suggestedBy.avatar.seed, option.suggestedBy.avatar.tint)})`,
-                      }}
-                    />
-                    Suggested by {option.suggestedBy.name}
-                  </span>
-                ) : null}
-                <span className="w-[118px] text-right font-body font-bold text-cocoa-soft tabular-nums">
-                  {option.voteCount} {option.voteCount === 1 ? "vote" : "votes"}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </section>
+                <span className="size-1.5 rounded-full bg-teal" />
+              </span>
+              Live — updates as votes land
+            </p>
+          ) : null}
+        </div>
 
         {data.pending.map((suggestion) => (
           <PendingSuggestion
@@ -185,13 +250,106 @@ export default function CreatorPoll({ pollId }: { pollId: string }) {
           </div>
         ) : null}
 
+        <section
+          aria-label="Share"
+          className="mt-[30px] flex flex-col gap-3 rounded-[28px] bg-cream-deep p-4 sm:flex-row sm:items-center sm:gap-[18px] sm:rounded-full sm:py-3.5 sm:pr-4 sm:pl-7"
+        >
+          <p className="min-w-0 font-body text-[0.9375rem] text-cocoa-soft sm:flex-1 sm:truncate">
+            Anyone with the link can vote:{" "}
+            <strong className="break-all font-extrabold text-cocoa">
+              {shareUrl.replace(/^https?:\/\//, "")}
+            </strong>
+          </p>
+          <button
+            type="button"
+            className={`inline-flex min-h-11 flex-none items-center justify-center gap-[9px] rounded-full border-[2.5px] border-cocoa bg-cocoa px-6 py-3 font-body font-bold text-[0.9375rem] text-cream shadow-press-cocoa active:translate-y-[1.5px] active:shadow-none ${focusRing}`}
+            onClick={() => void copyLink()}
+          >
+            <svg
+              aria-hidden="true"
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.3"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <rect x="9" y="9" width="11" height="12" rx="2.5" />
+              <path d="M15 5.5A2.5 2.5 0 0012.5 3h-6A3.5 3.5 0 003 6.5v8" />
+            </svg>
+            Copy link
+          </button>
+        </section>
+
         <p
           role="status"
           className="mt-3 min-h-5 pl-7 font-body font-bold text-sm text-teal"
         >
           {status}
         </p>
+        <p aria-live="polite" className="sr-only">
+          {announcement}
+        </p>
       </div>
     </main>
+  );
+}
+
+const UNITS = [
+  ["day", 86_400_000],
+  ["hour", 3_600_000],
+  ["minute", 60_000],
+] as const;
+
+function timeAgo(iso: string) {
+  const elapsed = Date.now() - new Date(iso).getTime();
+  const unit = UNITS.find(([, size]) => elapsed >= size);
+  if (!unit) return "just now";
+  return new Intl.RelativeTimeFormat("en", { numeric: "auto" }).format(
+    -Math.floor(elapsed / unit[1]),
+    unit[0],
+  );
+}
+
+function Crew({
+  crew,
+}: {
+  crew: {
+    count: number;
+    recent: Array<{ seed: string; tint: string }>;
+    lastCastAt: string | null;
+  };
+}) {
+  if (!crew.lastCastAt) {
+    return (
+      <p className="mt-4 font-body text-[0.9375rem] text-cocoa-soft">
+        Nobody has voted yet.
+      </p>
+    );
+  }
+
+  return (
+    <div className="mt-4 flex flex-wrap items-center gap-3">
+      <div aria-hidden="true" className="flex items-center pl-2.5">
+        {crew.recent.map((face, index) => (
+          <span
+            key={index}
+            className="-ml-2.5 block size-[34px] rounded-full border-[2.5px] border-cocoa bg-center bg-cover"
+            style={{
+              backgroundColor: `#${face.tint}`,
+              backgroundImage: `url(${getAvatarUrl(face.seed, face.tint)})`,
+            }}
+          />
+        ))}
+      </div>
+      <p className="font-body text-[0.9375rem] text-cocoa-soft">
+        <strong className="font-extrabold text-cocoa tabular-nums">
+          {crew.count} of your crew
+        </strong>{" "}
+        voted · last one {timeAgo(crew.lastCastAt)}
+      </p>
+    </div>
   );
 }
