@@ -270,7 +270,7 @@ describe("polls.getCreatorPoll", () => {
     expect(JSON.stringify(result)).not.toMatch(/t-1|t-2|t-3|voterToken/);
   });
 
-  test("returns the ballot with derived counts and the pending list", async () => {
+  test("returns the poll header and the pending list", async () => {
     await expect(
       callerFor().polls.getCreatorPoll({ pollId: "poll-1" }),
     ).resolves.toMatchObject({
@@ -278,15 +278,6 @@ describe("polls.getCreatorPoll", () => {
       title: "Friday dinner",
       status: "open",
       closesAt: poll.closesAt.toISOString(),
-      options: [
-        { id: "pizza", label: "Pizza", voteCount: 2, suggestedBy: null },
-        {
-          id: "sushi",
-          label: "Sushi",
-          voteCount: 1,
-          suggestedBy: { name: "Lee", avatar: { seed: "Lee", tint: "e3d2f2" } },
-        },
-      ],
       pending: [
         {
           id: "salads",

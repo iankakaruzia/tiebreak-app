@@ -131,13 +131,6 @@ export const getCreatorPoll = protectedProcedure
       title: poll.title,
       status: isClosed(poll) ? ("settled" as const) : poll.status,
       closesAt: poll.closesAt.toISOString(),
-      options: inOrder.filter(isOnBallot).map((option) => ({
-        id: option.id,
-        label: option.label,
-        voteCount: poll.votes.filter((vote) => vote.optionId === option.id)
-          .length,
-        suggestedBy: credit(option),
-      })),
       race: buildRace(poll.options, poll.votes),
       crew: buildCrew(poll.votes),
       pending: inOrder.flatMap((option) => {
