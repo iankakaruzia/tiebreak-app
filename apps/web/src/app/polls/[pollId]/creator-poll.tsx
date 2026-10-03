@@ -36,7 +36,9 @@ export default function CreatorPoll({ pollId }: { pollId: string }) {
   const moderate = useMutation(trpc.polls.moderateSuggestion.mutationOptions());
   const [status, setStatus] = useState("");
   const [declined, setDeclined] = useState<PendingSuggestionData | null>(null);
-  const [ruling, setRuling] = useState(false);
+  // Tracks a ruling in flight. Not poll.isFetching: the race polls every few
+  // seconds, and that must not disable the moderation buttons mid-click.
+  const [busy, setBusy] = useState(false);
   const announcement = useLiveAnnouncement(
     poll.data ? summarize(poll.data.race) : "",
   );
@@ -76,9 +78,6 @@ export default function CreatorPoll({ pollId }: { pollId: string }) {
   }
 
   const data = poll.data;
-  // Not poll.isFetching: the race polls every few seconds, and that must not
-  // disable the moderation buttons mid-click.
-  const busy = ruling;
   const open = data.status === "open";
   const score = raceLine(data.race);
   const shareUrl = `${window.location.origin}/p/${pollId}`;
@@ -97,11 +96,11 @@ export default function CreatorPoll({ pollId }: { pollId: string }) {
     suggestion: PendingSuggestionData,
     action: "approve" | "decline" | "restore",
   ) {
-    setRuling(true);
+    setBusy(true);
     try {
       await applyRuling(suggestion, action);
     } finally {
-      setRuling(false);
+      setBusy(false);
     }
   }
 
