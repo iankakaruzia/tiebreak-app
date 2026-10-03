@@ -1,9 +1,9 @@
-import { render, screen } from "@testing-library/react";
+import { cleanup, render, screen } from "@testing-library/react";
 import type {
   DashboardPoll,
   DashboardViewModel,
 } from "@tiebreak-app/api/dashboard";
-import { describe, expect, test } from "vitest";
+import { afterEach, describe, expect, test } from "vitest";
 
 import DashboardView from "./dashboard-view";
 
@@ -53,6 +53,8 @@ const populated: DashboardViewModel = {
 populated.featured = populated.open[0] ?? null;
 
 describe("DashboardView", () => {
+  afterEach(cleanup);
+
   test("renders the focused first-run experience", () => {
     render(<DashboardView data={empty} creatorName="Morgan" />);
 
@@ -87,5 +89,19 @@ describe("DashboardView", () => {
     expect(screen.getByText("Closing soonest")).toBeInTheDocument();
     expect(screen.getByText("1 suggestion waiting")).toBeInTheDocument();
     expect(screen.getByText("Thursday 24 September won")).toBeInTheDocument();
+  });
+
+  test("links open polls to their creator page", () => {
+    render(<DashboardView data={populated} creatorName="Morgan" />);
+
+    expect(
+      screen.getByRole("link", { name: "View live results" }),
+    ).toHaveAttribute("href", "/polls/pizza-night");
+    expect(
+      screen.getByRole("link", { name: "Birthday brunch" }),
+    ).toHaveAttribute("href", "/polls/birthday-brunch");
+    expect(
+      screen.queryByRole("link", { name: "Meal out: which date works?" }),
+    ).not.toBeInTheDocument();
   });
 });

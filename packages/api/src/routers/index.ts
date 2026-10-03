@@ -1,12 +1,16 @@
 import { buildDashboardViewModel } from "../dashboard";
 import { protectedProcedure, publicProcedure, router } from "../index";
 import { castVote, createPoll, getVotePage } from "../polls";
+import { getCreatorPoll, moderateSuggestion, suggest } from "../suggestions";
 
 export const appRouter = router({
   polls: router({
     create: createPoll,
     getVotePage,
     castVote,
+    suggest,
+    getCreatorPoll,
+    moderateSuggestion,
   }),
   healthCheck: publicProcedure.query(() => {
     return "OK";

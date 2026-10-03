@@ -36,4 +36,17 @@ describe("sample poll seed data", () => {
     expect(meal?.settledAt).toEqual(new Date("2026-09-13T17:30:00Z"));
     expect(vote?.castAt).toEqual(new Date("2026-09-11T10:22:00Z"));
   });
+
+  it("assigns every fixture poll to the adopting creator", () => {
+    const now = new Date("2026-09-17T15:00:00Z");
+
+    expect(
+      buildSeedRows(now, "user-42").polls.every(
+        (poll) => poll.creatorId === "user-42",
+      ),
+    ).toBe(true);
+    expect(
+      buildSeedRows(now).polls.every((poll) => poll.creatorId === null),
+    ).toBe(true);
+  });
 });

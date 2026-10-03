@@ -194,4 +194,10 @@ describe("seeded poll dataset", () => {
       await db.delete(votes).where(inArray(votes.id, multiChoiceVoteIds));
     }
   }, 15_000);
+
+  it("refuses to adopt the fixture polls for an email with no account", async () => {
+    await expect(
+      seed(new Date("2026-09-17T15:00:00Z"), "nobody@tiebreak.test"),
+    ).rejects.toThrow("nobody@tiebreak.test has no account");
+  });
 });

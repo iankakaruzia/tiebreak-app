@@ -29,6 +29,7 @@ const option = (overrides: Partial<Option>): Option => ({
   suggestionStatus: null,
   suggestedByName: null,
   suggestedByAvatar: null,
+  suggestedByToken: null,
   ...overrides,
 });
 

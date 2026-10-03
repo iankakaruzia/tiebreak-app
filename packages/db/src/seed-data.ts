@@ -61,7 +61,10 @@ export type SeedRows = {
 };
 
 /** Convert the checked-in fixture into timestamp-shifted database rows. */
-export function buildSeedRows(now?: Date): SeedRows {
+export function buildSeedRows(
+  now?: Date,
+  creatorId: string | null = null,
+): SeedRows {
   const seedNow = now ?? new Date();
   let shift = seedNow.getTime() - fixtureNow.getTime();
 
@@ -85,7 +88,7 @@ export function buildSeedRows(now?: Date): SeedRows {
   for (const poll of fixture.polls) {
     polls.push({
       id: poll.id,
-      creatorId: null,
+      creatorId,
       creatorName: fixture.creator.name,
       creatorAvatar: { ...fixture.creator.avatar },
       title: poll.title,

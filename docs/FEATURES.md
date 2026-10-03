@@ -1,7 +1,7 @@
 # Tiebreak board
 
-Now: **F7 Suggest and moderate**
-Next: F8 Live race
+Now: **F8 Live race**
+Next: F9 Close and reveal
 Blocked: none
 
 Board = status. Spec = behavior. Handoff = pixels.
@@ -49,9 +49,9 @@ WCAG 2.2 AA applies to every slice. Differentiators stay off this board.
   Spec: C5 · Screens: 07, 08
   Notes: Phone-first identity + ballot + sticky CTA + confirm dialog. Casual voter token. Votes final.
 
-- [ ] **F7 Suggest and moderate**
+- [x] **F7 Suggest and moderate**
   Spec: C6, C7 · Screens: suggest dialog, 10 bubble
-  Notes: “Add it” joins at 0 votes. Decline has undo.
+  Notes: “Add it” joins at 0 votes. Decline has undo. Owner-only at `/polls/[pollId]`; one pending suggestion per voter.
 
 - [ ] **F8 Live race**
   Spec: C8, DC1 · Screens: 09, 10

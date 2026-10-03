@@ -124,7 +124,7 @@ const castVoteInput = z.object({
   voterToken: z.string().min(1),
 });
 
-function isUniqueViolation(error: unknown): boolean {
+export function isUniqueViolation(error: unknown): boolean {
   if (typeof error !== "object" || error === null) {
     return false;
   }
@@ -181,6 +181,14 @@ export const getVotePage = publicProcedure
           })),
       },
       alreadyVoted,
+      mySuggestion:
+        poll.options
+          .filter(
+            (option) =>
+              option.suggestionStatus === "pending" &&
+              option.suggestedByToken === input.voterToken,
+          )
+          .map((option) => ({ label: option.label }))[0] ?? null,
     };
   });
 

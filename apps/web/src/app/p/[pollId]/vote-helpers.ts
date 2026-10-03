@@ -20,7 +20,7 @@ export function getVoterToken(pollId: string): string {
   return token;
 }
 
-export function getAvatarUrl(seed: string, tint: Tint): string {
+export function getAvatarUrl(seed: string, tint: string): string {
   const url = new URL("https://api.dicebear.com/9.x/micah/svg");
   url.searchParams.set("seed", seed);
   url.searchParams.set("backgroundColor", tint);

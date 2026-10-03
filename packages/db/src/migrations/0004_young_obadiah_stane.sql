@@ -1,0 +1,2 @@
+ALTER TABLE "options" ADD COLUMN "suggested_by_token" text;--> statement-breakpoint
+CREATE UNIQUE INDEX "options_one_pending_per_voter_uidx" ON "options" USING btree ("poll_id","suggested_by_token") WHERE suggestion_status = 'pending';

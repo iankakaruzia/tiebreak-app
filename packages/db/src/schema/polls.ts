@@ -84,10 +84,14 @@ export const options = pgTable(
     suggestionStatus: suggestionStatus("suggestion_status"),
     suggestedByName: text("suggested_by_name"),
     suggestedByAvatar: jsonb("suggested_by_avatar").$type<Avatar>(),
+    suggestedByToken: text("suggested_by_token"),
   },
   (table) => [
     index("options_poll_id_idx").on(table.pollId),
     uniqueIndex("options_poll_id_id_uidx").on(table.pollId, table.id),
+    uniqueIndex("options_one_pending_per_voter_uidx")
+      .on(table.pollId, table.suggestedByToken)
+      .where(sql`suggestion_status = 'pending'`),
     check(
       "options_suggestion_fields_check",
       sql`((source = 'creator' AND suggestion_status IS NULL AND suggested_by_name IS NULL AND suggested_by_avatar IS NULL) OR (source = 'suggestion' AND suggestion_status IS NOT NULL AND suggested_by_name IS NOT NULL AND suggested_by_avatar IS NOT NULL))`,
