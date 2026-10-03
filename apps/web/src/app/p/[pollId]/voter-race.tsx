@@ -78,7 +78,7 @@ export function VoterRace({
         <header className="flex items-center gap-2 pt-[18px]">
           <span
             aria-hidden="true"
-            className="flex size-[22px] items-center justify-center rounded-full border-[2.5px] border-cocoa bg-tangerine text-cream-bright text-xs"
+            className="flex size-[22px] items-center justify-center rounded-full border-[2.5px] border-cocoa bg-tangerine text-[0.75rem] text-cream-bright"
           >
             ✓
           </span>
@@ -158,7 +158,7 @@ export function VoterRace({
 
           <button
             type="button"
-            className={`mt-[18px] inline-flex min-h-[52px] w-full items-center justify-center gap-[9px] rounded-full border-[2.5px] border-cocoa bg-cocoa px-5 py-3.5 font-display font-extrabold text-base text-cream shadow-[inset_0_-3px_0_rgb(0_0_0/35%)] active:translate-y-[1.5px] active:shadow-none ${focusRing}`}
+            className={`mt-[18px] inline-flex min-h-[52px] w-full items-center justify-center gap-[9px] rounded-full border-[2.5px] border-cocoa bg-cocoa px-5 py-3.5 font-display font-extrabold text-[1rem] text-cream shadow-[inset_0_-3px_0_rgb(0_0_0/35%)] active:translate-y-[1.5px] active:shadow-none ${focusRing}`}
             onClick={() => void copyLink()}
           >
             <svg

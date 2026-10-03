@@ -39,7 +39,7 @@ export function LeaderCard({
           </p>
         </div>
       ) : (
-        <p className="mb-3 inline-flex items-center rounded-full border-2 border-cocoa bg-butter px-3 py-1 font-display font-extrabold text-cocoa text-xs uppercase tracking-[0.06em]">
+        <p className="mb-3 inline-flex items-center rounded-full border-2 border-cocoa bg-butter px-3 py-1 font-display font-extrabold text-[0.75rem] text-cocoa uppercase tracking-[0.06em]">
           {LABELS[lead.kind]}
         </p>
       )}
@@ -47,7 +47,7 @@ export function LeaderCard({
       {lead.kind === "none" ? (
         <>
           <h2
-            className={`font-display font-extrabold leading-[1.15] ${creator ? "max-w-[78%] text-[1.875rem]" : "text-2xl"}`}
+            className={`font-display font-extrabold leading-[1.15] ${creator ? "max-w-[78%] text-[1.875rem]" : "text-[1.5rem]"}`}
           >
             Nobody has voted yet
           </h2>
@@ -57,7 +57,10 @@ export function LeaderCard({
         </>
       ) : (
         <>
-          <div className="grid gap-3">
+          {/* Tall enough that the stats row clears the corner ribbon. */}
+          <div
+            className={`grid content-start gap-3 ${creator ? "min-h-[83px]" : ""}`}
+          >
             {leaders.map((option) => (
               <Leader key={option.id} option={option} creator={creator} />
             ))}
@@ -70,7 +73,7 @@ export function LeaderCard({
             >
               {leaders[0]?.percent}
               <span
-                className={`align-top font-extrabold leading-none ${creator ? "text-[1.3125rem]" : "text-lg"}`}
+                className={`align-top font-extrabold leading-none ${creator ? "text-[1.3125rem]" : "text-[1.125rem]"}`}
               >
                 %
               </span>
@@ -103,7 +106,7 @@ function Leader({ option, creator }: { option: RaceOption; creator: boolean }) {
   return (
     <div>
       <h2
-        className={`text-pretty font-display font-extrabold ${creator ? "max-w-[78%] text-[1.875rem] leading-[1.15]" : "text-2xl leading-[1.14]"}`}
+        className={`text-pretty font-display font-extrabold ${creator ? "max-w-[78%] text-[1.875rem] leading-[1.15]" : "text-[1.5rem] leading-[1.14]"}`}
       >
         {option.label}
       </h2>

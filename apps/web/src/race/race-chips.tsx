@@ -24,7 +24,7 @@ export function SuggesterFace({
 export function YourVote({ className = "" }: { className?: string }) {
   return (
     <p
-      className={`inline-flex items-center gap-1.5 rounded-full bg-teal-soft px-3 py-1 font-display font-extrabold text-cocoa text-xs uppercase tracking-[0.06em] ${className}`}
+      className={`inline-flex items-center gap-1.5 rounded-full bg-teal-soft px-3 py-1 font-display font-extrabold text-[0.75rem] text-cocoa uppercase tracking-[0.06em] ${className}`}
     >
       <svg
         aria-hidden="true"

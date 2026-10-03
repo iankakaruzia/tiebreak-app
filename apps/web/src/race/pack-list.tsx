@@ -81,14 +81,14 @@ function Notes({ option }: { option: RaceOption }) {
 function CreatorRow({ option }: { option: RaceOption }) {
   return (
     <>
-      <div className="min-w-[12rem] flex-1">
+      <div className="min-w-0 basis-full sm:flex-1 sm:basis-0">
         <p className="text-pretty font-body font-extrabold text-[1.0625rem]">
           {option.label}
         </p>
         <Notes option={option} />
         {option.mine ? <YourVote className="mt-2.5" /> : null}
       </div>
-      <Bar option={option} className="h-3 w-[200px] max-w-full flex-none" />
+      <Bar option={option} className="h-3 flex-1 sm:w-[200px] sm:flex-none" />
       <p className="w-[118px] flex-none text-right tabular-nums">
         <span className="font-display font-extrabold text-[1.3125rem]">
           {option.percent}%
@@ -108,7 +108,7 @@ function VoterRow({ option }: { option: RaceOption }) {
         <p className="text-pretty font-body font-extrabold leading-tight">
           {option.label}
         </p>
-        <p className="flex-none font-display font-extrabold text-lg tabular-nums">
+        <p className="flex-none font-display font-extrabold text-[1.125rem] tabular-nums">
           {option.percent}%
         </p>
       </div>

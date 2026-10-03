@@ -253,17 +253,17 @@ export default function CreatorPoll({ pollId }: { pollId: string }) {
 
         <section
           aria-label="Share"
-          className="mt-[30px] flex flex-wrap items-center gap-[18px] rounded-[28px] bg-cream-deep py-3.5 pr-4 pl-7 sm:rounded-full"
+          className="mt-[30px] flex flex-col gap-3 rounded-[28px] bg-cream-deep p-4 sm:flex-row sm:items-center sm:gap-[18px] sm:rounded-full sm:py-3.5 sm:pr-4 sm:pl-7"
         >
-          <p className="min-w-0 flex-1 basis-[220px] truncate font-body text-[0.9375rem] text-cocoa-soft">
+          <p className="min-w-0 font-body text-[0.9375rem] text-cocoa-soft sm:flex-1 sm:truncate">
             Anyone with the link can vote:{" "}
-            <strong className="font-extrabold text-cocoa">
+            <strong className="break-all font-extrabold text-cocoa">
               {shareUrl.replace(/^https?:\/\//, "")}
             </strong>
           </p>
           <button
             type="button"
-            className={`inline-flex min-h-11 flex-none items-center gap-[9px] rounded-full border-[2.5px] border-cocoa bg-cocoa px-6 py-3 font-body font-bold text-[0.9375rem] text-cream shadow-press-cocoa active:translate-y-[1.5px] active:shadow-none ${focusRing}`}
+            className={`inline-flex min-h-11 flex-none items-center justify-center gap-[9px] rounded-full border-[2.5px] border-cocoa bg-cocoa px-6 py-3 font-body font-bold text-[0.9375rem] text-cream shadow-press-cocoa active:translate-y-[1.5px] active:shadow-none ${focusRing}`}
             onClick={() => void copyLink()}
           >
             <svg

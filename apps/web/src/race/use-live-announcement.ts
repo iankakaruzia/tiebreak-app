@@ -13,6 +13,11 @@ export function useLiveAnnouncement(summary: string) {
 
   useEffect(() => {
     if (summary === heard.current) return;
+    // The first summary after loading is the page's starting state, not news.
+    if (!heard.current) {
+      heard.current = summary;
+      return;
+    }
     const wait = Math.max(
       0,
       lastSpoke.current + ANNOUNCE_EVERY_MS - Date.now(),

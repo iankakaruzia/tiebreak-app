@@ -55,3 +55,20 @@ test("holds later changes and then says only the latest", () => {
   });
   expect(hook.result.current).toBe("D leads.");
 });
+
+test("stays silent when the first summary arrives after loading", () => {
+  const hook = renderHook(({ summary }) => useLiveAnnouncement(summary), {
+    initialProps: { summary: "" },
+  });
+  hook.rerender({ summary: "A leads." });
+  act(() => {
+    vi.advanceTimersByTime(ANNOUNCE_EVERY_MS * 2);
+  });
+  expect(hook.result.current).toBe("");
+
+  hook.rerender({ summary: "B leads." });
+  act(() => {
+    vi.advanceTimersByTime(0);
+  });
+  expect(hook.result.current).toBe("B leads.");
+});
