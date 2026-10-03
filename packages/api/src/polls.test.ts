@@ -85,7 +85,34 @@ const votePagePoll = {
       suggestedByAvatar: { seed: "Lee", tint: "cba6f7" },
     },
   ],
+  votes: [] as Array<{
+    optionId: string;
+    voterToken: string;
+    voterName: string;
+    voterAvatar: { seed: string; tint: string };
+  }>,
 };
+
+const castVotes = [
+  {
+    optionId: "option-1",
+    voterToken: "t-ada",
+    voterName: "Ada",
+    voterAvatar: { seed: "Ada", tint: "f8c9b9" },
+  },
+  {
+    optionId: "option-3",
+    voterToken: "t-kai",
+    voterName: "Kai",
+    voterAvatar: { seed: "Kai", tint: "f6e0a4" },
+  },
+  {
+    optionId: "option-1",
+    voterToken: "t-me",
+    voterName: "Sam",
+    voterAvatar: { seed: "Sam", tint: "cbe2d8" },
+  },
+];
 
 function createVoteContext({
   poll = votePagePoll,
@@ -242,6 +269,8 @@ describe("polls.getVotePage", () => {
       }),
       alreadyVoted: false,
       mySuggestion: null,
+      race: null,
+      me: null,
     });
   });
 
@@ -253,14 +282,47 @@ describe("polls.getVotePage", () => {
     ).rejects.toMatchObject({ code: "NOT_FOUND" });
   });
 
-  test("reports an existing poll-scoped token as already voted", async () => {
+  test("shows no counts to someone who has not voted", async () => {
     const caller = appRouter.createCaller(
-      createVoteContext({ existingVote: { id: "vote-1" } }),
+      createVoteContext({ poll: { ...votePagePoll, votes: castVotes } }),
     );
 
-    await expect(
-      caller.polls.getVotePage({ pollId: "poll-1", voterToken: "token-1" }),
-    ).resolves.toMatchObject({ alreadyVoted: true });
+    const page = await caller.polls.getVotePage({
+      pollId: "poll-1",
+      voterToken: "t-new",
+    });
+
+    expect(page.alreadyVoted).toBe(false);
+    expect(page.race).toBeNull();
+    expect(page.me).toBeNull();
+    expect(JSON.stringify(page)).not.toMatch(/Ada|Kai|t-ada|"votes"/);
+  });
+
+  test("shows a voter the race and their own choice, and nobody else's", async () => {
+    const caller = appRouter.createCaller(
+      createVoteContext({ poll: { ...votePagePoll, votes: castVotes } }),
+    );
+
+    const page = await caller.polls.getVotePage({
+      pollId: "poll-1",
+      voterToken: "t-me",
+    });
+
+    expect(page.alreadyVoted).toBe(true);
+    expect(page.me).toEqual({
+      name: "Sam",
+      avatar: { seed: "Sam", tint: "cbe2d8" },
+      choiceIds: ["option-1"],
+    });
+    expect(page.race).toMatchObject({
+      totalVoters: 3,
+      lead: {
+        kind: "single",
+        aheadBy: 1,
+        option: { id: "option-1", votes: 2, mine: true },
+      },
+    });
+    expect(JSON.stringify(page)).not.toMatch(/Ada|Kai|t-ada|t-kai|t-me/);
   });
 
   test("reports an expired open poll as settled", async () => {

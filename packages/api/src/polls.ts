@@ -6,6 +6,7 @@ import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 
 import { protectedProcedure, publicProcedure } from "./index";
+import { buildRace, isOnBallot } from "./race";
 
 const createPollInput = z
   .object({
@@ -138,23 +139,27 @@ export const getVotePage = publicProcedure
   .query(async ({ ctx, input }) => {
     const poll = await ctx.db.query.polls.findFirst({
       where: (polls, { eq }) => eq(polls.id, input.pollId),
-      with: { options: true },
+      with: {
+        options: true,
+        votes: {
+          columns: {
+            optionId: true,
+            voterToken: true,
+            voterName: true,
+            voterAvatar: true,
+          },
+        },
+      },
     });
 
     if (!poll) {
       throw new TRPCError({ code: "NOT_FOUND", message: "Poll not found" });
     }
 
-    const alreadyVoted = Boolean(
-      await ctx.db.query.votes.findFirst({
-        where: (votes, { and, eq }) =>
-          and(
-            eq(votes.pollId, input.pollId),
-            eq(votes.voterToken, input.voterToken),
-          ),
-        columns: { id: true },
-      }),
+    const myVotes = poll.votes.filter(
+      (vote) => vote.voterToken === input.voterToken,
     );
+    const [myVote] = myVotes;
     const isExpired = poll.closesAt <= new Date();
 
     return {
@@ -168,19 +173,24 @@ export const getVotePage = publicProcedure
         suggestionsEnabled: poll.suggestionsEnabled,
         status: isExpired && poll.status === "open" ? "settled" : poll.status,
         closesAt: poll.closesAt,
-        options: poll.options
-          .filter(
-            (option) =>
-              option.source === "creator" ||
-              option.suggestionStatus === "approved",
-          )
-          .map((option) => ({
-            id: option.id,
-            label: option.label,
-            displayOrder: option.displayOrder,
-          })),
+        options: poll.options.filter(isOnBallot).map((option) => ({
+          id: option.id,
+          label: option.label,
+          displayOrder: option.displayOrder,
+        })),
       },
-      alreadyVoted,
+      alreadyVoted: Boolean(myVote),
+      // Counts stay on the server until this voter has voted.
+      race: myVote
+        ? buildRace(poll.options, poll.votes, input.voterToken)
+        : null,
+      me: myVote
+        ? {
+            name: myVote.voterName,
+            avatar: myVote.voterAvatar,
+            choiceIds: myVotes.map((vote) => vote.optionId),
+          }
+        : null,
       mySuggestion:
         poll.options
           .filter(
