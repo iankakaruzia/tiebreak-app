@@ -1,7 +1,7 @@
 # Tiebreak board
 
-Now: **F8 Live race**
-Next: F9 Close and reveal
+Now: **F9 Close and reveal**
+Next: F10 Hardening
 Blocked: none
 
 Board = status. Spec = behavior. Handoff = pixels.
@@ -53,9 +53,9 @@ WCAG 2.2 AA applies to every slice. Differentiators stay off this board.
   Spec: C6, C7 · Screens: suggest dialog, 10 bubble
   Notes: “Add it” joins at 0 votes. Decline has undo. Owner-only at `/polls/[pollId]`; one pending suggestion per voter.
 
-- [ ] **F8 Live race**
+- [x] **F8 Live race**
   Spec: C8, DC1 · Screens: 09, 10
-  Notes: Honest viz (ticks, relative bars, counts beside percents, ties in words). Creator dock vs voter race. Polling + one polite live region.
+  Notes: Honest viz (ticks, relative bars, counts beside percents, ties in words). Creator dock vs voter race. Polling + one polite live region. Ticks up to 20 voters, a share-of-total meter from 21. Latecomer stance decided; F9 builds it. “End voting” lands with F9.
 
 - [ ] **F9 Close and reveal**
   Spec: C9, DC2 · Screens: 11, 12
