@@ -26,3 +26,26 @@ export function getAvatarUrl(seed: string, tint: string): string {
   url.searchParams.set("backgroundColor", tint);
   return url.toString();
 }
+
+export function formatClosingShort(value: string | Date) {
+  const date = new Date(value);
+  const now = new Date();
+  const time = new Intl.DateTimeFormat("en-US", {
+    hour: "numeric",
+    minute: "2-digit",
+  }).format(date);
+
+  if (
+    date.getFullYear() === now.getFullYear() &&
+    date.getMonth() === now.getMonth() &&
+    date.getDate() === now.getDate()
+  ) {
+    return `today ${time}`;
+  }
+
+  return `${new Intl.DateTimeFormat("en-US", {
+    month: "short",
+    day: "numeric",
+    year: date.getFullYear() === now.getFullYear() ? undefined : "numeric",
+  }).format(date)} at ${time}`;
+}

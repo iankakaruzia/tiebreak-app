@@ -14,7 +14,13 @@ import { Label } from "@tiebreak-app/ui/components/label";
 import { useEffect, useRef, useState } from "react";
 import { trpc } from "@/utils/trpc";
 import { SuggestionEntry } from "./suggestion-entry";
-import { getAvatarUrl, getVoterToken, TINTS, type Tint } from "./vote-helpers";
+import {
+  formatClosingShort,
+  getAvatarUrl,
+  getVoterToken,
+  TINTS,
+  type Tint,
+} from "./vote-helpers";
 
 const FACE_SEEDS = ["Priya", "Ada", "Kai", "Noor", "Theo", "Lena"] as const;
 const TINT_LABELS: Record<Tint, string> = {
@@ -187,7 +193,7 @@ export default function VotePage({ pollId }: { pollId: string }) {
           </div>
           <p className="inline-flex w-fit items-center gap-2 rounded-full bg-teal-soft px-3.5 py-2 font-display font-extrabold text-xs uppercase tracking-[0.06em]">
             <span aria-hidden="true" className="size-2 rounded-full bg-teal" />
-            Voting open · closes {formatClosing(poll.closesAt)}
+            Voting open · closes {formatClosingShort(poll.closesAt)}
           </p>
         </header>
 
@@ -545,27 +551,4 @@ function CastSuccessState({ option }: { option: string }) {
       </div>
     </main>
   );
-}
-
-function formatClosing(value: string | Date) {
-  const date = new Date(value);
-  const now = new Date();
-  const time = new Intl.DateTimeFormat("en-US", {
-    hour: "numeric",
-    minute: "2-digit",
-  }).format(date);
-
-  if (
-    date.getFullYear() === now.getFullYear() &&
-    date.getMonth() === now.getMonth() &&
-    date.getDate() === now.getDate()
-  ) {
-    return `today ${time}`;
-  }
-
-  return `${new Intl.DateTimeFormat("en-US", {
-    month: "short",
-    day: "numeric",
-    year: date.getFullYear() === now.getFullYear() ? undefined : "numeric",
-  }).format(date)} at ${time}`;
 }
