@@ -42,12 +42,14 @@ type RaceOption = {
 };
 type RaceLead =
   | { kind: "none" }
-  | { kind: "single"; option: RaceOption; aheadBy: number }
-  | { kind: "tied"; options: RaceOption[]; votesEach: number };
+  | { kind: "single"; option: RaceOption; aheadBy: number; backers: number }
+  | { kind: "tied"; options: RaceOption[]; votesEach: number; backers: number };
 type Race = { totalVoters: number; tally: "ticks" | "meter"; lead: RaceLead; pack: RaceOption[] };
 ```
 
 - Only options on the ballot count. Pending and declined suggestions are left out.
+- `backers` is the number of distinct voters behind the lead, which is what the tally lights.
+- Pack rows at zero votes are not called tied.
 - Standings sort by votes, highest first, and equal counts fall back to `displayOrder`.
 - `totalVoters` counts distinct voter tokens, so multi-choice percentages stay per voter.
 - Counts are derived from vote rows on every read, following the derive-counts-from-votes rule in `data/README.md`.
@@ -62,7 +64,7 @@ type Race = { totalVoters: number; tally: "ticks" | "meter"; lead: RaceLead; pac
 
 ## Live Behavior and Accessibility
 
-- **One polite live region per page.** On the creator page it is the visible scoreline. On the voter page it is a visually hidden summary such as "Detroit-style from Emmy's leads with 5 of 11 votes, ahead by 2." It speaks only when that sentence changes, never on first load, and at most once every 20 seconds, carrying the latest sentence. The copy-link `role="status"` and the F7 moderation status stay, as `guidance/accessibility.md` allows.
+- **One polite live region per page.** It is a visually hidden summary such as "Detroit-style from Emmy's leads with 5 of 11 votes, ahead by 2." The visible scoreline is not live, so it can stay current while announcements are throttled. The region speaks only when that sentence changes, never on first load, and at most once every 20 seconds, carrying the latest sentence. The copy-link `role="status"` and the F7 moderation status stay, as `guidance/accessibility.md` allows.
 - **Polling never moves focus or scroll.** When ranks change, rows settle with a short FLIP transition and bars ease over 300ms. Under `prefers-reduced-motion` everything updates instantly.
 - **Focus.** The 3px teal focus ring applies to every control. Touch targets are at least 44px.
 
