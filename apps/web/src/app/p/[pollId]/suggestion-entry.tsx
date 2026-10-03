@@ -17,6 +17,9 @@ import { trpc } from "@/utils/trpc";
 
 const focusRing =
   "focus-visible:outline-[3px] focus-visible:outline-teal focus-visible:outline-offset-2";
+const TEXT_TRIGGER =
+  "min-h-11 w-full font-body font-bold text-[0.9375rem] text-cocoa underline decoration-dashed underline-offset-4";
+
 export function SuggestionEntry({
   pollId,
   voterToken,
@@ -25,6 +28,7 @@ export function SuggestionEntry({
   onNameChange,
   avatar,
   pendingLabel,
+  triggerClassName = TEXT_TRIGGER,
 }: {
   pollId: string;
   voterToken: string;
@@ -33,6 +37,7 @@ export function SuggestionEntry({
   onNameChange: (name: string) => void;
   avatar: { seed: string; tint: string };
   pendingLabel: string | null;
+  triggerClassName?: string;
 }) {
   const [open, setOpen] = useState(false);
   const [idea, setIdea] = useState("");
@@ -82,7 +87,7 @@ export function SuggestionEntry({
         <button
           ref={triggerRef}
           type="button"
-          className={`min-h-11 w-full font-body font-bold text-[0.9375rem] text-cocoa underline decoration-dashed underline-offset-4 ${focusRing}`}
+          className={`${triggerClassName} ${focusRing}`}
           onClick={() => setOpen(true)}
         >
           Suggest something else

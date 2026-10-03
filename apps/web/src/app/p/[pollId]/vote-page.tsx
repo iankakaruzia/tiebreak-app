@@ -21,6 +21,7 @@ import {
   TINTS,
   type Tint,
 } from "./vote-helpers";
+import { VoterRace } from "./voter-race";
 
 const FACE_SEEDS = ["Priya", "Ada", "Kai", "Noor", "Theo", "Lena"] as const;
 const TINT_LABELS: Record<Tint, string> = {
@@ -29,6 +30,7 @@ const TINT_LABELS: Record<Tint, string> = {
   f6e0a4: "Butter",
   e3d2f2: "Lilac",
 };
+const RACE_POLL_MS = 5000;
 const focusRing =
   "focus-visible:outline-[3px] focus-visible:outline-teal focus-visible:outline-offset-2";
 
@@ -92,7 +94,14 @@ export default function VotePage({ pollId }: { pollId: string }) {
   const votePage = useQuery(
     trpc.polls.getVotePage.queryOptions(
       { pollId, voterToken },
-      { enabled: Boolean(voterToken) },
+      {
+        enabled: Boolean(voterToken),
+        // The race only exists once this voter has voted, so the ballot never polls.
+        refetchInterval: (query) =>
+          query.state.data?.race && query.state.data.poll.status === "open"
+            ? RACE_POLL_MS
+            : false,
+      },
     ),
   );
   const castVote = useMutation(trpc.polls.castVote.mutationOptions());
@@ -142,13 +151,15 @@ export default function VotePage({ pollId }: { pollId: string }) {
         voterAvatar: { seed: state.face || FACE_SEEDS[0], tint: activeTint },
         voterToken,
       });
-      setCastSuccess(true);
-      updateState({ confirmOpen: false });
     } catch {
       setCastError(true);
       updateState({ confirmOpen: false });
       requestAnimationFrame(() => castButtonRef.current?.focus());
+      return;
     }
+    await votePage.refetch();
+    setCastSuccess(true);
+    updateState({ confirmOpen: false });
   }
 
   if (votePage.isPending || !voterToken) return <LoadingState />;
@@ -166,9 +177,18 @@ export default function VotePage({ pollId }: { pollId: string }) {
         body="This poll is no longer accepting votes."
       />
     );
-  if (castSuccess)
-    return <CastSuccessState option={selectedOption?.label ?? "your choice"} />;
-  if (votePage.data.alreadyVoted) return <AlreadyVotedState />;
+  if (votePage.data.race && votePage.data.me)
+    return (
+      <VoterRace
+        pollId={pollId}
+        voterToken={voterToken}
+        poll={poll}
+        race={votePage.data.race}
+        me={votePage.data.me}
+        justCast={castSuccess}
+        pendingLabel={votePage.data.mySuggestion?.label ?? null}
+      />
+    );
 
   return (
     <div className="min-h-full bg-cream px-5 pb-32 text-cocoa sm:px-8">
@@ -510,43 +530,6 @@ function StateMessage({ title, body }: { title: string; body: string }) {
           className="mt-3 font-body text-cocoa-soft"
         >
           {body}
-        </p>
-      </div>
-    </main>
-  );
-}
-
-function AlreadyVotedState() {
-  return (
-    <main className="min-h-full bg-cream px-5 pt-16 text-center">
-      <div className="mx-auto max-w-form">
-        <h1 className="font-display font-extrabold text-3xl">
-          You already voted.
-        </h1>
-        <p
-          role="status"
-          aria-live="polite"
-          className="mt-3 font-body text-cocoa-soft"
-        >
-          Your vote is already counted for this poll.
-        </p>
-      </div>
-    </main>
-  );
-}
-
-function CastSuccessState({ option }: { option: string }) {
-  return (
-    <main className="min-h-full bg-cream px-5 pt-16 text-center">
-      <div className="mx-auto max-w-form">
-        <p className="inline-flex rounded-full bg-teal-soft px-4 py-2 font-display font-extrabold text-teal text-xs uppercase tracking-[0.06em]">
-          Vote cast
-        </p>
-        <h1 className="mt-5 font-display font-extrabold text-4xl">
-          Your vote is in.
-        </h1>
-        <p className="mt-3 font-body text-cocoa-soft text-lg">
-          You picked <strong className="text-cocoa">{option}</strong>.
         </p>
       </div>
     </main>
