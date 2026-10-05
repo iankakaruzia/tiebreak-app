@@ -30,6 +30,52 @@ export type Race = {
   pack: RaceOption[];
 };
 
+export type SettledVoter = {
+  name: string;
+  avatar: Avatar;
+};
+
+export type SettledOption = {
+  id: string;
+  label: string;
+  votes: number;
+  percent: number;
+  suggestedBy: { name: string; avatar: Avatar } | null;
+  voters: SettledVoter[];
+  emptyLabel: string | null;
+};
+
+export type SettledResult =
+  | {
+      kind: "none";
+      options: SettledOption[];
+    }
+  | {
+      kind: "winner";
+      option: SettledOption;
+      aheadBy: number;
+    }
+  | {
+      kind: "tie";
+      options: SettledOption[];
+      votesEach: number;
+    };
+
+export type SettledReveal = {
+  title: string;
+  shareUrl: string;
+  creatorName: string;
+  settledAt: string;
+  options: SettledOption[];
+  result: SettledResult;
+  viewer: {
+    backedOptionIds: string[];
+    isLatecomer: boolean;
+  };
+  copyResult: string;
+  copyLink: string;
+};
+
 export type RaceVote = { optionId: string; voterToken: string };
 
 export const isOnBallot = (
@@ -116,6 +162,112 @@ export function buildRace(
             backers,
           }
         : { kind: "tied", options: leaders, votesEach: top, backers },
+  };
+}
+
+export function buildSettledReveal(
+  options: Option[],
+  votes: Array<{
+    optionId: string;
+    voterToken: string;
+    voterName: string;
+    voterAvatar: Avatar;
+  }>,
+  myToken: string | undefined,
+  poll: {
+    title: string;
+    shareUrl: string;
+    creatorName: string;
+    settledAt: Date;
+  },
+): SettledReveal {
+  const ballot = options
+    .filter(isOnBallot)
+    .toSorted((left, right) => left.displayOrder - right.displayOrder);
+  const votersByOption = new Map<string, Map<string, SettledVoter>>();
+
+  for (const option of ballot) {
+    votersByOption.set(option.id, new Map());
+  }
+  for (const vote of votes) {
+    const voters = votersByOption.get(vote.optionId);
+    if (voters && !voters.has(vote.voterToken)) {
+      voters.set(vote.voterToken, {
+        name: vote.voterToken === myToken ? "You" : vote.voterName,
+        avatar: vote.voterAvatar,
+      });
+    }
+  }
+
+  const totalVoters = new Set(
+    votes
+      .filter((vote) => votersByOption.has(vote.optionId))
+      .map((vote) => vote.voterToken),
+  ).size;
+  const settledOptions = ballot.map((option): SettledOption => {
+    const voters = [...(votersByOption.get(option.id)?.values() ?? [])];
+    return {
+      id: option.id,
+      label: option.label,
+      votes: voters.length,
+      percent: totalVoters
+        ? Math.round((voters.length / totalVoters) * 100)
+        : 0,
+      suggestedBy:
+        option.suggestedByName && option.suggestedByAvatar
+          ? { name: option.suggestedByName, avatar: option.suggestedByAvatar }
+          : null,
+      voters,
+      emptyLabel: voters.length ? null : "Nobody took this one",
+    };
+  });
+  const top = Math.max(0, ...settledOptions.map((option) => option.votes));
+  const leaders = settledOptions.filter((option) => option.votes === top);
+  const result: SettledResult =
+    top === 0
+      ? { kind: "none", options: settledOptions }
+      : leaders.length === 1 && leaders[0]
+        ? {
+            kind: "winner",
+            option: leaders[0],
+            aheadBy:
+              top -
+              Math.max(
+                ...settledOptions
+                  .filter((option) => option.id !== leaders[0]?.id)
+                  .map((option) => option.votes),
+                0,
+              ),
+          }
+        : { kind: "tie", options: leaders, votesEach: top };
+
+  const optionNames = (values: SettledOption[]) =>
+    values.length === 2
+      ? `${values[0]?.label} and ${values[1]?.label}`
+      : values.map((value) => value.label).join(", ");
+  const copyResult =
+    result.kind === "winner"
+      ? `${poll.title} → ${result.option.label} wins with ${result.option.votes} of ${totalVoters} votes. ${poll.shareUrl}`
+      : result.kind === "tie"
+        ? `${poll.title} → Tied at ${result.votesEach} votes each: ${optionNames(result.options)}, out of ${totalVoters} votes. ${poll.shareUrl}`
+        : `${poll.title} → No votes were cast. ${poll.shareUrl}`;
+
+  return {
+    ...poll,
+    settledAt: poll.settledAt.toISOString(),
+    options: settledOptions,
+    result,
+    viewer: {
+      backedOptionIds: myToken
+        ? votes
+            .filter((vote) => vote.voterToken === myToken)
+            .map((vote) => vote.optionId)
+        : [],
+      isLatecomer:
+        Boolean(myToken) && !votes.some((vote) => vote.voterToken === myToken),
+    },
+    copyResult,
+    copyLink: poll.shareUrl,
   };
 }
 

@@ -1,4 +1,4 @@
-import { sql } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 
 import type { Database } from "./index";
 import { type Avatar, options, polls } from "./schema/polls";
@@ -16,6 +16,52 @@ export async function insertPollWithOptions(
     db.insert(polls).values(poll),
     db.insert(options).values(ballot),
   ]);
+}
+
+/** Settle an expired open poll once, using the database clock. */
+export async function settlePollIfDue(
+  db: Database,
+  pollId: string,
+): Promise<boolean> {
+  const settled = await db
+    .update(polls)
+    .set({ status: "settled", settledAt: sql`now()` })
+    .where(
+      and(
+        eq(polls.id, pollId),
+        eq(polls.status, "open"),
+        sql`${polls.closesAt} <= now()`,
+      ),
+    )
+    .returning({ id: polls.id });
+
+  return settled.length > 0;
+}
+
+/** End an open poll immediately. */
+export async function endPoll(db: Database, pollId: string): Promise<boolean> {
+  const settled = await db
+    .update(polls)
+    .set({ status: "settled", settledAt: sql`now()` })
+    .where(and(eq(polls.id, pollId), eq(polls.status, "open")))
+    .returning({ id: polls.id });
+
+  return settled.length > 0;
+}
+
+/** Reopen a settled poll with a new future deadline. */
+export async function reopenPoll(
+  db: Database,
+  pollId: string,
+  closesAt: Date,
+): Promise<boolean> {
+  const reopened = await db
+    .update(polls)
+    .set({ status: "open", settledAt: null, closesAt })
+    .where(and(eq(polls.id, pollId), eq(polls.status, "settled")))
+    .returning({ id: polls.id });
+
+  return reopened.length > 0;
 }
 
 /**

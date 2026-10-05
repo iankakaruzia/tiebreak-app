@@ -1,12 +1,15 @@
 import {
+  endPoll,
   insertPollWithOptions,
   insertVote,
+  reopenPoll,
+  settlePollIfDue,
 } from "@tiebreak-app/db/poll-writes";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
-
+import type { Context } from "./context";
 import { protectedProcedure, publicProcedure } from "./index";
-import { buildRace, isOnBallot } from "./race";
+import { buildRace, buildSettledReveal, isOnBallot } from "./race";
 
 const createPollInput = z
   .object({
@@ -156,11 +159,16 @@ export const getVotePage = publicProcedure
       throw new TRPCError({ code: "NOT_FOUND", message: "Poll not found" });
     }
 
+    const isExpired = poll.closesAt <= new Date();
+    if (isExpired && poll.status === "open") {
+      await settlePollIfDue(ctx.db, poll.id);
+    }
     const myVotes = poll.votes.filter(
       (vote) => vote.voterToken === input.voterToken,
     );
     const [myVote] = myVotes;
-    const isExpired = poll.closesAt <= new Date();
+    const status =
+      isExpired && poll.status === "open" ? ("settled" as const) : poll.status;
 
     return {
       poll: {
@@ -171,7 +179,7 @@ export const getVotePage = publicProcedure
         type: poll.type,
         maxChoices: poll.maxChoices,
         suggestionsEnabled: poll.suggestionsEnabled,
-        status: isExpired && poll.status === "open" ? "settled" : poll.status,
+        status,
         closesAt: poll.closesAt,
         options: poll.options.filter(isOnBallot).map((option) => ({
           id: option.id,
@@ -184,6 +192,15 @@ export const getVotePage = publicProcedure
       race: myVote
         ? buildRace(poll.options, poll.votes, input.voterToken)
         : null,
+      reveal:
+        status === "settled"
+          ? buildSettledReveal(poll.options, poll.votes, input.voterToken, {
+              title: poll.title,
+              shareUrl: poll.shareUrl,
+              creatorName: poll.creatorName,
+              settledAt: poll.settledAt ?? new Date(),
+            })
+          : null,
       me: myVote
         ? {
             name: myVote.voterName,
@@ -199,6 +216,73 @@ export const getVotePage = publicProcedure
               option.suggestedByToken === input.voterToken,
           )
           .map((option) => ({ label: option.label }))[0] ?? null,
+    };
+  });
+
+const lifecyclePollInput = z.object({
+  pollId: z.string().min(1),
+});
+
+const reopenPollInput = lifecyclePollInput.extend({
+  closesAt: z.string().datetime({ offset: true }),
+});
+
+const ownedPoll = async (ctx: Context, pollId: string) => {
+  if (!ctx.session) {
+    throw new TRPCError({ code: "UNAUTHORIZED" });
+  }
+  const poll = await ctx.db.query.polls.findFirst({
+    where: (polls, { eq }) => eq(polls.id, pollId),
+  });
+  if (!poll || poll.creatorId !== ctx.session.user.id) {
+    throw new TRPCError({ code: "NOT_FOUND", message: "Poll not found" });
+  }
+  return poll;
+};
+
+export const endVoting = protectedProcedure
+  .input(lifecyclePollInput)
+  .mutation(async ({ ctx, input }) => {
+    const poll = await ownedPoll(ctx, input.pollId);
+    if (poll.status === "open") {
+      await endPoll(ctx.db, poll.id);
+    }
+    return { pollId: poll.id, status: "settled" as const };
+  });
+
+export const reopenVoting = protectedProcedure
+  .input(
+    reopenPollInput.superRefine((value, context) => {
+      if (new Date(value.closesAt) <= new Date()) {
+        context.addIssue({
+          code: "custom",
+          path: ["closesAt"],
+          message: "Closing time must be in the future",
+        });
+      }
+    }),
+  )
+  .mutation(async ({ ctx, input }) => {
+    const poll = await ownedPoll(ctx, input.pollId);
+    if (poll.status !== "settled") {
+      throw new TRPCError({
+        code: "CONFLICT",
+        message: "Poll is already open",
+      });
+    }
+
+    const closesAt = new Date(input.closesAt);
+    const reopened = await reopenPoll(ctx.db, poll.id, closesAt);
+    if (!reopened) {
+      throw new TRPCError({
+        code: "CONFLICT",
+        message: "Poll changed. Try again.",
+      });
+    }
+    return {
+      pollId: poll.id,
+      status: "open" as const,
+      closesAt: closesAt.toISOString(),
     };
   });
 

@@ -1,6 +1,12 @@
 import { buildDashboardViewModel } from "../dashboard";
 import { protectedProcedure, publicProcedure, router } from "../index";
-import { castVote, createPoll, getVotePage } from "../polls";
+import {
+  castVote,
+  createPoll,
+  endVoting,
+  getVotePage,
+  reopenVoting,
+} from "../polls";
 import { getCreatorPoll, moderateSuggestion, suggest } from "../suggestions";
 
 export const appRouter = router({
@@ -8,6 +14,8 @@ export const appRouter = router({
     create: createPoll,
     getVotePage,
     castVote,
+    endVoting,
+    reopenVoting,
     suggest,
     getCreatorPoll,
     moderateSuggestion,

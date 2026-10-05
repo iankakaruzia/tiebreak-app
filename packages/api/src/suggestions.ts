@@ -9,7 +9,7 @@ import { z } from "zod";
 import type { Context } from "./context";
 import { protectedProcedure, publicProcedure } from "./index";
 import { isUniqueViolation } from "./polls";
-import { buildCrew, buildRace, isOnBallot } from "./race";
+import { buildCrew, buildRace, buildSettledReveal, isOnBallot } from "./race";
 
 const suggestInput = z.object({
   pollId: z.string().min(1),
@@ -103,6 +103,7 @@ async function findOwnedPoll(ctx: Context, userId: string, pollId: string) {
         columns: {
           optionId: true,
           voterToken: true,
+          voterName: true,
           voterAvatar: true,
           castAt: true,
         },
@@ -125,13 +126,23 @@ export const getCreatorPoll = protectedProcedure
     const inOrder = poll.options.toSorted(
       (left, right) => left.displayOrder - right.displayOrder,
     );
+    const status = isClosed(poll) ? ("settled" as const) : poll.status;
 
     return {
       id: poll.id,
       title: poll.title,
-      status: isClosed(poll) ? ("settled" as const) : poll.status,
+      status,
       closesAt: poll.closesAt.toISOString(),
       race: buildRace(poll.options, poll.votes),
+      reveal:
+        status === "settled"
+          ? buildSettledReveal(poll.options, poll.votes, undefined, {
+              title: poll.title,
+              shareUrl: poll.shareUrl,
+              creatorName: poll.creatorName,
+              settledAt: poll.settledAt ?? new Date(),
+            })
+          : null,
       crew: buildCrew(poll.votes),
       pending: inOrder.flatMap((option) => {
         const suggestedBy = credit(option);
