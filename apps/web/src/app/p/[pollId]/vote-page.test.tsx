@@ -150,6 +150,7 @@ const settledReveal: SettledReveal = {
   shareUrl: "https://tiebreak.test/p/pizza-night",
   creatorName: "Morgan",
   settledAt: "2026-10-05T19:00:00.000Z",
+  totalVoters: 11,
   options: [
     {
       id: "pepperoni",
