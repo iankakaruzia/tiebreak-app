@@ -6,6 +6,7 @@ import { Button, buttonVariants } from "@tiebreak-app/ui/components/button";
 import { cn } from "@tiebreak-app/ui/lib/utils";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { formatClosesLabel } from "@/utils/format-closing";
 
 type DashboardViewProps = {
   data: DashboardViewModel;
@@ -279,7 +280,7 @@ function PollMeta({ poll }: { poll: DashboardPoll }) {
       <span className="tabular-nums">
         {poll.voteCount} {poll.voteCount === 1 ? "vote" : "votes"}
       </span>
-      <span>{formatClosing(poll.closesAt)}</span>
+      <span>{formatClosesLabel(poll.closesAt)}</span>
       {poll.pendingSuggestionCount > 0 ? (
         <span className="rounded-full border-2 border-cocoa bg-butter px-3 py-1 text-cocoa">
           {poll.pendingSuggestionCount} suggestion
@@ -328,27 +329,4 @@ function SkipToContent() {
       Skip to content
     </a>
   );
-}
-
-function formatClosing(dateValue: string) {
-  const date = new Date(dateValue);
-  const now = new Date();
-  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  const closingDay = new Date(
-    date.getFullYear(),
-    date.getMonth(),
-    date.getDate(),
-  );
-  const dayOffset = Math.round(
-    (closingDay.getTime() - today.getTime()) / (24 * 60 * 60 * 1000),
-  );
-  const time = new Intl.DateTimeFormat(undefined, {
-    hour: "numeric",
-    minute: "2-digit",
-  }).format(date);
-
-  if (dayOffset === 0) return `Closes today at ${time}`;
-  if (dayOffset === 1) return `Closes tomorrow at ${time}`;
-
-  return `Closes ${new Intl.DateTimeFormat(undefined, { weekday: "long" }).format(date)} at ${time}`;
 }

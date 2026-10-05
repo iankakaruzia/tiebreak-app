@@ -1,5 +1,11 @@
 import { TRPCError } from "@trpc/server";
-import { describe, expect, test, vi } from "vitest";
+import { beforeEach, describe, expect, test, vi } from "vitest";
+
+const writes = vi.hoisted(() => ({
+  insertPollWithOptions: vi.fn(),
+  insertVote: vi.fn(),
+}));
+vi.mock("@tiebreak-app/db/poll-writes", () => writes);
 
 import { appRouter } from "./routers/index";
 
@@ -79,7 +85,34 @@ const votePagePoll = {
       suggestedByAvatar: { seed: "Lee", tint: "cba6f7" },
     },
   ],
+  votes: [] as Array<{
+    optionId: string;
+    voterToken: string;
+    voterName: string;
+    voterAvatar: { seed: string; tint: string };
+  }>,
 };
+
+const castVotes = [
+  {
+    optionId: "option-1",
+    voterToken: "t-ada",
+    voterName: "Ada",
+    voterAvatar: { seed: "Ada", tint: "f8c9b9" },
+  },
+  {
+    optionId: "option-3",
+    voterToken: "t-kai",
+    voterName: "Kai",
+    voterAvatar: { seed: "Kai", tint: "f6e0a4" },
+  },
+  {
+    optionId: "option-1",
+    voterToken: "t-me",
+    voterName: "Sam",
+    voterAvatar: { seed: "Sam", tint: "cbe2d8" },
+  },
+];
 
 function createVoteContext({
   poll = votePagePoll,
@@ -109,6 +142,11 @@ function createVoteContext({
     },
   });
 }
+
+beforeEach(() => {
+  writes.insertPollWithOptions.mockReset().mockResolvedValue(undefined);
+  writes.insertVote.mockReset().mockResolvedValue(true);
+});
 
 describe("polls.create", () => {
   test("rejects unauthenticated creators", async () => {
@@ -154,21 +192,8 @@ describe("polls.create", () => {
     },
   );
 
-  test("persists the poll and creator options in one transaction", async () => {
-    const insertPoll = vi.fn(() => ({ values: vi.fn() }));
-    const insertOption = vi.fn(() => ({ values: vi.fn() }));
-    const transaction = vi.fn(
-      async (callback: (tx: { insert: ReturnType<typeof vi.fn> }) => unknown) =>
-        callback({
-          insert: vi
-            .fn()
-            .mockReturnValueOnce(insertPoll())
-            .mockReturnValueOnce(insertOption()),
-        }),
-    );
-    const caller = appRouter.createCaller(
-      createContext({ db: { transaction } }),
-    );
+  test("persists the poll and its creator options in one write", async () => {
+    const caller = appRouter.createCaller(createContext());
 
     const result = await caller.polls.create(validInput);
 
@@ -180,13 +205,8 @@ describe("polls.create", () => {
       closesAt: validInput.closesAt,
     });
     expect(result.id).toMatch(/^[0-9a-f-]{36}$/);
-    expect(transaction).toHaveBeenCalledOnce();
-    expect(insertPoll).toHaveBeenCalledOnce();
-    expect(insertOption).toHaveBeenCalledOnce();
-
-    const pollValues = insertPoll.mock.results[0]?.value.values;
-    const optionValues = insertOption.mock.results[0]?.value.values;
-    expect(pollValues).toHaveBeenCalledWith(
+    expect(writes.insertPollWithOptions).toHaveBeenCalledExactlyOnceWith(
+      expect.anything(),
       expect.objectContaining({
         id: result.id,
         creatorId: "user-42",
@@ -200,24 +220,21 @@ describe("polls.create", () => {
         settledAt: null,
         shareUrl: result.shareUrl,
       }),
+      [
+        expect.objectContaining({
+          pollId: result.id,
+          label: "Pizza",
+          source: "creator",
+          displayOrder: 0,
+        }),
+        expect.objectContaining({
+          pollId: result.id,
+          label: "Tacos",
+          source: "creator",
+          displayOrder: 1,
+        }),
+      ],
     );
-    expect(optionValues).toHaveBeenCalledWith([
-      expect.objectContaining({
-        pollId: result.id,
-        label: "Pizza",
-        source: "creator",
-        displayOrder: 0,
-        suggestionStatus: null,
-        suggestedByName: null,
-        suggestedByAvatar: null,
-      }),
-      expect.objectContaining({
-        pollId: result.id,
-        label: "Tacos",
-        source: "creator",
-        displayOrder: 1,
-      }),
-    ]);
   });
 
   test("exposes validation failures as tRPC errors", async () => {
@@ -252,6 +269,8 @@ describe("polls.getVotePage", () => {
       }),
       alreadyVoted: false,
       mySuggestion: null,
+      race: null,
+      me: null,
     });
   });
 
@@ -263,14 +282,47 @@ describe("polls.getVotePage", () => {
     ).rejects.toMatchObject({ code: "NOT_FOUND" });
   });
 
-  test("reports an existing poll-scoped token as already voted", async () => {
+  test("shows no counts to someone who has not voted", async () => {
     const caller = appRouter.createCaller(
-      createVoteContext({ existingVote: { id: "vote-1" } }),
+      createVoteContext({ poll: { ...votePagePoll, votes: castVotes } }),
     );
 
-    await expect(
-      caller.polls.getVotePage({ pollId: "poll-1", voterToken: "token-1" }),
-    ).resolves.toMatchObject({ alreadyVoted: true });
+    const page = await caller.polls.getVotePage({
+      pollId: "poll-1",
+      voterToken: "t-new",
+    });
+
+    expect(page.alreadyVoted).toBe(false);
+    expect(page.race).toBeNull();
+    expect(page.me).toBeNull();
+    expect(JSON.stringify(page)).not.toMatch(/Ada|Kai|t-ada|"votes"/);
+  });
+
+  test("shows a voter the race and their own choice, and nobody else's", async () => {
+    const caller = appRouter.createCaller(
+      createVoteContext({ poll: { ...votePagePoll, votes: castVotes } }),
+    );
+
+    const page = await caller.polls.getVotePage({
+      pollId: "poll-1",
+      voterToken: "t-me",
+    });
+
+    expect(page.alreadyVoted).toBe(true);
+    expect(page.me).toEqual({
+      name: "Sam",
+      avatar: { seed: "Sam", tint: "cbe2d8" },
+      choiceIds: ["option-1"],
+    });
+    expect(page.race).toMatchObject({
+      totalVoters: 3,
+      lead: {
+        kind: "single",
+        aheadBy: 1,
+        option: { id: "option-1", votes: 2, mine: true },
+      },
+    });
+    expect(JSON.stringify(page)).not.toMatch(/Ada|Kai|t-ada|t-kai|t-me/);
   });
 
   test("reports an expired open poll as settled", async () => {
@@ -295,47 +347,35 @@ describe("polls.castVote", () => {
     voterToken: "token-1",
   };
 
-  test("casts a vote and returns the poll and generated vote IDs", async () => {
-    const values = vi.fn();
-    const insert = vi.fn(() => ({ values }));
-    const execute = vi.fn();
-    const findFirst = vi.fn().mockResolvedValue(undefined);
-    const transaction = vi.fn(
-      async (
-        callback: (tx: {
-          execute: typeof execute;
-          query: {
-            polls: { findFirst: ReturnType<typeof vi.fn> };
-            votes: { findFirst: typeof findFirst };
-          };
-          insert: typeof insert;
-        }) => unknown,
-      ) =>
-        callback({
-          execute,
-          query: {
-            polls: { findFirst: vi.fn().mockResolvedValue(votePagePoll) },
-            votes: { findFirst },
-          },
-          insert,
-        }),
-    );
-    const caller = appRouter.createCaller(createVoteContext({ transaction }));
+  test("casts a trimmed vote and returns the poll and generated vote IDs", async () => {
+    const caller = appRouter.createCaller(createVoteContext());
 
-    await expect(caller.polls.castVote(validVote)).resolves.toEqual({
+    const result = await caller.polls.castVote(validVote);
+
+    expect(result).toEqual({
       pollId: "poll-1",
       voteId: expect.stringMatching(/^[0-9a-f-]{36}$/),
     });
-    expect(values).toHaveBeenCalledWith(
-      expect.objectContaining({
+    expect(writes.insertVote).toHaveBeenCalledExactlyOnceWith(
+      expect.anything(),
+      {
+        id: result.voteId,
         pollId: "poll-1",
         optionId: "option-1",
         voterName: "Alex",
         voterAvatar: validVote.voterAvatar,
         voterToken: "token-1",
-        castAt: expect.any(Date),
-      }),
+      },
     );
+  });
+
+  test("rejects a missing poll", async () => {
+    const caller = appRouter.createCaller(createVoteContext({ poll: null }));
+
+    await expect(caller.polls.castVote(validVote)).rejects.toMatchObject({
+      code: "NOT_FOUND",
+    });
+    expect(writes.insertVote).not.toHaveBeenCalled();
   });
 
   test("rejects an option that is not ballot-visible", async () => {
@@ -344,162 +384,58 @@ describe("polls.castVote", () => {
     await expect(
       caller.polls.castVote({ ...validVote, optionId: "option-2" }),
     ).rejects.toMatchObject({ code: "BAD_REQUEST" });
+    expect(writes.insertVote).not.toHaveBeenCalled();
   });
 
-  test("rejects a settled poll", async () => {
+  test.each([
+    ["a settled poll", { status: "settled", settledAt: new Date() }],
+    ["a poll past its deadline", { closesAt: new Date(Date.now() - 1_000) }],
+  ])("rejects %s", async (_caseName, change) => {
     const caller = appRouter.createCaller(
-      createVoteContext({
-        poll: {
-          ...votePagePoll,
-          status: "settled",
-          settledAt: new Date(),
-        } as never,
-      }),
+      createVoteContext({ poll: { ...votePagePoll, ...change } as never }),
     );
 
     await expect(caller.polls.castVote(validVote)).rejects.toMatchObject({
       code: "CONFLICT",
+      message: "Poll is closed",
     });
+    expect(writes.insertVote).not.toHaveBeenCalled();
   });
 
-  test("rejects a duplicate poll-scoped token", async () => {
-    const findFirst = vi.fn().mockResolvedValue({ id: "vote-1" });
-    const transaction = vi.fn(async (callback: (tx: unknown) => unknown) =>
-      callback({
-        execute: vi.fn(),
-        query: {
-          polls: { findFirst: vi.fn().mockResolvedValue(votePagePoll) },
-          votes: { findFirst },
-        },
-        insert: vi.fn(),
-      }),
-    );
+  test("rejects a second vote from the same poll-scoped token", async () => {
     const caller = appRouter.createCaller(
-      createVoteContext({ existingVote: { id: "vote-1" }, transaction }),
+      createVoteContext({ existingVote: { id: "vote-1" } }),
     );
+
+    await expect(caller.polls.castVote(validVote)).rejects.toMatchObject({
+      code: "CONFLICT",
+      message: "Vote already cast",
+    });
+    expect(writes.insertVote).not.toHaveBeenCalled();
+  });
+
+  test("reports a conflict when the guarded write finds the poll changed", async () => {
+    writes.insertVote.mockResolvedValue(false);
+    const caller = appRouter.createCaller(createVoteContext());
 
     await expect(caller.polls.castVote(validVote)).rejects.toMatchObject({
       code: "CONFLICT",
     });
   });
 
-  test("maps a database uniqueness violation to CONFLICT", async () => {
-    const transaction = vi.fn().mockRejectedValue({ code: "23505" });
-    const caller = appRouter.createCaller(createVoteContext({ transaction }));
+  test.each([
+    ["a", { code: "23505" }],
+    ["a wrapped", { cause: { code: "23505" } }],
+  ])(
+    "maps %s database uniqueness violation to CONFLICT",
+    async (_name, error) => {
+      writes.insertVote.mockRejectedValue(error);
+      const caller = appRouter.createCaller(createVoteContext());
 
-    await expect(caller.polls.castVote(validVote)).rejects.toMatchObject({
-      code: "CONFLICT",
-    });
-  });
-
-  test("maps a wrapped database uniqueness violation to CONFLICT", async () => {
-    const transaction = vi.fn().mockRejectedValue({ cause: { code: "23505" } });
-    const caller = appRouter.createCaller(createVoteContext({ transaction }));
-
-    await expect(caller.polls.castVote(validVote)).rejects.toMatchObject({
-      code: "CONFLICT",
-    });
-  });
-
-  test("serializes concurrent casts for one token across different options", async () => {
-    let storedVote = false;
-    let lock = Promise.resolve();
-    const execute = vi.fn();
-    const findFirst = vi.fn(async () =>
-      storedVote ? { id: "vote-1" } : undefined,
-    );
-    const values = vi.fn(() => {
-      storedVote = true;
-    });
-    const insert = vi.fn(() => ({ values }));
-    const transaction = vi.fn(
-      async (
-        callback: (tx: {
-          execute: typeof execute;
-          query: {
-            polls: { findFirst: ReturnType<typeof vi.fn> };
-            votes: { findFirst: typeof findFirst };
-          };
-          insert: typeof insert;
-        }) => unknown,
-      ) => {
-        const previous = lock;
-        let release!: () => void;
-        lock = new Promise<void>((resolve) => {
-          release = resolve;
-        });
-        await previous;
-        try {
-          return await callback({
-            execute,
-            query: {
-              polls: { findFirst: vi.fn().mockResolvedValue(votePagePoll) },
-              votes: { findFirst },
-            },
-            insert,
-          });
-        } finally {
-          release();
-        }
-      },
-    );
-    const context = createVoteContext({ transaction, existingVote: undefined });
-    const caller = appRouter.createCaller(context);
-
-    const first = caller.polls.castVote(validVote);
-    const second = caller.polls.castVote({
-      ...validVote,
-      optionId: "option-3",
-    });
-
-    await expect(Promise.allSettled([first, second])).resolves.toEqual([
-      {
-        status: "fulfilled",
-        value: expect.objectContaining({ pollId: "poll-1" }),
-      },
-      {
-        status: "rejected",
-        reason: expect.objectContaining({ code: "CONFLICT" }),
-      },
-    ]);
-    expect(execute).toHaveBeenCalledTimes(2);
-  });
-
-  test("rechecks poll status after taking the advisory lock", async () => {
-    const execute = vi.fn();
-    const findPoll = vi.fn().mockResolvedValue({
-      ...votePagePoll,
-      status: "settled",
-      settledAt: new Date(),
-    });
-    const insert = vi.fn(() => ({ values: vi.fn() }));
-    const transaction = vi.fn(
-      async (
-        callback: (tx: {
-          execute: typeof execute;
-          query: {
-            polls: { findFirst: typeof findPoll };
-            votes: { findFirst: ReturnType<typeof vi.fn> };
-          };
-          insert: typeof insert;
-        }) => unknown,
-      ) =>
-        callback({
-          execute,
-          query: {
-            polls: { findFirst: findPoll },
-            votes: { findFirst: vi.fn().mockResolvedValue(undefined) },
-          },
-          insert,
-        }),
-    );
-    const caller = appRouter.createCaller(createVoteContext({ transaction }));
-
-    await expect(caller.polls.castVote(validVote)).rejects.toMatchObject({
-      code: "CONFLICT",
-    });
-    expect(execute).toHaveBeenCalledOnce();
-    expect(findPoll).toHaveBeenCalledOnce();
-    expect(insert).not.toHaveBeenCalled();
-  });
+      await expect(caller.polls.castVote(validVote)).rejects.toMatchObject({
+        code: "CONFLICT",
+        message: "Vote already cast",
+      });
+    },
+  );
 });

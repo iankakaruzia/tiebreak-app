@@ -65,7 +65,26 @@ const poll = {
       suggestedByToken: "t-ada",
     }),
   ],
-  votes: [{ optionId: "pizza" }, { optionId: "pizza" }, { optionId: "sushi" }],
+  votes: [
+    {
+      optionId: "pizza",
+      voterToken: "t-1",
+      voterAvatar: { seed: "Ada", tint: "f8c9b9" },
+      castAt: new Date("2026-01-01T12:00:00Z"),
+    },
+    {
+      optionId: "pizza",
+      voterToken: "t-2",
+      voterAvatar: { seed: "Kai", tint: "f6e0a4" },
+      castAt: new Date("2026-01-01T12:05:00Z"),
+    },
+    {
+      optionId: "sushi",
+      voterToken: "t-3",
+      voterAvatar: { seed: "Noor", tint: "e3d2f2" },
+      castAt: new Date("2026-01-01T12:09:00Z"),
+    },
+  ],
 };
 
 function callerFor(
@@ -227,23 +246,38 @@ describe("polls.getVotePage suggestions", () => {
   });
 });
 describe("polls.getCreatorPoll", () => {
-  test("returns the ballot with derived counts and the pending list", async () => {
+  test("returns the race and who has voted, never who voted for what", async () => {
+    const result = await callerFor().polls.getCreatorPoll({ pollId: "poll-1" });
+
+    expect(result.race).toMatchObject({
+      totalVoters: 3,
+      lead: {
+        kind: "single",
+        aheadBy: 1,
+        option: { id: "pizza", votes: 2 },
+      },
+      pack: [{ id: "sushi", votes: 1, suggestedBy: { name: "Lee" } }],
+    });
+    expect(result.crew).toEqual({
+      count: 3,
+      recent: [
+        { seed: "Noor", tint: "e3d2f2" },
+        { seed: "Kai", tint: "f6e0a4" },
+        { seed: "Ada", tint: "f8c9b9" },
+      ],
+      lastCastAt: "2026-01-01T12:09:00.000Z",
+    });
+    expect(JSON.stringify(result)).not.toMatch(/t-1|t-2|t-3|voterToken/);
+  });
+
+  test("returns the poll header and the pending list", async () => {
     await expect(
       callerFor().polls.getCreatorPoll({ pollId: "poll-1" }),
-    ).resolves.toEqual({
+    ).resolves.toMatchObject({
       id: "poll-1",
       title: "Friday dinner",
       status: "open",
       closesAt: poll.closesAt.toISOString(),
-      options: [
-        { id: "pizza", label: "Pizza", voteCount: 2, suggestedBy: null },
-        {
-          id: "sushi",
-          label: "Sushi",
-          voteCount: 1,
-          suggestedBy: { name: "Lee", avatar: { seed: "Lee", tint: "e3d2f2" } },
-        },
-      ],
       pending: [
         {
           id: "salads",

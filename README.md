@@ -39,13 +39,13 @@ A voter opens "Suggest something else" under the ballot. The dialog asks for the
 
 Each voter can have one pending suggestion per poll. A partial unique index on `(poll_id, suggested_by_token)` where the status is `pending` enforces that in the database, so several friends can each pitch an idea but one person cannot flood the creator. After sending, the voter sees `Your suggestion "X" is waiting on Morgan.` in place of the button, including after a reload.
 
-Only the poll's owner can moderate. The owner's page is `/polls/<id>`, reached from the dashboard. In this slice it lists the ballot with vote counts and "Suggested by X" credit, plus one bubble per pending suggestion. F8 adds the live race to the same route. Anyone else who requests that poll gets a not-found response.
+Only the poll's owner can moderate. The owner's page is `/polls/<id>`, reached from the dashboard. It shows the live race with "Suggested by X" credit, plus one bubble per pending suggestion. Anyone else who requests that poll gets a not-found response.
 
 **Add it** moves the suggestion onto the ballot. It appears at `0 votes` with its suggester's credit, and the page announces `Just order salads added to the ballot with 0 votes`. Approval admits an option. It does not endorse it.
 
 **Not this time** declines at once on the server, then leaves a receipt in the bubble's place with an **Undo** button. The receipt stays until the creator leaves the page or declines another suggestion. It is an inline receipt and not a toast because a toast is a timed control that keyboard and screen reader users can miss. The receipt takes focus, so Undo is the next Tab stop.
 
-Focus never falls to the page body when a bubble disappears. After an approval it moves to the next pending bubble, or to the "On the ballot" heading when none remain. After a decline it moves to the receipt, and after Undo to the restored bubble. One `role="status"` line reports every outcome.
+Focus never falls to the page body when a bubble disappears. After an approval it moves to the next pending bubble, or to "The race" heading above the other options when none remain. After a decline it moves to the receipt, and after Undo to the restored bubble. One `role="status"` line reports every outcome.
 
 The Neon HTTP driver has no interactive transactions, so every suggestion write is a single guarded statement in `packages/db/src/suggestions.ts`. The insert checks that the poll is open, that suggestions are on, and that the label is not already on the ballot. A status change only applies to a row still in the expected status. Two racing rulings on one suggestion cannot both win, and repeating a ruling that already happened is a no-op. The label check is not race-proof: two voters who send the same new label at the same instant can both land as pending, and the creator sees both.
 
@@ -54,6 +54,42 @@ The fixture polls have no owner by default, so nobody can moderate them. To try 
 ```bash
 SEED_CREATOR_EMAIL=you@example.com pnpm --filter @tiebreak-app/db db:seed
 ```
+
+### Live race
+
+The creator's page and the voter's page show the same race, built from the same vote rows on every read. No count is stored.
+
+- **The leader gets a tally, not a bar.** One tick per voter, lit for each voter behind the leader. Eleven voters with five lit reads as a close race. A full-width bar would read as a landslide.
+- **The other options get bars relative to the leader.** Three votes against a five-vote leader draws 60%. The bar answers "how far behind?" and the text answers "how many?".
+- **A percentage never appears without its count.** "45%" sits beside "5 of 11 votes". Percentages are whole numbers.
+- **Ties are said in words.** A tie for the lead becomes one card reading "Tied for the lead" that lists every tied option in ballot order, with "Tied at 4 votes each". Options tied further down say "Tied with Heat". Sorting never picks a winner.
+- **No votes means no leader.** The card reads "No votes yet" and asks the creator to share the link.
+
+Both pages poll their own query every 5 seconds while the poll is open and the tab is visible. Polling never moves focus or scroll. When options change rank, the rows slide to their new places, and bars ease to their new width. Both are off under `prefers-reduced-motion`.
+
+Each page has one polite live region for the race. It is a visually hidden sentence such as "Detroit-style from Emmy's leads with 5 of 11 votes, ahead by 2." It says nothing on load, speaks only when that sentence changes, and speaks at most once every 20 seconds, so a busy poll cannot flood a screen reader. The visible scoreline is not a live region, which lets it stay current while announcements are throttled.
+
+#### The voter's side (design challenge 1)
+
+The stance is Social Race. Once a voter has voted, they see the same honest race as the creator. Who backed what stays on the server until the poll settles.
+
+The server enforces this. `getVotePage` returns the race only when the caller's voter token already has a vote, so someone who has not voted gets no counts to be swayed by. The response never carries another voter's name, avatar or token. The creator's page shows who has voted, as faces and a count, and never who voted for what.
+
+Seeing the race may sway people who vote later. That is intended. The group chat is already talking about the vote, and hiding the counts from people who have voted would only send them back to the chat to ask.
+
+The three states share one URL, and each makes clear whether the voter can still act:
+
+1. **Just voted.** A teal strip reads "Vote counted, Sam" and "You picked Pepperoni from Slice House", and takes focus. The race follows, with a "Your vote" chip on the voter's own row. The confirmation uses the voter's name once and adds no animation.
+2. **Back while voting is open.** The strip reads "You backed Pepperoni from Slice House" and "Votes are final. The race is still on." There is no ballot. The tab title becomes "You voted · {poll title}", so a screen reader user hears why the ballot is missing. The return visit is recognized by the voter token stored in that browser.
+3. **Latecomer, after the close.** The decision is a result, not an apology: a "Voting closed" header, no ballot, and the settled race with attribution. F9 builds it with the reveal. Until then the page says "Voting has closed."
+
+The voter's page has "Copy link · nudge the stragglers" and "Suggest something else". It has no creator controls.
+
+#### The tally past 20 voters
+
+Per-voter ticks stop being readable once they get thin. Up to 20 voters the leader gets ticks. From 21 the tick row becomes one meter: butter fills the leader's share of all voters, and tangerine-deep fills the rest. It is the same picture at a coarser grain. It is measured against the total, so 9 of 24 fills 38% and still does not look like a landslide. The other options keep their leader-relative bars, and every percentage keeps its count.
+
+The threshold is `TICK_LIMIT` in `packages/api/src/race.ts`. Votes are final, so the voter count only rises and the switch happens once. It never flips back and forth during a poll.
 
 ## Getting Started
 
