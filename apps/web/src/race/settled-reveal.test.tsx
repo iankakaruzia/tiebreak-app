@@ -10,12 +10,20 @@ const voter = (name: string) => ({
   avatar: { seed: name, tint: "cbe2d8" },
 });
 
-const option = (id: string, label: string, votes: number) => ({
+const option = (
+  id: string,
+  label: string,
+  votes: number,
+  suggestedBy: {
+    name: string;
+    avatar: { seed: string; tint: string };
+  } | null = null,
+) => ({
   id,
   label,
   votes,
   percent: votes * 10,
-  suggestedBy: null,
+  suggestedBy,
   voters: Array.from({ length: votes }, (_, index) =>
     voter(index === 0 ? "You" : `${label} voter ${index}`),
   ),
@@ -27,6 +35,7 @@ const winner: SettledReveal = {
   shareUrl: "https://tiebreak.test/p/meal-out",
   creatorName: "Morgan",
   settledAt: "2026-10-05T19:00:00.000Z",
+  totalVoters: 9,
   options: [
     option("thursday", "Thursday 24 September", 4),
     option("friday", "Friday 25 September", 3),
@@ -47,6 +56,7 @@ const winner: SettledReveal = {
 const tie: SettledReveal = {
   ...winner,
   title: "Pizza night: what are we ordering?",
+  totalVoters: 11,
   options: [option("detroit", "Detroit-style from Emmy’s", 4)],
   result: {
     kind: "tie",
@@ -116,5 +126,30 @@ describe("SettledRevealView", () => {
     expect(
       screen.queryByRole("button", { name: "Reopen voting" }),
     ).not.toBeInTheDocument();
+  });
+
+  test("shows suggestion attribution after settlement", () => {
+    const suggestedOption = option(
+      "suggested",
+      "A new option",
+      2,
+      voter("Riley"),
+    );
+    render(
+      <SettledRevealView
+        reveal={{
+          ...winner,
+          options: [suggestedOption],
+          result: {
+            kind: "winner",
+            option: suggestedOption,
+            aheadBy: 2,
+          },
+        }}
+        isCreator={false}
+      />,
+    );
+
+    expect(screen.getByText("Suggested by Riley")).toBeInTheDocument();
   });
 });

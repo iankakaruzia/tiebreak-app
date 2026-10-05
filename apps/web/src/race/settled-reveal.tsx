@@ -1,7 +1,7 @@
 "use client";
 
 import type { SettledOption, SettledReveal } from "@tiebreak-app/api/race";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { getAvatarUrl } from "@/app/p/[pollId]/vote-helpers";
 
 const focusRing =
@@ -17,6 +17,9 @@ export function SettledRevealView({
   onReopen?: () => void;
 }) {
   const [copyStatus, setCopyStatus] = useState("");
+  const [revealVisit, setRevealVisit] = useState<
+    "pending" | "first" | "repeat"
+  >("pending");
   const { result } = reveal;
   const isTie = result.kind === "tie";
   const highlightedIds = new Set(
@@ -30,6 +33,19 @@ export function SettledRevealView({
     (option) => !highlightedIds.has(option.id),
   );
 
+  useEffect(() => {
+    const storageKey = `tiebreak:revealed:${reveal.shareUrl}`;
+    const reducedMotion =
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!reducedMotion && !window.sessionStorage.getItem(storageKey)) {
+      window.sessionStorage.setItem(storageKey, "1");
+      setRevealVisit("first");
+    } else {
+      setRevealVisit("repeat");
+    }
+  }, [reveal.shareUrl]);
+
   async function copyResult() {
     try {
       await window.navigator.clipboard.writeText(reveal.copyResult);
@@ -40,7 +56,11 @@ export function SettledRevealView({
   }
 
   return (
-    <div className="min-h-full bg-cream px-5 pb-8 text-cocoa">
+    <div
+      className={`min-h-full bg-cream px-5 pb-8 text-cocoa transition-transform duration-500 motion-reduce:transition-none ${
+        revealVisit === "pending" ? "translate-y-2" : "translate-y-0"
+      }`}
+    >
       <div className="mx-auto w-full max-w-[375px]">
         <header className="flex items-center gap-2 pt-[18px]">
           <span
@@ -116,8 +136,8 @@ export function SettledRevealView({
             </p>
           ) : null}
           <p className="mt-4 text-pretty font-body text-[0.9375rem] text-cocoa-soft leading-normal">
-            {reveal.options.reduce((total, option) => total + option.votes, 0)}{" "}
-            votes in. Closed{" "}
+            {reveal.totalVoters} {reveal.totalVoters === 1 ? "vote" : "votes"}{" "}
+            in. Closed{" "}
             {new Intl.DateTimeFormat("en", {
               dateStyle: "medium",
               timeStyle: "short",
@@ -175,6 +195,7 @@ function WinnerCard({
       <h2 className="mt-3 font-display font-extrabold text-[1.875rem] leading-tight">
         {option.label}
       </h2>
+      <SuggestedBy option={option} />
       <p className="mt-3 inline-flex rounded-full bg-cocoa/35 px-3.5 py-1.5 font-body font-bold text-[0.8125rem] tabular-nums">
         {option.votes} votes · won by {aheadBy}
       </p>
@@ -192,6 +213,7 @@ function TieCard({ option }: { option: SettledOption }) {
       <h2 className="mt-3 font-display font-extrabold text-2xl leading-tight">
         {option.label}
       </h2>
+      <SuggestedBy option={option} />
       <p className="mt-2.5 font-body font-extrabold tabular-nums">
         {option.votes} votes · {option.percent}%
       </p>
@@ -213,6 +235,7 @@ function ResultRow({ option, last }: { option: SettledOption; last: boolean }) {
           {option.votes} {option.votes === 1 ? "vote" : "votes"}
         </p>
       </div>
+      <SuggestedBy option={option} />
       <div
         aria-hidden="true"
         className="mt-2.5 h-[11px] overflow-hidden rounded-full bg-cream-deep"
@@ -230,6 +253,14 @@ function ResultRow({ option, last }: { option: SettledOption; last: boolean }) {
       ) : null}
     </li>
   );
+}
+
+function SuggestedBy({ option }: { option: SettledOption }) {
+  return option.suggestedBy ? (
+    <p className="mt-2 font-body font-bold text-[0.8125rem] text-cocoa-soft">
+      Suggested by {option.suggestedBy.name}
+    </p>
+  ) : null;
 }
 
 function Attribution({

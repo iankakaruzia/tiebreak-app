@@ -66,6 +66,7 @@ export type SettledReveal = {
   shareUrl: string;
   creatorName: string;
   settledAt: string;
+  totalVoters: number;
   options: SettledOption[];
   result: SettledResult;
   viewer: {
@@ -255,6 +256,7 @@ export function buildSettledReveal(
   return {
     ...poll,
     settledAt: poll.settledAt.toISOString(),
+    totalVoters,
     options: settledOptions,
     result,
     viewer: {
