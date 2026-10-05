@@ -1,7 +1,7 @@
 "use client";
 
 import type { SettledOption, SettledReveal } from "@tiebreak-app/api/race";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { getAvatarUrl } from "@/app/p/[pollId]/vote-helpers";
 
 const focusRing =
@@ -16,6 +16,7 @@ export function SettledRevealView({
   isCreator: boolean;
   onReopen?: () => void;
 }) {
+  const revealRef = useRef<HTMLDivElement>(null);
   const [copyStatus, setCopyStatus] = useState("");
   const [revealVisit, setRevealVisit] = useState<
     "pending" | "first" | "repeat"
@@ -41,6 +42,15 @@ export function SettledRevealView({
     if (!reducedMotion && !window.sessionStorage.getItem(storageKey)) {
       window.sessionStorage.setItem(storageKey, "1");
       setRevealVisit("first");
+      if (typeof revealRef.current?.animate === "function") {
+        revealRef.current.animate(
+          [
+            { opacity: 0, transform: "translateY(8px)" },
+            { opacity: 1, transform: "translateY(0)" },
+          ],
+          { duration: 500, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
+        );
+      }
     } else {
       setRevealVisit("repeat");
     }
@@ -57,7 +67,8 @@ export function SettledRevealView({
 
   return (
     <div
-      className={`min-h-full bg-cream px-5 pb-8 text-cocoa transition-transform duration-500 motion-reduce:transition-none ${
+      ref={revealRef}
+      className={`min-h-full bg-cream px-5 pb-8 text-cocoa ${
         revealVisit === "pending" ? "translate-y-2" : "translate-y-0"
       }`}
     >
