@@ -69,6 +69,26 @@ Both pages poll their own query every 5 seconds while the poll is open and the t
 
 Each page has one polite live region for the race. It is a visually hidden sentence such as "Detroit-style from Emmy's leads with 5 of 11 votes, ahead by 2." It says nothing on load, speaks only when that sentence changes, and speaks at most once every 20 seconds, so a busy poll cannot flood a screen reader. The visible scoreline is not a live region, which lets it stay current while announcements are throttled.
 
+### Close and reveal
+
+F9 keeps settlement authoritative without adding a scheduler. Reads evaluate an expired UTC deadline and atomically settle the poll on demand; the creator can also end voting immediately. Votes and suggestions remain rejected after the close. A settled poll can be reopened only by its creator, after an explicit confirmation and a new future closing datetime defaulted to 24 hours from now. The selected local datetime is stored as UTC.
+
+The reveal was designed from the tie outward. Tied options receive identical butter cards with a plain `TIED` treatment; there is no crown, trophy, or tangerine winner card. A clear winner receives the single tangerine winner card. Attribution is withheld in every open response and appears on the settled screen for every option as named voter chips. A viewer who did not vote sees the neutral note `You didn’t vote this time`. The authored reveal treatment is reserved for the first settle visit; repeat visits and reduced-motion users retain the same information through static copy, color, and hierarchy.
+
+`Copy result` and `Copy link` have different contracts. A winner result copies:
+
+```text
+{pollTitle} → {winnerName} wins with {winnerVotes} of {totalVotes} votes. {voteUrl}
+```
+
+A tie result copies:
+
+```text
+{pollTitle} → Tied at {tieVotes} votes each: {optionNames}, out of {totalVotes} votes. {voteUrl}
+```
+
+`Copy link` copies only `{voteUrl}`. The actions announce `Result copied` and `Link copied` separately through a status region.
+
 #### The voter's side (design challenge 1)
 
 The stance is Social Race. Once a voter has voted, they see the same honest race as the creator. Who backed what stays on the server until the poll settles.
@@ -81,7 +101,7 @@ The three states share one URL, and each makes clear whether the voter can still
 
 1. **Just voted.** A teal strip reads "Vote counted, Sam" and "You picked Pepperoni from Slice House", and takes focus. The race follows, with a "Your vote" chip on the voter's own row. The confirmation uses the voter's name once and adds no animation.
 2. **Back while voting is open.** The strip reads "You backed Pepperoni from Slice House" and "Votes are final. The race is still on." There is no ballot. The tab title becomes "You voted · {poll title}", so a screen reader user hears why the ballot is missing. The return visit is recognized by the voter token stored in that browser.
-3. **Latecomer, after the close.** The decision is a result, not an apology: a "Voting closed" header, no ballot, and the settled race with attribution. F9 builds it with the reveal. Until then the page says "Voting has closed."
+3. **Latecomer, after the close.** The decision is a result, not an apology: a "Voting closed" header, no ballot, the settled race with attribution, and the neutral note `You didn’t vote this time`.
 
 The voter's page has "Copy link · nudge the stragglers" and "Suggest something else". It has no creator controls.
 
