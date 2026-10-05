@@ -355,6 +355,34 @@ describe("VotePage", () => {
     ).toHaveTextContent("5 of 11 votes · ahead by 2");
   });
 
+  test("confirms the vote and keeps fetching when the race does not load after a cast", async () => {
+    const user = userEvent.setup();
+    mutateAsync.mockResolvedValue({ pollId: "pizza-night", voteId: "vote-1" });
+    queryState.refetch.mockResolvedValue({ isError: true });
+    render(<VotePage pollId="pizza-night" />);
+    await user.type(screen.getByLabelText("Your name"), "Sam");
+    await user.click(screen.getByLabelText("Pepperoni from Slice House"));
+    await user.click(screen.getByRole("button", { name: /Cast my vote for/ }));
+    await user.click(screen.getByRole("button", { name: "Yes, cast it" }));
+
+    const receipt = await screen.findByRole("heading", {
+      name: "Vote counted, Sam",
+    });
+    expect(receipt).toHaveFocus();
+    expect(
+      screen.getByText("You picked Pepperoni from Slice House"),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("radio")).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: /cast my vote/i }),
+    ).not.toBeInTheDocument();
+
+    const options = vi.mocked(useQuery).mock.lastCall?.[0] as unknown as {
+      refetchInterval: (query: { state: { data?: VotePageData } }) => unknown;
+    };
+    expect(options.refetchInterval({ state: { data } })).toBe(5000);
+  });
+
   test("a returning voter sees their pick and the race, with no ballot", () => {
     queryState.data = voted;
     render(<VotePage pollId="pizza-night" />);

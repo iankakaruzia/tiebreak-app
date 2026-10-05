@@ -96,9 +96,12 @@ export default function VotePage({ pollId }: { pollId: string }) {
       { pollId, voterToken },
       {
         enabled: Boolean(voterToken),
-        // The race only exists once this voter has voted, so the ballot never polls.
+        // The race only exists once this voter has voted, so the ballot never
+        // polls. After a cast it polls even without a race, so a failed
+        // refresh recovers on its own.
         refetchInterval: (query) =>
-          query.state.data?.race && query.state.data.poll.status === "open"
+          query.state.data?.poll.status === "open" &&
+          (castSuccess || query.state.data.race)
             ? RACE_POLL_MS
             : false,
       },
@@ -189,6 +192,14 @@ export default function VotePage({ pollId }: { pollId: string }) {
         me={votePage.data.me}
         justCast={castSuccess}
         pendingLabel={votePage.data.mySuggestion?.label ?? null}
+      />
+    );
+  // The vote is saved even if the refresh that follows it failed.
+  if (castSuccess)
+    return (
+      <CastReceipt
+        name={state.name.trim()}
+        option={selectedOption?.label ?? "your choice"}
       />
     );
 
@@ -510,6 +521,29 @@ function ErrorMessage({ id, children }: { id: string; children: string }) {
     >
       {children}
     </p>
+  );
+}
+
+function CastReceipt({ name, option }: { name: string; option: string }) {
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => heading.current?.focus(), []);
+
+  return (
+    <main className="min-h-full bg-cream px-5 pt-16 text-center text-cocoa">
+      <div className="mx-auto max-w-form rounded-[22px] border-[2.5px] border-cocoa bg-teal-soft p-6">
+        <h1
+          ref={heading}
+          tabIndex={-1}
+          className={`font-display font-extrabold text-[1.75rem] leading-tight ${focusRing}`}
+        >
+          Vote counted, {name}
+        </h1>
+        <p className="mt-3 font-body font-bold">You picked {option}</p>
+        <p className="mt-2 font-body text-cocoa-soft">
+          The race will show up here in a moment.
+        </p>
+      </div>
+    </main>
   );
 }
 
