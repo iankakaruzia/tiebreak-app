@@ -2,10 +2,18 @@
 
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Button } from "@tiebreak-app/ui/components/button";
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+} from "@tiebreak-app/ui/components/dialog";
 import { useEffect, useRef, useState } from "react";
 import { LeaderCard } from "@/race/leader-card";
 import { PackList } from "@/race/pack-list";
 import { raceLine, summarize } from "@/race/race-copy";
+import { SettledRevealView } from "@/race/settled-reveal";
 import { useLiveAnnouncement } from "@/race/use-live-announcement";
 import { authoredErrorMessage } from "@/utils/authored-error";
 import { formatClosesLabel } from "@/utils/format-closing";
@@ -34,8 +42,12 @@ export default function CreatorPoll({ pollId }: { pollId: string }) {
     ),
   );
   const moderate = useMutation(trpc.polls.moderateSuggestion.mutationOptions());
+  const endVoting = useMutation(trpc.polls.endVoting.mutationOptions());
+  const reopenVoting = useMutation(trpc.polls.reopenVoting.mutationOptions());
   const [status, setStatus] = useState("");
   const [declined, setDeclined] = useState<PendingSuggestionData | null>(null);
+  const [reopenOpen, setReopenOpen] = useState(false);
+  const [reopenAt, setReopenAt] = useState(() => defaultReopenAt());
   // Tracks a ruling in flight. Not poll.isFetching: the race polls every few
   // seconds, and that must not disable the moderation buttons mid-click.
   const [busy, setBusy] = useState(false);
@@ -79,6 +91,88 @@ export default function CreatorPoll({ pollId }: { pollId: string }) {
 
   const data = poll.data;
   const open = data.status === "open";
+  if (!open && data.reveal) {
+    return (
+      <>
+        <SettledRevealView
+          reveal={data.reveal}
+          isCreator
+          onReopen={() => {
+            setReopenAt(defaultReopenAt());
+            setReopenOpen(true);
+          }}
+        />
+        <Dialog open={reopenOpen} onOpenChange={setReopenOpen}>
+          <DialogContent
+            role="dialog"
+            aria-modal="true"
+            showCloseButton={false}
+            className="fixed inset-x-0 top-auto bottom-0 mx-auto w-[calc(100%-2.5rem)] max-w-[335px] translate-x-0 translate-y-0 gap-0 rounded-[26px] border-[2.5px] border-cocoa bg-card p-[26px_22px_22px] text-cocoa sm:bottom-5"
+          >
+            <DialogTitle className="font-display font-extrabold text-[1.625rem] leading-tight tracking-tight">
+              Reopen voting?
+            </DialogTitle>
+            <DialogDescription className="mt-3 font-body text-base text-cocoa-soft leading-body">
+              This brings the poll back for another round. Choose a new closing
+              time for the crew.
+            </DialogDescription>
+            <label
+              htmlFor="reopen-closes-at"
+              className="mt-5 font-body font-extrabold text-[0.9375rem]"
+            >
+              New closing time
+            </label>
+            <input
+              id="reopen-closes-at"
+              type="datetime-local"
+              value={reopenAt}
+              min={formatDateTimeLocal(new Date())}
+              onChange={(event) => setReopenAt(event.target.value)}
+              className={`mt-2 min-h-12 rounded-full border-[2.5px] border-cocoa bg-cream px-4 font-body ${focusRing}`}
+            />
+            <div className="mt-5 grid gap-2.5">
+              <Button
+                type="button"
+                className={`min-h-[52px] bg-teal text-cream shadow-press-teal ${focusRing}`}
+                disabled={reopenVoting.isPending}
+                onClick={async () => {
+                  const nextClosing = new Date(reopenAt);
+                  if (nextClosing <= new Date()) {
+                    setStatus("Choose a future closing time.");
+                    return;
+                  }
+                  try {
+                    await reopenVoting.mutateAsync({
+                      pollId,
+                      closesAt: nextClosing.toISOString(),
+                    });
+                    setReopenOpen(false);
+                    setStatus("");
+                    await poll.refetch();
+                  } catch {
+                    setStatus("Could not reopen voting. Try again.");
+                  }
+                }}
+              >
+                Reopen voting
+              </Button>
+              <DialogClose
+                render={
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className={`min-h-12 ${focusRing}`}
+                  />
+                }
+              >
+                Keep it closed
+              </DialogClose>
+            </div>
+          </DialogContent>
+        </Dialog>
+      </>
+    );
+  }
   const score = raceLine(data.race);
   const shareUrl = `${window.location.origin}/p/${pollId}`;
 
@@ -281,6 +375,25 @@ export default function CreatorPoll({ pollId }: { pollId: string }) {
             </svg>
             Copy link
           </button>
+          {open ? (
+            <button
+              type="button"
+              className={`inline-flex min-h-11 flex-none items-center justify-center rounded-full border-[2.5px] border-cocoa bg-card px-6 py-3 font-body font-bold text-[0.9375rem] hover:bg-cream-deep active:translate-y-[1.5px] ${focusRing}`}
+              disabled={endVoting.isPending}
+              onClick={async () => {
+                setStatus("");
+                try {
+                  await endVoting.mutateAsync({ pollId });
+                  await poll.refetch();
+                  setStatus("Voting ended");
+                } catch {
+                  setStatus("Could not end voting. Try again.");
+                }
+              }}
+            >
+              End voting
+            </button>
+          ) : null}
         </section>
 
         <p
@@ -295,6 +408,15 @@ export default function CreatorPoll({ pollId }: { pollId: string }) {
       </div>
     </main>
   );
+}
+
+function formatDateTimeLocal(date: Date) {
+  const pad = (value: number) => String(value).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
+
+function defaultReopenAt() {
+  return formatDateTimeLocal(new Date(Date.now() + 24 * 60 * 60 * 1000));
 }
 
 const UNITS = [

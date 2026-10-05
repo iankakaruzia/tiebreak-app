@@ -12,6 +12,7 @@ import {
 import { Input } from "@tiebreak-app/ui/components/input";
 import { Label } from "@tiebreak-app/ui/components/label";
 import { useEffect, useRef, useState } from "react";
+import { SettledRevealView } from "@/race/settled-reveal";
 import { trpc } from "@/utils/trpc";
 import { SuggestionEntry } from "./suggestion-entry";
 import {
@@ -174,6 +175,10 @@ export default function VotePage({ pollId }: { pollId: string }) {
         title="This poll is missing."
         body="Ask the person who shared it for a fresh link."
       />
+    );
+  if (poll.status !== "open" && votePage.data.reveal)
+    return (
+      <SettledRevealView reveal={votePage.data.reveal} isCreator={false} />
     );
   if (poll.status !== "open")
     return (

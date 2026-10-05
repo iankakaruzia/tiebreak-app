@@ -39,6 +39,7 @@ type CreatorPollData = {
     lastCastAt: string | null;
   };
   pending: Array<{ id: string; label: string; suggestedBy: Credit }>;
+  reveal?: unknown;
 };
 
 const queryState = vi.hoisted(() => ({
@@ -61,6 +62,8 @@ vi.mock("@/utils/trpc", () => ({
         queryOptions: (_input: unknown, options: unknown) => options,
       },
       moderateSuggestion: { mutationOptions: () => ({}) },
+      endVoting: { mutationOptions: () => ({}) },
+      reopenVoting: { mutationOptions: () => ({}) },
     },
   },
 }));
@@ -178,15 +181,15 @@ describe("CreatorPoll", () => {
     expect(document.body).not.toHaveTextContent(/write-in/i);
   });
 
-  test("keeps the creator's controls to what works today", async () => {
+  test("keeps link sharing and adds creator-only End voting", async () => {
     const writeText = vi.fn().mockResolvedValue(undefined);
     const user = userEvent.setup();
     vi.spyOn(navigator.clipboard, "writeText").mockImplementation(writeText);
     render(<CreatorPoll pollId="pizza-night" />);
 
     expect(
-      screen.queryByRole("button", { name: /end voting/i }),
-    ).not.toBeInTheDocument();
+      screen.getByRole("button", { name: "End voting" }),
+    ).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Copy link" }));
 
     expect(writeText).toHaveBeenCalledWith(
@@ -195,6 +198,16 @@ describe("CreatorPoll", () => {
     await waitFor(() =>
       expect(screen.getByRole("status")).toHaveTextContent("Link copied"),
     );
+  });
+
+  test("ends voting and refreshes the creator view", async () => {
+    const user = userEvent.setup();
+    render(<CreatorPoll pollId="pizza-night" />);
+
+    await user.click(screen.getByRole("button", { name: "End voting" }));
+
+    expect(mutateAsync).toHaveBeenCalledWith({ pollId: "pizza-night" });
+    expect(queryState.refetch).toHaveBeenCalled();
   });
 
   test("a background poll does not disable moderation or move focus", () => {
@@ -251,6 +264,47 @@ describe("CreatorPoll", () => {
 
     expect(document.body).not.toHaveTextContent("updates as votes land");
     expect(document.body).not.toHaveTextContent("Closes");
+  });
+
+  test("requires confirmation and a new defaulted deadline to reopen", async () => {
+    queryState.data = {
+      ...base,
+      status: "settled",
+      reveal: {
+        title: base.title,
+        shareUrl: "https://tiebreak.test/p/pizza-night",
+        creatorName: "Morgan",
+        settledAt: "2026-10-05T19:00:00.000Z",
+        options: [],
+        result: { kind: "none", options: [] },
+        viewer: { backedOptionIds: [], isLatecomer: false },
+        copyResult: "Pizza result",
+        copyLink: "https://tiebreak.test/p/pizza-night",
+      },
+    };
+    const user = userEvent.setup();
+    render(<CreatorPoll pollId="pizza-night" />);
+
+    await user.click(screen.getByRole("button", { name: "Reopen voting" }));
+
+    const dialog = screen.getByRole("dialog", { name: "Reopen voting?" });
+    expect(dialog).toBeInTheDocument();
+    const input = within(dialog).getByLabelText("New closing time");
+    expect((input as HTMLInputElement).value).toMatch(
+      /^20\d\d-\d\d-\d\dT\d\d:\d\d$/,
+    );
+    expect(
+      within(dialog).getByRole("button", { name: "Keep it closed" }),
+    ).toBeInTheDocument();
+
+    await user.click(
+      within(dialog).getByRole("button", { name: "Reopen voting" }),
+    );
+    expect(mutateAsync).toHaveBeenCalledWith({
+      pollId: "pizza-night",
+      closesAt: expect.stringMatching(/Z$/),
+    });
+    expect(queryState.refetch).toHaveBeenCalled();
   });
 
   test("shows the pending bubble with the host copy and both rulings", () => {

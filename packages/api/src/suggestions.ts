@@ -1,3 +1,4 @@
+import { settlePollIfDue } from "@tiebreak-app/db/poll-writes";
 import type { Option, Poll } from "@tiebreak-app/db/schema/polls";
 import {
   insertPendingSuggestion,
@@ -123,6 +124,9 @@ export const getCreatorPoll = protectedProcedure
   .input(z.object({ pollId: z.string().min(1) }))
   .query(async ({ ctx, input }) => {
     const poll = await findOwnedPoll(ctx, ctx.session.user.id, input.pollId);
+    if (poll.status === "open" && poll.closesAt <= new Date()) {
+      await settlePollIfDue(ctx.db, poll.id);
+    }
     const inOrder = poll.options.toSorted(
       (left, right) => left.displayOrder - right.displayOrder,
     );

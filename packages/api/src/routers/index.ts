@@ -1,3 +1,5 @@
+import { settlePollIfDue } from "@tiebreak-app/db/poll-writes";
+
 import { buildDashboardViewModel } from "../dashboard";
 import { protectedProcedure, publicProcedure, router } from "../index";
 import {
@@ -30,10 +32,23 @@ export const appRouter = router({
     };
   }),
   dashboard: protectedProcedure.query(async ({ ctx }) => {
-    const polls = await ctx.db.query.polls.findMany({
+    let polls = await ctx.db.query.polls.findMany({
       where: (polls, { eq }) => eq(polls.creatorId, ctx.session.user.id),
       with: { options: true, votes: true },
     });
+
+    const expired = polls.filter(
+      (poll) => poll.status === "open" && poll.closesAt <= new Date(),
+    );
+    if (expired.length) {
+      await Promise.all(
+        expired.map((poll) => settlePollIfDue(ctx.db, poll.id)),
+      );
+      polls = await ctx.db.query.polls.findMany({
+        where: (polls, { eq }) => eq(polls.creatorId, ctx.session.user.id),
+        with: { options: true, votes: true },
+      });
+    }
 
     return buildDashboardViewModel(polls);
   }),
