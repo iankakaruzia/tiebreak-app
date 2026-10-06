@@ -15,6 +15,7 @@ const queryState = vi.hoisted(() => ({
   data: undefined as VotePageData | undefined,
   isPending: false,
   isError: false,
+  error: null as { data?: { code?: string } } | null,
   refetch: vi.fn(),
 }));
 const mutateAsync = vi.hoisted(() => vi.fn());
@@ -196,6 +197,7 @@ describe("VotePage", () => {
     queryState.data = data;
     queryState.isPending = false;
     queryState.isError = false;
+    queryState.error = null;
     mutationState.isPending = false;
     mutateAsync.mockReset();
     queryState.refetch.mockReset();
@@ -492,6 +494,29 @@ describe("VotePage", () => {
     ).not.toBeInTheDocument();
   });
 
+  test("renders the screen-14 missing poll state for a not-found query", () => {
+    queryState.data = undefined;
+    queryState.isError = true;
+    queryState.error = { data: { code: "NOT_FOUND" } };
+
+    render(<VotePage pollId="missing" />);
+
+    expect(
+      screen.getByRole("heading", { name: "This poll isn’t here." }),
+    ).toBeInTheDocument();
+    expect(screen.getByText("404")).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "Try as guest" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "Back to Tiebreak" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/Settled polls stay up for 30 days/),
+    ).toBeInTheDocument();
+    expect(screen.queryByText("Log in")).not.toBeInTheDocument();
+  });
+
   test("polls only once the voter can see an open race", () => {
     queryState.data = data;
     render(<VotePage pollId="pizza-night" />);
@@ -574,6 +599,29 @@ describe("VotePage", () => {
     ).not.toBeInTheDocument();
     expect(
       screen.queryByRole("button", { name: /suggest/i }),
+    ).not.toBeInTheDocument();
+  });
+
+  test("sends a settled latecomer to the shared reveal without a ballot", () => {
+    queryState.data = {
+      ...data,
+      poll: { ...data.poll, status: "settled" },
+      reveal: {
+        ...settledReveal,
+        viewer: { backedOptionIds: [], isLatecomer: true },
+      },
+    };
+    render(<VotePage pollId="pizza-night" />);
+
+    expect(
+      screen.getByRole("heading", { name: "It’s settled." }),
+    ).toBeInTheDocument();
+    expect(screen.getByText("You didn’t vote this time.")).toBeInTheDocument();
+    expect(
+      screen.queryByRole("radiogroup", { name: "Pick a face" }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: /cast my vote/i }),
     ).not.toBeInTheDocument();
   });
 

@@ -4,9 +4,16 @@ import { createTRPCClient, httpBatchLink } from "@trpc/client";
 import { createTRPCOptionsProxy } from "@trpc/tanstack-react-query";
 import { toast } from "sonner";
 
+export function shouldNotifyQueryError(
+  error: Error | { data?: { code?: string } | undefined },
+) {
+  return !("data" in error) || error.data?.code !== "NOT_FOUND";
+}
+
 export const queryClient = new QueryClient({
   queryCache: new QueryCache({
     onError: (error, query) => {
+      if (!shouldNotifyQueryError(error)) return;
       toast.error(error.message, {
         action: {
           label: "retry",
