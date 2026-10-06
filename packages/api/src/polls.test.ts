@@ -4,6 +4,9 @@ import { beforeEach, describe, expect, test, vi } from "vitest";
 const writes = vi.hoisted(() => ({
   insertPollWithOptions: vi.fn(),
   insertVote: vi.fn(),
+  settlePollIfDue: vi.fn(),
+  endPoll: vi.fn(),
+  reopenPoll: vi.fn(),
 }));
 vi.mock("@tiebreak-app/db/poll-writes", () => writes);
 
@@ -45,6 +48,7 @@ function createContext(overrides: Record<string, unknown> = {}) {
 
 const votePagePoll = {
   id: "poll-1",
+  creatorId: "user-42",
   creatorName: "Morgan",
   creatorAvatar: { seed: "Morgan", tint: "cbe2d8" },
   title: "Friday dinner",
@@ -117,6 +121,7 @@ const castVotes = [
 function createVoteContext({
   poll = votePagePoll,
   existingVote = undefined,
+  session,
   transaction = vi.fn(async (callback: (tx: never) => unknown) =>
     callback({
       execute: vi.fn(),
@@ -130,6 +135,7 @@ function createVoteContext({
 }: {
   poll?: typeof votePagePoll | null;
   existingVote?: { id: string };
+  session?: { user: { id: string; name: string; image: null } };
   transaction?: ReturnType<typeof vi.fn>;
 } = {}) {
   return createContext({
@@ -140,12 +146,16 @@ function createVoteContext({
       },
       transaction,
     },
+    ...(session ? { session } : {}),
   });
 }
 
 beforeEach(() => {
   writes.insertPollWithOptions.mockReset().mockResolvedValue(undefined);
   writes.insertVote.mockReset().mockResolvedValue(true);
+  writes.settlePollIfDue.mockReset().mockResolvedValue(false);
+  writes.endPoll.mockReset().mockResolvedValue(true);
+  writes.reopenPoll.mockReset().mockResolvedValue(true);
 });
 
 describe("polls.create", () => {
@@ -270,6 +280,7 @@ describe("polls.getVotePage", () => {
       alreadyVoted: false,
       mySuggestion: null,
       race: null,
+      reveal: null,
       me: null,
     });
   });
@@ -325,6 +336,52 @@ describe("polls.getVotePage", () => {
     expect(JSON.stringify(page)).not.toMatch(/Ada|Kai|t-ada|t-kai|t-me/);
   });
 
+  test("reveals settled attribution and a distinct result payload", async () => {
+    const caller = appRouter.createCaller(
+      createVoteContext({
+        poll: {
+          ...votePagePoll,
+          status: "settled",
+          settledAt: new Date("2026-10-05T19:00:00.000Z"),
+          shareUrl: "https://tiebreak.example/p/poll-1",
+          votes: castVotes,
+        } as never,
+      }),
+    );
+
+    const page = await caller.polls.getVotePage({
+      pollId: "poll-1",
+      voterToken: "t-me",
+    });
+
+    expect(page.reveal).toMatchObject({
+      result: {
+        kind: "winner",
+        option: {
+          id: "option-1",
+          voters: [{ name: "Ada" }, { name: "You" }],
+        },
+      },
+      copyResult:
+        "Friday dinner → Pizza wins with 2 of 3 votes. https://tiebreak.example/p/poll-1",
+      copyLink: "https://tiebreak.example/p/poll-1",
+    });
+  });
+
+  test("keeps settled attribution out of an open response", async () => {
+    const caller = appRouter.createCaller(
+      createVoteContext({ poll: { ...votePagePoll, votes: castVotes } }),
+    );
+
+    const page = await caller.polls.getVotePage({
+      pollId: "poll-1",
+      voterToken: "t-me",
+    });
+
+    expect(page.reveal).toBeNull();
+    expect(JSON.stringify(page)).not.toMatch(/Ada|Kai/);
+  });
+
   test("reports an expired open poll as settled", async () => {
     const caller = appRouter.createCaller(
       createVoteContext({
@@ -335,6 +392,83 @@ describe("polls.getVotePage", () => {
     await expect(
       caller.polls.getVotePage({ pollId: "poll-1", voterToken: "token-1" }),
     ).resolves.toMatchObject({ poll: { status: "settled" } });
+    expect(writes.settlePollIfDue).toHaveBeenCalledWith(
+      expect.anything(),
+      "poll-1",
+    );
+  });
+});
+
+describe("polls.close and polls.reopen", () => {
+  test("lets the owner end an open poll", async () => {
+    const caller = appRouter.createCaller(createVoteContext());
+
+    await expect(caller.polls.endVoting({ pollId: "poll-1" })).resolves.toEqual(
+      { pollId: "poll-1", status: "settled" },
+    );
+    expect(writes.endPoll).toHaveBeenCalledWith(expect.anything(), "poll-1");
+  });
+
+  test("does not let another creator end the poll", async () => {
+    const caller = appRouter.createCaller(
+      createVoteContext({
+        session: { user: { id: "other", name: "Other", image: null } },
+      }),
+    );
+
+    await expect(
+      caller.polls.endVoting({ pollId: "poll-1" }),
+    ).rejects.toMatchObject({ code: "NOT_FOUND" });
+    expect(writes.endPoll).not.toHaveBeenCalled();
+  });
+
+  test("reopens a settled poll with a future closing time", async () => {
+    const closesAt = new Date(Date.now() + 24 * 60 * 60 * 1000);
+    const caller = appRouter.createCaller(
+      createVoteContext({
+        poll: {
+          ...votePagePoll,
+          status: "settled",
+          settledAt: new Date(),
+        } as never,
+      }),
+    );
+
+    await expect(
+      caller.polls.reopenVoting({
+        pollId: "poll-1",
+        closesAt: closesAt.toISOString(),
+      }),
+    ).resolves.toEqual({
+      pollId: "poll-1",
+      status: "open",
+      closesAt: closesAt.toISOString(),
+    });
+    expect(writes.reopenPoll).toHaveBeenCalledWith(
+      expect.anything(),
+      "poll-1",
+      closesAt,
+    );
+  });
+
+  test("rejects a reopen deadline in the past", async () => {
+    const caller = appRouter.createCaller(
+      createVoteContext({
+        poll: {
+          ...votePagePoll,
+          status: "settled",
+          settledAt: new Date(),
+        } as never,
+      }),
+    );
+
+    await expect(
+      caller.polls.reopenVoting({
+        pollId: "poll-1",
+        closesAt: "2020-01-01T00:00:00.000Z",
+      }),
+    ).rejects.toMatchObject({ code: "BAD_REQUEST" });
+    expect(writes.reopenPoll).not.toHaveBeenCalled();
   });
 });
 

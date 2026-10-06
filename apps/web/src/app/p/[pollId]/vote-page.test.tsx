@@ -8,6 +8,7 @@ import {
   within,
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import type { SettledReveal } from "@tiebreak-app/api/race";
 import { afterEach, describe, expect, test, vi } from "vitest";
 
 const queryState = vi.hoisted(() => ({
@@ -72,6 +73,7 @@ type VotePageData = {
     closesAt: string;
     options: Array<{ id: string; label: string; displayOrder: number }>;
   };
+  reveal?: SettledReveal | null;
 };
 
 const data: VotePageData = {
@@ -141,6 +143,51 @@ const voted: VotePageData = {
       packRow("margherita", "Margherita from Lupa", 1, 9),
     ],
   },
+};
+
+const settledReveal: SettledReveal = {
+  title: voted.poll.title,
+  shareUrl: "https://tiebreak.test/p/pizza-night",
+  creatorName: "Morgan",
+  settledAt: "2026-10-05T19:00:00.000Z",
+  totalVoters: 11,
+  options: [
+    {
+      id: "pepperoni",
+      label: "Pepperoni from Slice House",
+      votes: 5,
+      percent: 45,
+      suggestedBy: null,
+      voters: [{ name: "Sam", avatar: { seed: "Sam", tint: "f6e0a4" } }],
+      emptyLabel: null,
+    },
+    {
+      id: "detroit",
+      label: "Detroit-style from Emmy’s",
+      votes: 4,
+      percent: 36,
+      suggestedBy: null,
+      voters: [{ name: "Priya", avatar: { seed: "Priya", tint: "f8c9b9" } }],
+      emptyLabel: null,
+    },
+  ],
+  result: {
+    kind: "winner",
+    option: {
+      id: "pepperoni",
+      label: "Pepperoni from Slice House",
+      votes: 5,
+      percent: 45,
+      suggestedBy: null,
+      voters: [{ name: "Sam", avatar: { seed: "Sam", tint: "f6e0a4" } }],
+      emptyLabel: null,
+    },
+    aheadBy: 1,
+  },
+  viewer: { backedOptionIds: ["pepperoni"], isLatecomer: false },
+  copyResult:
+    "Pizza night: what are we ordering? → Pepperoni from Slice House wins with 5 of 11 votes. https://tiebreak.test/p/pizza-night",
+  copyLink: "https://tiebreak.test/p/pizza-night",
 };
 
 describe("VotePage", () => {
@@ -505,6 +552,28 @@ describe("VotePage", () => {
     expect(screen.queryByLabelText("Your name")).not.toBeInTheDocument();
     expect(
       screen.queryByRole("button", { name: /Cast my vote/ }),
+    ).not.toBeInTheDocument();
+  });
+
+  test("shows the settled reveal to a returning voter", () => {
+    queryState.data = {
+      ...voted,
+      poll: { ...voted.poll, status: "settled" },
+      reveal: settledReveal,
+    };
+    render(<VotePage pollId="pizza-night" />);
+
+    expect(
+      screen.getByRole("heading", { name: "It’s settled." }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("region", { name: "Winning option" }),
+    ).toHaveTextContent("Pepperoni from Slice House");
+    expect(
+      screen.queryByRole("button", { name: /cast my vote/i }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: /suggest/i }),
     ).not.toBeInTheDocument();
   });
 

@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 
-import { buildCrew, buildRace, TICK_LIMIT } from "./race";
+import { buildCrew, buildRace, buildSettledReveal, TICK_LIMIT } from "./race";
 
 const option = (
   id: string,
@@ -42,6 +42,17 @@ const pizza = [
 ];
 const film = [option("jaws", 0), option("heat", 1), option("eeaao", 2)];
 const two = [option("a", 0), option("b", 1)];
+
+const settledVote = (
+  optionId: string,
+  voterToken: string,
+  voterName: string,
+) => ({
+  optionId,
+  voterToken,
+  voterName,
+  voterAvatar: { seed: voterName, tint: "cbe2d8" },
+});
 
 describe("buildRace", () => {
   test("pizza night: a clear leader with counts beside every percent", () => {
@@ -179,5 +190,134 @@ describe("buildCrew", () => {
 
   test("an empty poll has no last vote", () => {
     expect(buildCrew([])).toEqual({ count: 0, recent: [], lastCastAt: null });
+  });
+});
+
+describe("buildSettledReveal", () => {
+  test("reveals a winner and attribution only after settlement", () => {
+    const reveal = buildSettledReveal(
+      pizza,
+      [
+        settledVote("detroit", "pri", "Priya"),
+        settledVote("detroit", "ada", "Ada"),
+        settledVote("pepperoni", "kai", "Kai"),
+      ],
+      "ada",
+      {
+        title: "Pizza night: what are we ordering?",
+        shareUrl: "https://tiebreak.test/p/pizza",
+        creatorName: "Morgan",
+        closesAt: new Date("2026-10-05T18:00:00.000Z"),
+        settledAt: new Date("2026-10-05T19:00:00.000Z"),
+      },
+    );
+
+    expect(reveal.result).toMatchObject({
+      kind: "winner",
+      option: { id: "detroit", label: "detroit", votes: 2 },
+      aheadBy: 1,
+    });
+    expect(
+      reveal.result.kind === "winner" && reveal.result.option.voters,
+    ).toEqual([
+      expect.objectContaining({ name: "Priya" }),
+      expect.objectContaining({ name: "You" }),
+    ]);
+    expect(reveal.copyResult).toBe(
+      "Pizza night: what are we ordering? → detroit wins with 2 of 3 votes. https://tiebreak.test/p/pizza",
+    );
+    expect(reveal.copyLink).toBe("https://tiebreak.test/p/pizza");
+  });
+
+  test("preserves every tied leader with attribution and no winner", () => {
+    const reveal = buildSettledReveal(
+      film,
+      [settledVote("jaws", "pri", "Priya"), settledVote("heat", "ada", "Ada")],
+      undefined,
+      {
+        title: "Film night",
+        shareUrl: "https://tiebreak.test/p/film",
+        creatorName: "Morgan",
+        closesAt: new Date("2026-10-05T18:00:00.000Z"),
+        settledAt: new Date("2026-10-05T19:00:00.000Z"),
+      },
+    );
+
+    expect(reveal.result).toMatchObject({
+      kind: "tie",
+      votesEach: 1,
+      options: [
+        { id: "jaws", voters: [expect.objectContaining({ name: "Priya" })] },
+        { id: "heat", voters: [expect.objectContaining({ name: "Ada" })] },
+      ],
+    });
+    expect(reveal.copyResult).toBe(
+      "Film night → Tied at 1 votes each: jaws and heat, out of 2 votes. https://tiebreak.test/p/film",
+    );
+  });
+
+  test("marks a viewer who did not vote as a latecomer", () => {
+    const reveal = buildSettledReveal(
+      two,
+      [settledVote("a", "other", "Ada")],
+      "late",
+      {
+        title: "Choose",
+        shareUrl: "https://tiebreak.test/p/choose",
+        creatorName: "Morgan",
+        closesAt: new Date("2026-10-05T18:00:00.000Z"),
+        settledAt: new Date("2026-10-05T19:00:00.000Z"),
+      },
+    );
+
+    expect(reveal.viewer).toEqual({
+      backedOptionIds: [],
+      isLatecomer: true,
+    });
+    expect(reveal.options[1]).toMatchObject({
+      label: "b",
+      votes: 0,
+      voters: [],
+      emptyLabel: "Nobody took this one",
+    });
+  });
+
+  test("filters backed options to ballot options and deduplicates them", () => {
+    const reveal = buildSettledReveal(
+      [
+        ...two,
+        option("declined", 2, {
+          source: "suggestion",
+          suggestionStatus: "declined",
+        }),
+      ],
+      [
+        settledVote("a", "me", "Morgan"),
+        settledVote("a", "me", "Morgan"),
+        settledVote("declined", "me", "Morgan"),
+      ],
+      "me",
+      {
+        title: "Choose",
+        shareUrl: "https://tiebreak.test/p/choose",
+        creatorName: "Morgan",
+        closesAt: new Date("2026-10-05T18:00:00.000Z"),
+        settledAt: null,
+      },
+    );
+
+    expect(reveal.viewer.backedOptionIds).toEqual(["a"]);
+  });
+
+  test("uses the closing time when settlement time is unavailable", () => {
+    const reveal = buildSettledReveal(two, [], undefined, {
+      title: "Choose",
+      shareUrl: "https://tiebreak.test/p/choose",
+      creatorName: "Morgan",
+      closesAt: new Date("2026-10-05T18:00:00.000Z"),
+      settledAt: null,
+    });
+
+    expect(reveal.settledAt).toBe("2026-10-05T18:00:00.000Z");
   });
 });

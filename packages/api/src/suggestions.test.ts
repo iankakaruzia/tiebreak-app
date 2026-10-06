@@ -5,6 +5,14 @@ const writes = vi.hoisted(() => ({
   transitionSuggestion: vi.fn(),
 }));
 vi.mock("@tiebreak-app/db/suggestions", () => writes);
+const lifecycle = vi.hoisted(() => ({
+  insertPollWithOptions: vi.fn(),
+  insertVote: vi.fn(),
+  settlePollIfDue: vi.fn().mockResolvedValue(false),
+  endPoll: vi.fn(),
+  reopenPoll: vi.fn(),
+}));
+vi.mock("@tiebreak-app/db/poll-writes", () => lifecycle);
 
 import { appRouter } from "./routers/index";
 
