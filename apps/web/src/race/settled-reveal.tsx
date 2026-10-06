@@ -299,7 +299,13 @@ function Attribution({
 }) {
   return (
     <div className="mt-4 border-current/35 border-t-2 border-dashed pt-4">
-      <p className="mb-2.5 font-display font-extrabold text-xs uppercase tracking-[0.06em]">
+      <p
+        className={`mb-2.5 font-display font-extrabold text-xs uppercase tracking-[0.06em] ${
+          dark
+            ? "inline-flex rounded-full bg-cocoa/35 px-3 py-1 text-cream-bright"
+            : ""
+        }`}
+      >
         Backed by
       </p>
       <ul className="flex flex-wrap gap-[7px]">
