@@ -602,6 +602,29 @@ describe("VotePage", () => {
     ).not.toBeInTheDocument();
   });
 
+  test("sends a settled latecomer to the shared reveal without a ballot", () => {
+    queryState.data = {
+      ...data,
+      poll: { ...data.poll, status: "settled" },
+      reveal: {
+        ...settledReveal,
+        viewer: { backedOptionIds: [], isLatecomer: true },
+      },
+    };
+    render(<VotePage pollId="pizza-night" />);
+
+    expect(
+      screen.getByRole("heading", { name: "It’s settled." }),
+    ).toBeInTheDocument();
+    expect(screen.getByText("You didn’t vote this time.")).toBeInTheDocument();
+    expect(
+      screen.queryByRole("radiogroup", { name: "Pick a face" }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: /cast my vote/i }),
+    ).not.toBeInTheDocument();
+  });
+
   test("offers suggestions only when the creator enabled them", () => {
     queryState.data = data;
     const { unmount } = render(<VotePage pollId="pizza-night" />);
