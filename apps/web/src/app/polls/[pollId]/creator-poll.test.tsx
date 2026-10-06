@@ -47,6 +47,7 @@ const queryState = vi.hoisted(() => ({
   isPending: false,
   isError: false,
   isFetching: false,
+  error: null as { data?: { code?: string } } | null,
   refetch: vi.fn(),
 }));
 const mutateAsync = vi.hoisted(() => vi.fn());
@@ -149,6 +150,7 @@ describe("CreatorPoll", () => {
     queryState.isPending = false;
     queryState.isError = false;
     queryState.isFetching = false;
+    queryState.error = null;
     queryState.refetch.mockReset();
     mutateAsync.mockReset().mockResolvedValue({});
   });
@@ -585,6 +587,16 @@ describe("CreatorPoll", () => {
 
     expect(
       screen.getByRole("heading", { level: 1, name: base.title }),
+    ).toBeInTheDocument();
+  });
+
+  test("shows the missing-poll message when a refresh returns not found", () => {
+    queryState.isError = true;
+    queryState.error = { data: { code: "NOT_FOUND" } };
+    render(<CreatorPoll pollId="pizza-night" />);
+
+    expect(
+      screen.getByRole("heading", { name: "This poll is missing." }),
     ).toBeInTheDocument();
   });
 

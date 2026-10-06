@@ -77,7 +77,7 @@ export default function CreatorPoll({ pollId }: { pollId: string }) {
       </main>
     );
   }
-  if (!poll.data) {
+  if (!poll.data || poll.error?.data?.code === "NOT_FOUND") {
     return (
       <main className="min-h-full bg-cream px-5 pt-16 text-center text-cocoa">
         <h1 className="font-display font-extrabold text-3xl">
