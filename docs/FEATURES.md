@@ -1,6 +1,6 @@
 # Tiebreak board
 
-Now: **F10 Hardening**
+Now: —
 Next: —
 Blocked: none
 
@@ -61,7 +61,7 @@ WCAG 2.2 AA applies to every slice. Differentiators stay off this board.
   Spec: C9, DC2 · Screens: 11, 12
   Notes: Auto-close at UTC deadline (evaluate on read). End voting / reopen. Attribution only when settled. Copy result ≠ Copy link. Tie is butter, no crown.
 
-- [ ] **F10 Hardening**
+- [x] **F10 Hardening**
   Spec: C10, S13 404 · Screens: 14
   Notes: 320px pass, latecomer, missing poll, no tangerine on 404.
 

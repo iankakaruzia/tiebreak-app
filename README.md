@@ -89,6 +89,16 @@ A tie result copies:
 
 `Copy link` copies only `{voteUrl}`. The actions announce `Result copied` and `Link copied` separately through a status region.
 
+### Hardening and edge states
+
+The public poll route keeps missing-poll handling in the client query boundary:
+the API's `NOT_FOUND` result renders the screen-14 404 without authentication,
+raw error text, tangerine, or the butter heading offset. The global retry toast
+is suppressed for that expected state while unexpected query failures retain
+their retry action. A settled link always uses the shared reveal for latecomers,
+with `You didn’t vote this time` and no ballot. Vote, dashboard, reveal, and
+404 layouts were verified at 320px with no horizontal scrolling.
+
 #### The voter's side (design challenge 1)
 
 The stance is Social Race. Once a voter has voted, they see the same honest race as the creator. Who backed what stays on the server until the poll settles.
