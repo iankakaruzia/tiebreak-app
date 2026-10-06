@@ -14,6 +14,7 @@ import { Label } from "@tiebreak-app/ui/components/label";
 import { useEffect, useRef, useState } from "react";
 import { SettledRevealView } from "@/race/settled-reveal";
 import { trpc } from "@/utils/trpc";
+import { MissingPoll } from "./missing-poll";
 import { SuggestionEntry } from "./suggestion-entry";
 import {
   formatClosingShort,
@@ -167,6 +168,9 @@ export default function VotePage({ pollId }: { pollId: string }) {
   }
 
   if (votePage.isPending || !voterToken) return <LoadingState />;
+  if (votePage.isError && votePage.error?.data?.code === "NOT_FOUND") {
+    return <MissingPoll />;
+  }
   // A failed background poll keeps its last data, so only a poll that never
   // loaded counts as missing.
   if (!votePage.data || !poll)

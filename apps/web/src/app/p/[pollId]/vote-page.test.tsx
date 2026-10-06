@@ -15,6 +15,7 @@ const queryState = vi.hoisted(() => ({
   data: undefined as VotePageData | undefined,
   isPending: false,
   isError: false,
+  error: null as { data?: { code?: string } } | null,
   refetch: vi.fn(),
 }));
 const mutateAsync = vi.hoisted(() => vi.fn());
@@ -196,6 +197,7 @@ describe("VotePage", () => {
     queryState.data = data;
     queryState.isPending = false;
     queryState.isError = false;
+    queryState.error = null;
     mutationState.isPending = false;
     mutateAsync.mockReset();
     queryState.refetch.mockReset();
@@ -490,6 +492,29 @@ describe("VotePage", () => {
     expect(
       screen.queryByRole("heading", { name: "This poll is missing." }),
     ).not.toBeInTheDocument();
+  });
+
+  test("renders the screen-14 missing poll state for a not-found query", () => {
+    queryState.data = undefined;
+    queryState.isError = true;
+    queryState.error = { data: { code: "NOT_FOUND" } };
+
+    render(<VotePage pollId="missing" />);
+
+    expect(
+      screen.getByRole("heading", { name: "This poll isn’t here." }),
+    ).toBeInTheDocument();
+    expect(screen.getByText("404")).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "Try as guest" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "Back to Tiebreak" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/Settled polls stay up for 30 days/),
+    ).toBeInTheDocument();
+    expect(screen.queryByText("Log in")).not.toBeInTheDocument();
   });
 
   test("polls only once the voter can see an open race", () => {
