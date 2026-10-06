@@ -144,7 +144,8 @@ export const getCreatorPoll = protectedProcedure
               title: poll.title,
               shareUrl: poll.shareUrl,
               creatorName: poll.creatorName,
-              settledAt: poll.settledAt ?? new Date(),
+              closesAt: poll.closesAt,
+              settledAt: poll.settledAt,
             })
           : null,
       crew: buildCrew(poll.votes),

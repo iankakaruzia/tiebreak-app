@@ -98,6 +98,10 @@ describe("SettledRevealView", () => {
 
     await screen.findByText("Result copied");
     expect(screen.getByRole("status")).toHaveTextContent("Result copied");
+
+    await user.click(screen.getByRole("button", { name: "Copy link" }));
+    await screen.findByText("Link copied");
+    expect(screen.getByRole("status")).toHaveTextContent("Link copied");
   });
 
   test("gives a tie two identical butter cards without winner language", async () => {

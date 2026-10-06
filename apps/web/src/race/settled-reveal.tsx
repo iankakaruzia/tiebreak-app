@@ -65,6 +65,15 @@ export function SettledRevealView({
     }
   }
 
+  async function copyLink() {
+    try {
+      await window.navigator.clipboard.writeText(reveal.copyLink);
+      setCopyStatus("Link copied");
+    } catch {
+      setCopyStatus("Could not copy. Copy the link by hand.");
+    }
+  }
+
   return (
     <div
       ref={revealRef}
@@ -165,6 +174,13 @@ export function SettledRevealView({
               onClick={() => void copyResult()}
             >
               Copy result
+            </button>
+            <button
+              type="button"
+              className={`min-h-12 w-full rounded-full border-[2.5px] border-cocoa bg-card px-5 py-3 font-body font-bold text-[0.9375rem] hover:bg-cream-deep active:translate-y-[1.5px] ${focusRing}`}
+              onClick={() => void copyLink()}
+            >
+              Copy link
             </button>
             {isCreator ? (
               <button
@@ -287,9 +303,9 @@ function Attribution({
         Backed by
       </p>
       <ul className="flex flex-wrap gap-[7px]">
-        {voters.map((voter) => (
+        {voters.map((voter, index) => (
           <li
-            key={`${voter.name}-${voter.avatar.seed}`}
+            key={`${voter.name}-${voter.avatar.seed}-${index}`}
             className={`inline-flex items-center gap-[7px] rounded-full px-1 py-1 pr-3.5 font-body font-bold text-[0.8125rem] ${
               dark
                 ? "bg-cocoa/35 text-cream-bright"

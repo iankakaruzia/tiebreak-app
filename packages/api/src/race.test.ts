@@ -207,6 +207,7 @@ describe("buildSettledReveal", () => {
         title: "Pizza night: what are we ordering?",
         shareUrl: "https://tiebreak.test/p/pizza",
         creatorName: "Morgan",
+        closesAt: new Date("2026-10-05T18:00:00.000Z"),
         settledAt: new Date("2026-10-05T19:00:00.000Z"),
       },
     );
@@ -237,6 +238,7 @@ describe("buildSettledReveal", () => {
         title: "Film night",
         shareUrl: "https://tiebreak.test/p/film",
         creatorName: "Morgan",
+        closesAt: new Date("2026-10-05T18:00:00.000Z"),
         settledAt: new Date("2026-10-05T19:00:00.000Z"),
       },
     );
@@ -263,6 +265,7 @@ describe("buildSettledReveal", () => {
         title: "Choose",
         shareUrl: "https://tiebreak.test/p/choose",
         creatorName: "Morgan",
+        closesAt: new Date("2026-10-05T18:00:00.000Z"),
         settledAt: new Date("2026-10-05T19:00:00.000Z"),
       },
     );
@@ -277,5 +280,44 @@ describe("buildSettledReveal", () => {
       voters: [],
       emptyLabel: "Nobody took this one",
     });
+  });
+
+  test("filters backed options to ballot options and deduplicates them", () => {
+    const reveal = buildSettledReveal(
+      [
+        ...two,
+        option("declined", 2, {
+          source: "suggestion",
+          suggestionStatus: "declined",
+        }),
+      ],
+      [
+        settledVote("a", "me", "Morgan"),
+        settledVote("a", "me", "Morgan"),
+        settledVote("declined", "me", "Morgan"),
+      ],
+      "me",
+      {
+        title: "Choose",
+        shareUrl: "https://tiebreak.test/p/choose",
+        creatorName: "Morgan",
+        closesAt: new Date("2026-10-05T18:00:00.000Z"),
+        settledAt: null,
+      },
+    );
+
+    expect(reveal.viewer.backedOptionIds).toEqual(["a"]);
+  });
+
+  test("uses the closing time when settlement time is unavailable", () => {
+    const reveal = buildSettledReveal(two, [], undefined, {
+      title: "Choose",
+      shareUrl: "https://tiebreak.test/p/choose",
+      creatorName: "Morgan",
+      closesAt: new Date("2026-10-05T18:00:00.000Z"),
+      settledAt: null,
+    });
+
+    expect(reveal.settledAt).toBe("2026-10-05T18:00:00.000Z");
   });
 });

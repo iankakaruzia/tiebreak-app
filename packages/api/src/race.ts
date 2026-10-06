@@ -179,7 +179,8 @@ export function buildSettledReveal(
     title: string;
     shareUrl: string;
     creatorName: string;
-    settledAt: Date;
+    closesAt: Date;
+    settledAt: Date | null;
   },
 ): SettledReveal {
   const ballot = options
@@ -255,15 +256,23 @@ export function buildSettledReveal(
 
   return {
     ...poll,
-    settledAt: poll.settledAt.toISOString(),
+    settledAt: (poll.settledAt ?? poll.closesAt).toISOString(),
     totalVoters,
     options: settledOptions,
     result,
     viewer: {
       backedOptionIds: myToken
-        ? votes
-            .filter((vote) => vote.voterToken === myToken)
-            .map((vote) => vote.optionId)
+        ? [
+            ...new Set(
+              votes
+                .filter(
+                  (vote) =>
+                    vote.voterToken === myToken &&
+                    votersByOption.has(vote.optionId),
+                )
+                .map((vote) => vote.optionId),
+            ),
+          ]
         : [],
       isLatecomer:
         Boolean(myToken) && !votes.some((vote) => vote.voterToken === myToken),

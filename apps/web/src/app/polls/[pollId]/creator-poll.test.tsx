@@ -275,6 +275,7 @@ describe("CreatorPoll", () => {
         shareUrl: "https://tiebreak.test/p/pizza-night",
         creatorName: "Morgan",
         settledAt: "2026-10-05T19:00:00.000Z",
+        totalVoters: 0,
         options: [],
         result: { kind: "none", options: [] },
         viewer: { backedOptionIds: [], isLatecomer: false },
@@ -305,6 +306,44 @@ describe("CreatorPoll", () => {
       closesAt: expect.stringMatching(/Z$/),
     });
     expect(queryState.refetch).toHaveBeenCalled();
+  });
+
+  test("shows invalid reopen feedback inside the dialog and clears it on change", async () => {
+    queryState.data = {
+      ...base,
+      status: "settled",
+      reveal: {
+        title: base.title,
+        shareUrl: "https://tiebreak.test/p/pizza-night",
+        creatorName: "Morgan",
+        settledAt: "2026-10-05T19:00:00.000Z",
+        totalVoters: 0,
+        options: [],
+        result: { kind: "none", options: [] },
+        viewer: { backedOptionIds: [], isLatecomer: false },
+        copyResult: "Pizza result",
+        copyLink: "https://tiebreak.test/p/pizza-night",
+      },
+    };
+    const user = userEvent.setup();
+    render(<CreatorPoll pollId="pizza-night" />);
+
+    await user.click(screen.getByRole("button", { name: "Reopen voting" }));
+    const dialog = screen.getByRole("dialog", { name: "Reopen voting?" });
+    const input = within(dialog).getByLabelText("New closing time");
+    await user.clear(input);
+    await user.type(input, "2020-01-01T00:00");
+    await user.click(
+      within(dialog).getByRole("button", { name: "Reopen voting" }),
+    );
+
+    expect(within(dialog).getByRole("alert")).toHaveTextContent(
+      "Choose a future closing time.",
+    );
+    expect(input).toHaveAttribute("aria-describedby", "reopen-error");
+
+    await user.clear(input);
+    expect(within(dialog).getByRole("alert")).toBeEmptyDOMElement();
   });
 
   test("shows the pending bubble with the host copy and both rulings", () => {

@@ -48,6 +48,7 @@ export default function CreatorPoll({ pollId }: { pollId: string }) {
   const [declined, setDeclined] = useState<PendingSuggestionData | null>(null);
   const [reopenOpen, setReopenOpen] = useState(false);
   const [reopenAt, setReopenAt] = useState(() => defaultReopenAt());
+  const [reopenError, setReopenError] = useState("");
   // Tracks a ruling in flight. Not poll.isFetching: the race polls every few
   // seconds, and that must not disable the moderation buttons mid-click.
   const [busy, setBusy] = useState(false);
@@ -99,10 +100,17 @@ export default function CreatorPoll({ pollId }: { pollId: string }) {
           isCreator
           onReopen={() => {
             setReopenAt(defaultReopenAt());
+            setReopenError("");
             setReopenOpen(true);
           }}
         />
-        <Dialog open={reopenOpen} onOpenChange={setReopenOpen}>
+        <Dialog
+          open={reopenOpen}
+          onOpenChange={(open) => {
+            setReopenOpen(open);
+            if (open) setReopenError("");
+          }}
+        >
           <DialogContent
             role="dialog"
             aria-modal="true"
@@ -127,9 +135,20 @@ export default function CreatorPoll({ pollId }: { pollId: string }) {
               type="datetime-local"
               value={reopenAt}
               min={formatDateTimeLocal(new Date())}
-              onChange={(event) => setReopenAt(event.target.value)}
+              aria-describedby="reopen-error"
+              onChange={(event) => {
+                setReopenAt(event.target.value);
+                setReopenError("");
+              }}
               className={`mt-2 min-h-12 rounded-full border-[2.5px] border-cocoa bg-cream px-4 font-body ${focusRing}`}
             />
+            <p
+              id="reopen-error"
+              role="alert"
+              className="mt-2 min-h-5 font-body font-bold text-sm text-tangerine-deep"
+            >
+              {reopenError}
+            </p>
             <div className="mt-5 grid gap-2.5">
               <Button
                 type="button"
@@ -138,7 +157,7 @@ export default function CreatorPoll({ pollId }: { pollId: string }) {
                 onClick={async () => {
                   const nextClosing = new Date(reopenAt);
                   if (nextClosing <= new Date()) {
-                    setStatus("Choose a future closing time.");
+                    setReopenError("Choose a future closing time.");
                     return;
                   }
                   try {
@@ -150,7 +169,7 @@ export default function CreatorPoll({ pollId }: { pollId: string }) {
                     setStatus("");
                     await poll.refetch();
                   } catch {
-                    setStatus("Could not reopen voting. Try again.");
+                    setReopenError("Could not reopen voting. Try again.");
                   }
                 }}
               >
