@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
+import { parseEnv } from "node:util";
 import { test as base } from "@playwright/test";
 import { createAuthOptions } from "@tiebreak-app/auth";
 import { createDb } from "@tiebreak-app/db";
@@ -28,13 +29,18 @@ function requireEnv(name: string): string {
   return value;
 }
 
+function databaseTarget(connectionString: string): string {
+  const { hostname, pathname } = new URL(connectionString);
+  return `${hostname.replace("-pooler.", ".")}${pathname}`;
+}
+
 function requireDatabaseOtherThanTheApps(): string {
   const url = requireEnv("DATABASE_URL");
   const appEnvFile = path.resolve(import.meta.dirname, "../apps/web/.env");
   const appUrl = existsSync(appEnvFile)
-    ? readFileSync(appEnvFile, "utf8").match(/^DATABASE_URL=(.*)$/m)?.[1]
+    ? parseEnv(readFileSync(appEnvFile, "utf8")).DATABASE_URL
     : undefined;
-  if (appUrl && appUrl.trim() === url) {
+  if (appUrl && databaseTarget(appUrl) === databaseTarget(url)) {
     throw new Error(
       "DATABASE_URL in .env.e2e is the app's own database. Point it at the Neon e2e branch.",
     );
@@ -140,17 +146,19 @@ export const test = base.extend<Fixtures>({
         email: `e2e-${crypto.randomUUID()}@tiebreak.test`,
       }),
     );
-    await context.addCookies(
-      await helpers.getCookies({
-        userId: user.id,
-        domain: new URL(baseURL ?? "http://localhost").hostname,
-      }),
-    );
+    try {
+      await context.addCookies(
+        await helpers.getCookies({
+          userId: user.id,
+          domain: new URL(baseURL ?? "http://localhost").hostname,
+        }),
+      );
 
-    await use({ id: user.id, name: user.name, email: user.email });
-
-    await deletePollsCreatedThroughTheUi(user.id);
-    await helpers.deleteUser(user.id);
+      await use({ id: user.id, name: user.name, email: user.email });
+    } finally {
+      await deletePollsCreatedThroughTheUi(user.id);
+      await helpers.deleteUser(user.id);
+    }
   },
 
   seedPoll: async ({ baseURL }, use) => {

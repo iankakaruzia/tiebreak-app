@@ -32,9 +32,12 @@ test.describe("Creator session", () => {
     ).toBeVisible();
 
     const strangerContext = await browser.newContext({ baseURL });
-    const strangerPage = await strangerContext.newPage();
-    await strangerPage.goto("/dashboard");
-    await expect(strangerPage).toHaveURL(/\/login$/);
-    await strangerContext.close();
+    try {
+      const strangerPage = await strangerContext.newPage();
+      await strangerPage.goto("/dashboard");
+      await expect(strangerPage).toHaveURL(/\/login$/);
+    } finally {
+      await strangerContext.close();
+    }
   });
 });

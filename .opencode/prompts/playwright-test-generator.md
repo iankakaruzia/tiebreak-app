@@ -39,8 +39,10 @@ application behavior.
    // spec: specs/plan.md
    // seed: tests/seed.spec.ts
 
+   import { expect, test } from './fixtures';
+
    test.describe('Adding New Todos', () => {
-     test('Add Valid Todo', async { page } => {
+     test('Add Valid Todo', async ({ page }) => {
        // 1. Click in the "What needs to be done?" input field
        await page.click(...);
 

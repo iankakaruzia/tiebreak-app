@@ -287,7 +287,7 @@ Covers the public vote page (/p/<pollId>) and the "Lock in your vote?" confirm s
 
 **Steps:**
   1. Fixture: default open poll. Fire two castVote POSTs with the same token via Promise.all.
-    - expect: Exactly one response is 200 and the other is 409 'Vote already cast' (observed live; either order), never two 200s
+    - expect: Exactly one response is 200 and the other is 409 (either order), never two 200s. The 409 message is 'Vote already cast' when the loser's pre-check already sees the winner's vote (observed live), or 'The poll changed. Try again.' when both pass the pre-check and the guarded insert rejects the loser (from source)
     - expect: DB has one row for the token
 
 #### 6.3. Cast on a settled poll is rejected
