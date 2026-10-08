@@ -1,15 +1,7 @@
 import { expect, test } from "../fixtures";
 
 test.describe("Auth screens", () => {
-  test.fixme("[KNOWN GAP] Auth screens have a skip link", async ({
-    page,
-    browserName,
-  }) => {
-    test.skip(
-      browserName === "webkit",
-      "Safari does not Tab to links by default",
-    );
-
+  test.fixme("[KNOWN GAP] Auth screens have a skip link", async ({ page }) => {
     for (const path of ["/login", "/signup"]) {
       await page.goto(path);
       await page.keyboard.press("Tab");

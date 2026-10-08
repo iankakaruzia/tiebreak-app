@@ -16,9 +16,15 @@ jobs:
     - name: Install dependencies
       run: npm install -g pnpm && pnpm install
     - name: Install Playwright Browsers
-      run: pnpm exec playwright install --with-deps
+      run: pnpm exec playwright install --with-deps chromium firefox
     - name: Run Playwright tests
       run: pnpm exec playwright test
+      env:
+        DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        BETTER_AUTH_URL: http://localhost:3101
+        BETTER_AUTH_SECRET: ${{ secrets.BETTER_AUTH_SECRET }}
+        GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+        GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
     - uses: actions/upload-artifact@v4
       if: ${{ !cancelled() }}
       with:

@@ -1,15 +1,7 @@
 import { expect, test } from "../fixtures";
 
 test.describe("Landing page", () => {
-  test("Landing skip link and keyboard order", async ({
-    page,
-    browserName,
-  }) => {
-    test.skip(
-      browserName === "webkit",
-      "Safari does not Tab to links by default",
-    );
-
+  test("Landing skip link and keyboard order", async ({ page }) => {
     await page.goto("/");
     const skipLink = page.getByRole("link", { name: "Skip to main content" });
     await page.keyboard.press("Tab");
