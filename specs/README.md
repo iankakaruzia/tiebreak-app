@@ -1,10 +1,10 @@
 # E2E test plans
 
-Plans written by the `playwright-test-planner` agent, one per feature area of `docs/FEATURES.md`. They are the input for the `playwright-test-generator` agent; no test files have been generated from them yet.
+Plans written by the `playwright-test-planner` agent, one per feature area of `docs/FEATURES.md`. They are the input for the `playwright-test-generator` agent; tests exist for plan 01 (`tests/landing-guest-auth/`); the others have not been generated yet.
 
 | Plan | Slices | Scenarios | Known gaps |
 |---|---|---|---|
-| [01 Landing, guest mode, creator auth](01-landing-guest-auth.md) | F3, F1 | 44 | 9 |
+| [01 Landing, guest mode, creator auth](01-landing-guest-auth.md) | F3, F1 | 45 | 10 |
 | [02 Creator dashboard](02-dashboard.md) | F4 | 33 | 3 |
 | [03 Create and share](03-create-and-share.md) | F5 | 32 | 3 |
 | [04 Vote and confirm](04-vote-and-confirm.md) | F6 | 42 | 4 |
@@ -88,6 +88,7 @@ Found while reviewing the code and exploring the running app. Each has at least 
 16. **Leftover scaffold header** ("Home / Dashboard") on `/polls/<id>` and on unknown routes, which also get the framework's default 404. (01, 02, 06, 08)
 17. **Skip link missing** on the auth screens, guest dashboard, post-vote race, reveal, creator poll page and the poll 404. (01, 07, 08)
 18. **Page titles** are generic on `/login`, `/signup`, the share step, the creator poll page and the reveal; the vote page title shows the raw poll id. (01, 04, 06, 07, 08)
+19. **No header or user menu on `/polls/new`.** The page has its own navigation with a static avatar, so a creator cannot sign out from it. (01)
 
 ### Open questions for the product
 

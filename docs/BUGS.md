@@ -165,6 +165,11 @@ Board = status. Spec = expected behavior. Plans = repro steps.
   Where: `apps/web/src/components/header.tsx`, `dashboard-view.tsx`
   Notes: With no settled polls `#settled` is a screen-reader-only span, so the click does nothing visible. Below the `sm` breakpoint both nav items disappear with no menu in their place.
 
+- [ ] **B34 No header or user menu on the new poll page**
+  Slice: F5, F1 · Spec: C2, C4 · Plan: 01 · Evidence: live
+  Where: `apps/web/src/components/header.tsx`, `apps/web/src/app/polls/new/create-poll.tsx`
+  Notes: `Header` returns nothing on `/polls/new`. The page draws its own "Poll creation" nav with the wordmark and a static "Your account" avatar (DiceBear seed `You`, not the signed-in user) that opens nothing. A creator there cannot sign out or see which account they are in.
+
 ## Minor
 
 - [ ] **B30 Wrong error for an unknown suggestion id**
@@ -199,4 +204,4 @@ Board = status. Spec = expected behavior. Plans = repro steps.
 
 - [ ] `.github/workflows/playwright.yml` needs the e2e secrets (`DATABASE_URL` for the Neon `e2e` branch, auth vars) before it can pass.
 - [ ] Install `@axe-core/playwright` for the accessibility scans in plan 08.
-- [ ] Generate tests from `specs/01…08` with the `playwright-test-generator` agent.
+- [ ] Generate tests from `specs/02…08` with the `playwright-test-generator` agent. Plan 01 is in `tests/landing-guest-auth/`.

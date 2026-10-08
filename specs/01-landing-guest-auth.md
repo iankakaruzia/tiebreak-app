@@ -32,7 +32,7 @@ E2E plan for Tiebreak's public front door and creator authentication: the landin
     - expect: An ordered list contains exactly three items
   2. Read each item.
     - expect: Item 1: heading "Share one link" with body about voters needing no account
-    - expect: Item 2: heading "Vote with a face" with body "Pick a name, a face and an option. One vote each, and it's final."
+    - expect: Item 2: heading "Vote with a face" with body "Pick a name, a face and an option. One vote each, and it’s final."
     - expect: Item 3: heading "Get a reveal" with body about the live race and who backed what opening when you close it
     - expect: Each beat title is a level-2 heading
 
@@ -230,9 +230,9 @@ E2E plan for Tiebreak's public front door and creator authentication: the landin
   1. Fixture state: no session. Navigate to /login.
     - expect: h1 "Log in"
     - expect: Intro "Pick up where you left off — your open polls are still counting."
-    - expect: Scope text "Use the same Google account you signed up with. There's no password to forget."
+    - expect: Scope text "Use the same Google account you signed up with. There’s no password to forget."
     - expect: Prompt "New here?" with link "Sign up" (href /signup); top-right nav link "Sign up" also /signup
-    - expect: Note "Only here to vote? You don't need to log in — open the link the group chat sent you."
+    - expect: Note "Only here to vote? You don’t need to log in — open the link the group chat sent you."
 
 #### 3.2. Signup screen content differs from login
 
@@ -244,7 +244,7 @@ E2E plan for Tiebreak's public front door and creator authentication: the landin
     - expect: Intro "An account is for making polls. The crew you send the link to never needs one."
     - expect: Scope "We use your Google account for sign-in only — your name and email. Tiebreak never posts anywhere or reads your contacts."
     - expect: Prompt "Already have an account?" with link "Log in" (href /login); top nav link "Log in" also /login
-    - expect: Note "Only here to vote? You don't need this page — open the link the group chat sent you."
+    - expect: Note "Only here to vote? You don’t need this page — open the link the group chat sent you."
 
 #### 3.3. Auth screens offer only a single Google button and no credential fields
 
@@ -421,7 +421,7 @@ E2E plan for Tiebreak's public front door and creator authentication: the landin
 
 **Steps:**
   1. Fixture state: no session. Navigate to /nope.
-    - expect: Spec/design: a branded not-found page using Tiebreak chrome (wordmark, branded copy)
+    - expect: Spec/design: a branded not-found page using Tiebreak chrome: branded copy and the wordmark as a link named "Tiebreak home" to /, as on the landing page and dashboard
     - expect: TODAY'S BEHAVIOUR (verified): shows a leftover scaffold header with links "Home" (/), "Dashboard" (/dashboard) and "Sign In" (/login) above "404" / "This page could not be found.". Page title is the generic "Tiebreak — settle it with the crew".
 
 #### 4.7. [KNOWN GAP] Creator poll page uses designed chrome, not the scaffold header
@@ -459,7 +459,7 @@ E2E plan for Tiebreak's public front door and creator authentication: the landin
   1. Fixture state: `creator` signed in. Navigate to /dashboard and reload.
     - expect: Still on /dashboard with h1 "Casey Tester's polls"; no redirect to /login
   2. Open a new page in the same browser context and navigate to /dashboard, then /polls/new.
-    - expect: Both load without redirecting to /login and the user menu button shows "Casey Tester"
+    - expect: Both load without redirecting to /login; on /dashboard the user menu button shows "Casey Tester" (/polls/new has no user menu today, see 5.7)
   3. Negative: open a page in a new, separate browser context (no cookies) and navigate to /dashboard.
     - expect: Redirects to /login
 
@@ -509,3 +509,12 @@ E2E plan for Tiebreak's public front door and creator authentication: the landin
     - expect: OBSERVED: /signup shows "Sign up" with the Google button; the error query still shows its status message
   3. Navigate back to /dashboard.
     - expect: Session is unaffected: h1 "Casey Tester's polls" still shows. Note: if the product later redirects signed-in users away from auth screens, update this test to expect /dashboard.
+
+#### 5.7. [KNOWN GAP] New poll page has the creator header and user menu
+
+**File:** `tests/landing-guest-auth/new-poll-chrome.spec.ts`
+
+**Steps:**
+  1. Fixture state: `creator` signed in. Navigate to /polls/new and look for the header.
+    - expect: Expectation (as on /dashboard): a banner with a button named "Casey Tester" that opens the user menu, with "Sign Out" reachable
+    - expect: TODAY'S BEHAVIOUR: the dashboard header is not rendered on /polls/new. The page has its own "Poll creation" navigation with the wordmark and a static "Your account" avatar image that is not the signed-in user's and opens nothing, so a creator cannot sign out or see which account they are in. Test is expected to fail until implemented.
