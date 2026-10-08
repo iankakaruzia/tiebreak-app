@@ -19,15 +19,22 @@
     "env:generate": "varlock codegen --path ./apps/web/ && varlock codegen --path ./packages/db/",
     "postinstall": "varlock codegen --path ./apps/web/ && varlock codegen --path ./packages/db/",
     "test": "pnpm --filter web test && pnpm --filter @tiebreak-app/api exec vitest run",
+    "test:e2e": "playwright test",
     "check": "biome check --write ."
   },
   "dependencies": {
     "zod": "catalog:"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.13.0",
     "@biomejs/biome": "^2.5.12",
+    "@playwright/test": "^1.63.0",
+    "@tiebreak-app/auth": "workspace:*",
     "@tiebreak-app/config": "workspace:*",
+    "@tiebreak-app/db": "workspace:*",
     "@types/node": "catalog:",
+    "better-auth": "catalog:",
+    "drizzle-orm": "^0.45.2",
     "lefthook": "^2.1.12",
     "turbo": "^2.10.12",
     "typescript": "catalog:",
