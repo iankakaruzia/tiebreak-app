@@ -9,6 +9,7 @@ Tiebreak is a **Product Challenge** on [Frontend Mentor](https://www.frontendmen
 | File | Contents |
 |------|----------|
 | `docs/FEATURES.md` | Slice board — status, Now, locked decisions |
+| `docs/BUGS.md` | Known bugs and their status |
 | `docs/design_handoff_tiebreak/README.md` | Visual source of truth (HTML prototypes, not the PNGs) |
 | `spec/product-definition.md` | What, who, why — the problem it solves in the group chat |
 | `spec/core-requirements.md` | 10 Core + 4 Stretch features with acceptance criteria |
