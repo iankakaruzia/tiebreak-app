@@ -175,6 +175,21 @@ Board = status. Spec = expected behavior. Plans = repro steps.
   Where: `apps/web/src/app/polls/new/create-poll.tsx` (`#main-content`)
   Notes: Activating "Skip to content" scrolls to `#main-content` but leaves focus on the link because the main element is not programmatically focusable. The keyboard test cannot continue from the skip target as specified.
 
+- [ ] **B36 Long vote ballots do not keep the cast button reachable**
+  Slice: F6, F10 · Spec: C5, C10 · Plan: 04 · Evidence: live
+  Where: `apps/web/src/app/p/[pollId]/vote-page.tsx`
+  Notes: At 320×568 with 12 options, the cast button is below the viewport at the top, middle, and bottom scroll positions instead of remaining sticky.
+
+- [ ] **B37 Confirmation dialog overflows horizontally at 320px**
+  Slice: F6, F10 · Spec: C5, C10 · Plan: 04 · Evidence: live
+  Where: `apps/web/src/app/p/[pollId]/vote-page.tsx`
+  Notes: Opening the confirmation dialog at a 320px viewport produces about 19px of horizontal document overflow.
+
+- [ ] **B38 Long unbroken option labels overflow the confirmation dialog**
+  Slice: F6, F10 · Spec: C5, C10 · Plan: 04 · Evidence: live
+  Where: `apps/web/src/app/p/[pollId]/vote-page.tsx`
+  Notes: A 60-character unbroken option label makes the confirmation dialog overflow by about 500px instead of wrapping.
+
 ## Minor
 
 - [ ] **B30 Wrong error for an unknown suggestion id**
