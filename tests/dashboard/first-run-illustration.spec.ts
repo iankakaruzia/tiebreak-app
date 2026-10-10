@@ -24,7 +24,6 @@ test.describe("First run", () => {
     await expect(illustration.getByRole("link")).toHaveCount(0);
     await expect(illustration.getByRole("button")).toHaveCount(0);
 
-    // Resize to 600px wide.
     await page.setViewportSize({ width: 600, height: 800 });
 
     // expect: The illustration is hidden

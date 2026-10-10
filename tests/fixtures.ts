@@ -109,6 +109,8 @@ export type PollSpec = {
   state?: "open" | "expired" | "settled";
   /** Time until an open poll closes. Defaults to 24 hours. */
   closesInMs?: number;
+  /** Optional seed timestamp for deterministic time-dependent tests. */
+  now?: number;
   options?: OptionSpec[];
 };
 
@@ -183,7 +185,7 @@ export const test = base.extend<Fixtures>({
 
     await use(async (spec = {}) => {
       const id = crypto.randomUUID();
-      const now = Date.now();
+      const now = spec.now ?? Date.now();
       const state = spec.state ?? "open";
       const closesAt =
         state === "open"

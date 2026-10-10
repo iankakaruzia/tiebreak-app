@@ -25,7 +25,6 @@ test.describe("Navigation", () => {
 
     await page.goto("/dashboard");
 
-    // Click 'View live results' in the Needs you card.
     await page
       .getByRole("region", { name: "Needs you" })
       .getByRole("link", { name: "View live results" })

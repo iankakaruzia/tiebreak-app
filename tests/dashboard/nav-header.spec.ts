@@ -44,7 +44,6 @@ test.describe("Navigation", () => {
     const userMenuButton = banner.getByRole("button", { name: creator.name });
     await expect(userMenuButton).toBeVisible();
 
-    // Click the 'Casey Tester' button.
     await userMenuButton.click();
 
     // expect: Menu shows 'My Account', the creator email and 'Sign Out'
@@ -58,7 +57,6 @@ test.describe("Navigation", () => {
       menu.getByRole("menuitem", { name: "Sign Out" }),
     ).toBeVisible();
 
-    // Press Escape, then click 'New poll'.
     await page.keyboard.press("Escape");
     await expect(menu).toHaveCount(0);
 

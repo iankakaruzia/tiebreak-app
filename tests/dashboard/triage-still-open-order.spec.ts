@@ -48,7 +48,6 @@ test.describe("Triage", () => {
     const cards = stillOpen.getByRole("article");
     await expect(cards).toHaveCount(3);
 
-    // B should come before C, C before D
     const headings = stillOpen.getByRole("heading", { level: 3 });
     await expect(headings.nth(0)).toContainText(pollB.title);
     await expect(headings.nth(1)).toContainText(pollC.title);

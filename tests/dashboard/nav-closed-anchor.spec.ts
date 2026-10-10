@@ -64,11 +64,8 @@ test.describe("Navigation", () => {
       exact: true,
     });
     await expect(settledHeading).toBeAttached();
-    // toBeInViewport with ratio:0 passes as long as a single pixel is visible;
-    // use not.toBeInViewport to assert it is fully outside the viewport.
     await expect(settledHeading).not.toBeInViewport();
 
-    // Click 'Closed' in the Dashboard navigation.
     await page
       .getByRole("navigation", { name: "Dashboard" })
       .getByRole("link", { name: "Closed" })

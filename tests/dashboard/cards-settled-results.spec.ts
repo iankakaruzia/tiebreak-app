@@ -39,7 +39,6 @@ test.describe("Poll cards", () => {
 
     const settledRegion = page.getByRole("region", { name: "Settled" });
 
-    // Find each card by its heading text
     const cardW = settledRegion
       .getByRole("article")
       .filter({ has: page.getByRole("heading", { name: "W" }) });

@@ -47,16 +47,19 @@ test.describe("Poll cards", () => {
     // Fixture: polls closing in 1h (today), ~30h (tomorrow), 4 days (weekday name).
     await seedPoll({
       creatorId: creator.id,
+      now: frozenNow,
       title: "Soonest",
       closesInMs: HOUR,
     });
     await seedPoll({
       creatorId: creator.id,
+      now: frozenNow,
       title: "Tomorrow",
       closesInMs: 30 * HOUR,
     });
     await seedPoll({
       creatorId: creator.id,
+      now: frozenNow,
       title: "Later",
       closesInMs: 4 * DAY,
     });

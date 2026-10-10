@@ -32,10 +32,8 @@ test.describe("Triage", () => {
     await expect(page.getByRole("region", { name: "Settled" })).toHaveCount(0);
     await expect(page.getByRole("heading", { name: "Settled" })).toHaveCount(0);
 
-    // Confirm the SR-only fallback element exists
     await expect(page.getByText("No settled polls")).toBeAttached();
 
-    // Click header 'Closed' link (viewport 1280px).
     await page.setViewportSize({ width: 1280, height: 800 });
     const closedLink = page
       .getByRole("navigation", { name: "Dashboard" })

@@ -11,7 +11,6 @@ test.describe("First run", () => {
     // Fixture: creator owns 0 polls. Go to /dashboard.
     await page.goto("/dashboard");
 
-    // Click the 'New poll' link in main.
     await page
       .getByRole("main")
       .getByRole("link", { name: "New poll" })
@@ -20,7 +19,6 @@ test.describe("First run", () => {
     // expect: URL becomes /polls/new
     await expect(page).toHaveURL(/\/polls\/new$/);
 
-    // Go back and click the header 'New poll' link.
     await page.goBack();
     await expect(page).toHaveURL(/\/dashboard$/);
 

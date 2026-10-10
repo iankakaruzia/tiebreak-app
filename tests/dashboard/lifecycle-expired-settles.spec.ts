@@ -57,7 +57,6 @@ test.describe("Lifecycle on read", () => {
         .getByRole("heading", { name: expiredPoll.title }),
     ).toHaveCount(0);
 
-    // Reload the page.
     await page.reload();
 
     // expect: Result is unchanged (settling persisted)

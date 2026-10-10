@@ -18,7 +18,6 @@ test.describe("Isolation and errors", () => {
       closesInMs: HOUR,
     });
 
-    // Intercept /api/trpc/dashboard* and delay the response by about 3 seconds.
     let resolveDelay!: () => void;
     const delayDone = new Promise<void>((r) => {
       resolveDelay = r;
@@ -29,7 +28,6 @@ test.describe("Isolation and errors", () => {
       await route.continue();
     });
 
-    // Go to /dashboard while the response is held.
     const gotoPromise = page.goto("/dashboard");
 
     // expect: A main landmark named 'Loading your polls' is visible while pending
@@ -41,7 +39,6 @@ test.describe("Isolation and errors", () => {
       0,
     );
 
-    // Release the delayed response.
     resolveDelay();
     await gotoPromise;
 

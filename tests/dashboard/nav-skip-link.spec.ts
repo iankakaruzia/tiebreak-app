@@ -16,7 +16,6 @@ test.describe("Navigation", () => {
     await page.goto("/dashboard");
 
     const skipLink = page.getByRole("link", { name: "Skip to content" });
-    // Press Tab until focus lands on 'Skip to content'.
     for (let attempt = 0; attempt < 10; attempt++) {
       if (
         await skipLink.evaluate((element) => element === document.activeElement)
@@ -31,7 +30,6 @@ test.describe("Navigation", () => {
     await expect(skipLink).toBeVisible();
     await expect(skipLink).toHaveAttribute("href", "#main-content");
 
-    // Press Enter.
     await page.keyboard.press("Enter");
 
     // expect: URL hash is #main-content and main (id main-content) is in view

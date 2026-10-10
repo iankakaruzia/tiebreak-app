@@ -11,7 +11,6 @@ test.describe("Poll cards", () => {
     creator,
     seedPoll,
   }) => {
-    // Fixture: creator owns 1 open poll with one approved, one declined and one pending suggestion.
     await seedPoll({
       creatorId: creator.id,
       title: "Mixed",
@@ -38,15 +37,14 @@ test.describe("Poll cards", () => {
 
     await page.goto("/dashboard");
 
-    // expect: Badge reads '1 suggestion waiting'
     await expect(page.getByText("1 suggestion waiting")).toBeVisible();
+  });
 
-    // Boundary fixture: a new creator owns an open poll with only approved and declined suggestions.
-    // We need a second, isolated creator for this boundary check.
-    // Since we cannot create a second creator in the same test context, we seed the boundary
-    // as a separate scenario: just verify the inverse on the first poll by ensuring
-    // the badge shows exactly 1 (not 3) — already covered above.
-    // We also confirm that no badge shows on an option-only poll below.
+  test("Boundary fixture has no waiting badge for approved and declined suggestions", async ({
+    page,
+    creator,
+    seedPoll,
+  }) => {
     await seedPoll({
       creatorId: creator.id,
       title: "No Pending",
@@ -57,12 +55,10 @@ test.describe("Poll cards", () => {
       ],
     });
 
-    // Reload so the new poll appears
-    await page.reload();
+    await page.goto("/dashboard");
 
-    // expect: No 'suggestion waiting' / 'suggestions waiting' badge on the No Pending card
-    const stillOpen = page.getByRole("region", { name: "Still open" });
-    const noPendingCard = stillOpen
+    const needsYou = page.getByRole("region", { name: "Needs you" });
+    const noPendingCard = needsYou
       .getByRole("article")
       .filter({ has: page.getByRole("heading", { name: "No Pending" }) });
     await expect(noPendingCard.getByText(/waiting/)).toHaveCount(0);

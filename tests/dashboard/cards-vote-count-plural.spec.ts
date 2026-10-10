@@ -59,7 +59,6 @@ test.describe("Poll cards", () => {
     await expect(settledRegion.getByText("1 vote")).toBeVisible();
     await expect(settledRegion.getByText("2 votes")).toBeVisible();
 
-    // Confirm '1 votes' (invalid plural) is absent everywhere
     await expect(page.getByText("1 votes", { exact: true })).toHaveCount(0);
   });
 });

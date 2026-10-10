@@ -14,7 +14,6 @@ test.describe("Isolation and errors", () => {
     // Fixture: creator owns 1 open poll.
     await seedPoll({ creatorId: creator.id, closesInMs: HOUR });
 
-    // Intercept /api/trpc/dashboard* with a 500 JSON error.
     await page.route("**/api/trpc/dashboard**", (route) =>
       route.fulfill({
         status: 500,
