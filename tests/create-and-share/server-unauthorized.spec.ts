@@ -15,15 +15,18 @@ const VALID_PAYLOAD = {
 };
 
 test.describe("Failure and server enforcement", () => {
-  test("Creating a poll without a session is rejected", async ({ browser }) => {
+  test("Creating a poll without a session is rejected", async ({
+    browser,
+    baseURL,
+  }) => {
     // 1. Starting state: no session (use a fresh context without the creator cookies).
-    const signedOutCtx = await browser.newContext();
+    const signedOutCtx = await browser.newContext({ baseURL });
     try {
       const signedOutPage = await signedOutCtx.newPage();
 
       // POST a valid payload to /api/trpc/polls.create without a session.
       const response = await signedOutCtx.request.post(
-        "http://localhost:3101/api/trpc/polls.create?batch=1",
+        "/api/trpc/polls.create?batch=1",
         {
           headers: { "Content-Type": "application/json" },
           data: JSON.stringify({ "0": { json: VALID_PAYLOAD } }),
@@ -40,7 +43,7 @@ test.describe("Failure and server enforcement", () => {
       expect(trpcError?.message).toContain("Authentication required");
 
       // 2. Navigate the same signed-out context to /polls/new.
-      await signedOutPage.goto("http://localhost:3101/polls/new");
+      await signedOutPage.goto("/polls/new");
 
       // expect: Redirected to /login
       await expect(signedOutPage).toHaveURL(/\/login$/);

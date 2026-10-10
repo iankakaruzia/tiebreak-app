@@ -52,9 +52,8 @@ test.describe("Validation", () => {
     await page.locator("#option-0").fill("A");
     await page.locator("#option-1").fill("B");
 
-    const now = new Date();
-    const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
-    const oneMinuteAgo = new Date(now.getTime() - 60_000);
+    const oneMinuteAgo = new Date(Date.now() - 60_000);
+    const todayStr = `${oneMinuteAgo.getFullYear()}-${String(oneMinuteAgo.getMonth() + 1).padStart(2, "0")}-${String(oneMinuteAgo.getDate()).padStart(2, "0")}`;
     const pastTimeStr = `${String(oneMinuteAgo.getHours()).padStart(2, "0")}:${String(oneMinuteAgo.getMinutes()).padStart(2, "0")}`;
 
     await page.locator("#closing-date").fill(todayStr);

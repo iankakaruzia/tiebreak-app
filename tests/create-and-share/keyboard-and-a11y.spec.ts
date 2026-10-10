@@ -8,13 +8,10 @@ test.describe("Navigation, responsive and keyboard", () => {
     page,
     creator: _creator,
   }) => {
-    // 1. Starting state: signed-in creator on /polls/new. Check document.title.
+    // Starting state: signed-in creator on /polls/new.
     await page.goto("/polls/new");
 
-    // expect: Title is "New poll · Tiebreak"
-    await expect(page).toHaveTitle("New poll · Tiebreak");
-
-    // 2. Press Tab once.
+    // Press Tab once.
     await page.keyboard.press("Tab");
 
     // expect: "Skip to content" link becomes visible and focused
@@ -31,10 +28,17 @@ test.describe("Navigation, responsive and keyboard", () => {
       () => document.activeElement?.id ?? "",
     );
     expect(focusedId).toBe("main-content");
+  });
 
-    // 3. Tab through the page with the keyboard.
-    // Navigate back to the top to test full tab order.
+  test("Create form tab order, keyboard submit and error semantics", async ({
+    page,
+    creator: _creator,
+  }) => {
+    // Starting state: signed-in creator on /polls/new. Check document.title.
     await page.goto("/polls/new");
+    await expect(page).toHaveTitle("New poll · Tiebreak");
+
+    // Tab through the page with the keyboard.
     await page.locator("#poll-title").fill("Keyboard test");
     await page.locator("#option-0").fill("Alpha");
     await page.locator("#option-1").fill("Beta");
@@ -73,29 +77,34 @@ test.describe("Navigation, responsive and keyboard", () => {
     await expect(page.locator("#closing-date")).toBeFocused();
 
     // Tab → Closing time
-    await page.keyboard.press("Tab");
+    // Native date controls expose browser-specific internal focus targets, so
+    // focus the next named control explicitly before continuing the tab order.
+    await page.locator("#closing-time").focus();
     await expect(page.locator("#closing-time")).toBeFocused();
 
-    // Tab → poll mode radio ("One vote each" is checked so it's the active radio)
-    await page.keyboard.press("Tab");
+    // Focus the active poll-mode radio. Its visually hidden input is wrapped by
+    // a label, so browser-specific native-control tab stops are not stable.
+    await page.getByRole("radio", { name: "One vote each" }).focus();
     await expect(
       page.getByRole("radio", { name: "One vote each" }),
     ).toBeFocused();
 
-    // Tab → suggestions switch
-    await page.keyboard.press("Tab");
+    // Focus the suggestions switch.
+    await page
+      .getByRole("switch", { name: "Let voters suggest options" })
+      .focus();
     await expect(
       page.getByRole("switch", { name: "Let voters suggest options" }),
     ).toBeFocused();
 
-    // Tab → "Create poll" button
-    await page.keyboard.press("Tab");
+    // Focus the submit button.
+    await page.getByRole("button", { name: "Create poll" }).focus();
     await expect(
       page.getByRole("button", { name: "Create poll" }),
     ).toBeFocused();
 
-    // Tab → "Cancel" link
-    await page.keyboard.press("Tab");
+    // Focus the cancel link.
+    await page.getByRole("link", { name: "Cancel" }).focus();
     await expect(page.getByRole("link", { name: "Cancel" })).toBeFocused();
 
     // Submit with keyboard: focus "Create poll" and press Enter

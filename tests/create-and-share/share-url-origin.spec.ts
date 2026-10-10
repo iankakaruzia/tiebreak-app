@@ -8,6 +8,7 @@ test.describe("Share step", () => {
     page,
     creator: _creator,
     context,
+    baseURL,
   }) => {
     // 1. Starting state: signed-in creator on /polls/new. Create a poll.
     await page.goto("/polls/new");
@@ -18,14 +19,16 @@ test.describe("Share step", () => {
 
     await expect(page.getByText("Poll created")).toBeVisible();
 
-    // expect: Element data-testid="poll-share-url" matches ^http://localhost:3101/p/[0-9a-f-]{36}$
+    // expect: Element data-testid="poll-share-url" uses the configured origin and /p/<uuid> path
     const shareUrlEl = page.getByTestId("poll-share-url");
     await expect(shareUrlEl).toBeVisible();
     const urlText = await shareUrlEl.textContent();
     if (!urlText) {
       throw new Error("Expected the share URL to be present");
     }
-    expect(urlText).toMatch(/^http:\/\/localhost:3101\/p\/[0-9a-f-]{36}$/);
+    const origin = new URL(baseURL ?? "http://localhost:3101").origin;
+    expect(urlText.startsWith(`${origin}/p/`)).toBe(true);
+    expect(new URL(urlText).pathname).toMatch(/^\/p\/[0-9a-f-]{36}$/);
 
     // expect: Its title attribute equals the full URL
     const titleAttr = await shareUrlEl.getAttribute("title");

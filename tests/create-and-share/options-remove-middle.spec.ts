@@ -27,7 +27,9 @@ test.describe("Options list", () => {
     }
 
     // 2. Click "Remove option 5" (the value O4, index 4).
-    await page.getByRole("button", { name: "Remove option 5" }).click();
+    await page
+      .getByRole("button", { name: "Remove option 5", exact: true })
+      .click();
 
     // expect: Nine inputs remain with values O0,O1,O2,O3,O5,O6,O7,O8,O9 in that order
     const expectedValues = [
@@ -62,7 +64,9 @@ test.describe("Options list", () => {
 
     // 3. Remove options until two remain.
     for (let i = 9; i >= 3; i--) {
-      await page.getByRole("button", { name: `Remove option ${i}` }).click();
+      await page
+        .getByRole("button", { name: `Remove option ${i}`, exact: true })
+        .click();
     }
 
     // expect: Counter "2 of 10 · minimum 2" and both remove buttons are disabled
