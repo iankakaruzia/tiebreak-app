@@ -65,3 +65,6 @@ temp
 /playwright/.cache/
 /playwright/.auth/
 /.playwright-mcp/
+
+# AI
+.humanlayer/

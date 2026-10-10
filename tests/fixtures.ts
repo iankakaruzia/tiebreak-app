@@ -109,6 +109,8 @@ export type PollSpec = {
   state?: "open" | "expired" | "settled";
   /** Time until an open poll closes. Defaults to 24 hours. */
   closesInMs?: number;
+  /** Optional seed timestamp for deterministic time-dependent tests. */
+  now?: number;
   options?: OptionSpec[];
 };
 
@@ -130,6 +132,8 @@ export type Creator = { id: string; name: string; email: string };
 type Fixtures = {
   /** Signs the test's browser context in as a brand-new creator. */
   creator: Creator;
+  /** Creates a second creator for ownership-isolation scenarios. */
+  otherCreator: Creator;
   /** Inserts a poll in a given state and removes it after the test. */
   seedPoll: (spec?: PollSpec) => Promise<SeededPoll>;
   /** Makes this browser a known voter on a poll before the page loads. */
@@ -161,12 +165,27 @@ export const test = base.extend<Fixtures>({
     }
   },
 
+  otherCreator: async ({ playwright: _playwright }, use) => {
+    const { test: helpers } = await googleBypassingTestAuth.$context;
+    const user = await helpers.saveUser(
+      helpers.createUser({
+        name: "Other Creator",
+        email: `e2e-other-${crypto.randomUUID()}@tiebreak.test`,
+      }),
+    );
+    try {
+      await use({ id: user.id, name: user.name, email: user.email });
+    } finally {
+      await helpers.deleteUser(user.id);
+    }
+  },
+
   seedPoll: async ({ baseURL }, use) => {
     const created: string[] = [];
 
     await use(async (spec = {}) => {
       const id = crypto.randomUUID();
-      const now = Date.now();
+      const now = spec.now ?? Date.now();
       const state = spec.state ?? "open";
       const closesAt =
         state === "open"
