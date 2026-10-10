@@ -1,6 +1,3 @@
-// spec: specs/03-create-and-share.md § 6.4
-// seed: tests/seed.spec.ts
-
 import { expect, test } from "../fixtures";
 
 const futureDate = new Date(Date.now() + 48 * 60 * 60 * 1000).toISOString();
@@ -19,12 +16,10 @@ test.describe("Failure and server enforcement", () => {
     browser,
     baseURL,
   }) => {
-    // 1. Starting state: no session (use a fresh context without the creator cookies).
     const signedOutCtx = await browser.newContext({ baseURL });
     try {
       const signedOutPage = await signedOutCtx.newPage();
 
-      // POST a valid payload to /api/trpc/polls.create without a session.
       const response = await signedOutCtx.request.post(
         "/api/trpc/polls.create?batch=1",
         {
@@ -33,7 +28,6 @@ test.describe("Failure and server enforcement", () => {
         },
       );
 
-      // expect: HTTP 401, error code UNAUTHORIZED
       expect(response.status()).toBe(401);
       const body = (await response.json()) as Array<{
         error?: { data?: { code?: string }; message?: string };
@@ -42,10 +36,8 @@ test.describe("Failure and server enforcement", () => {
       expect(trpcError?.data?.code).toBe("UNAUTHORIZED");
       expect(trpcError?.message).toContain("Authentication required");
 
-      // 2. Navigate the same signed-out context to /polls/new.
       await signedOutPage.goto("/polls/new");
 
-      // expect: Redirected to /login
       await expect(signedOutPage).toHaveURL(/\/login$/);
     } finally {
       await signedOutCtx.close();
