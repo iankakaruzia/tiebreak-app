@@ -65,6 +65,12 @@ test.describe("Identity and ballot", () => {
     });
 
     // expect: No face/colour is checked
+    await expect(faceGroup2).toBeVisible();
+    await expect(faceGroup2.getByRole("radio")).toHaveCount(6);
+    await expect(faceGroup2.getByRole("radio").first()).toBeVisible();
+    await expect(colourGroup2).toBeVisible();
+    await expect(colourGroup2.getByRole("radio")).toHaveCount(4);
+    await expect(colourGroup2.getByRole("radio").first()).toBeVisible();
     await expect(faceGroup2.getByRole("radio", { checked: true })).toHaveCount(
       0,
     );
