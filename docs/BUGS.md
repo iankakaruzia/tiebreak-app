@@ -170,6 +170,11 @@ Board = status. Spec = expected behavior. Plans = repro steps.
   Where: `apps/web/src/components/header.tsx`, `apps/web/src/app/polls/new/create-poll.tsx`
   Notes: `Header` returns nothing on `/polls/new`. The page draws its own "Poll creation" nav with the wordmark and a static "Your account" avatar (DiceBear seed `You`, not the signed-in user) that opens nothing. A creator there cannot sign out or see which account they are in.
 
+- [ ] **B35 Create-page skip link does not focus main content**
+  Slice: F5, F10 · Spec: accessibility · Plan: 03 · Evidence: live
+  Where: `apps/web/src/app/polls/new/create-poll.tsx` (`#main-content`)
+  Notes: Activating "Skip to content" scrolls to `#main-content` but leaves focus on the link because the main element is not programmatically focusable. The keyboard test cannot continue from the skip target as specified.
+
 ## Minor
 
 - [ ] **B30 Wrong error for an unknown suggestion id**

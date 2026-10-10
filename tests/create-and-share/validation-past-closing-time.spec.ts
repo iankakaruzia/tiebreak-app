@@ -1,0 +1,60 @@
+import { expect, test } from "../fixtures";
+
+test.describe("Validation", () => {
+  test("Closing time in the past is rejected", async ({
+    page,
+    creator: _creator,
+  }) => {
+    await page.goto("/polls/new");
+    await page.locator("#poll-title").fill("Past test");
+    await page.locator("#option-0").fill("A");
+    await page.locator("#option-1").fill("B");
+    await page.locator("#closing-date").fill("2020-01-01");
+    await page.getByRole("button", { name: "Create poll" }).click();
+
+    await expect(page.locator("#closing-date-error")).toHaveText(
+      "Choose a future closing time.",
+    );
+    await expect(page.locator("#closing-time-error")).toHaveText(
+      "Choose a future closing time.",
+    );
+
+    await expect(page.locator("#closing-date")).toHaveAttribute(
+      "aria-invalid",
+      "true",
+    );
+    await expect(page.locator("#closing-time")).toHaveAttribute(
+      "aria-invalid",
+      "true",
+    );
+
+    await expect(page.locator("#closing-date")).toBeFocused();
+
+    await page.locator("#closing-date").fill("2030-12-31");
+    await page.getByRole("button", { name: "Create poll" }).click();
+
+    await expect(page.locator("#closing-date-error")).toHaveCount(0);
+    await expect(page.locator("#closing-time-error")).toHaveCount(0);
+    await expect(page.getByText("Poll created")).toBeVisible();
+
+    await page.goto("/polls/new");
+    await page.locator("#poll-title").fill("Past boundary");
+    await page.locator("#option-0").fill("A");
+    await page.locator("#option-1").fill("B");
+
+    const oneMinuteAgo = new Date(Date.now() - 60_000);
+    const todayStr = `${oneMinuteAgo.getFullYear()}-${String(oneMinuteAgo.getMonth() + 1).padStart(2, "0")}-${String(oneMinuteAgo.getDate()).padStart(2, "0")}`;
+    const pastTimeStr = `${String(oneMinuteAgo.getHours()).padStart(2, "0")}:${String(oneMinuteAgo.getMinutes()).padStart(2, "0")}`;
+
+    await page.locator("#closing-date").fill(todayStr);
+    await page.locator("#closing-time").fill(pastTimeStr);
+    await page.getByRole("button", { name: "Create poll" }).click();
+
+    await expect(page.locator("#closing-date-error")).toHaveText(
+      "Choose a future closing time.",
+    );
+    await expect(page.locator("#closing-time-error")).toHaveText(
+      "Choose a future closing time.",
+    );
+  });
+});
