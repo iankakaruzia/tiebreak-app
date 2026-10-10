@@ -49,31 +49,19 @@ test.describe("Casting and receipt", () => {
     ).toBeVisible();
 
     // 2. Press Tab through the page — no hidden ballot control should receive focus.
-    // Tab through all focusable elements and verify no radio or name textbox gets focus
-    const focusedOnBallot = await page.evaluate(async () => {
-      let found = false;
-      for (let i = 0; i < 30; i++) {
-        (document.activeElement as HTMLElement | null)?.blur?.();
-        // Move focus with Tab simulation via keyboard-accessible elements
-        const focusable = [
-          ...document.querySelectorAll(
-            'a[href], button:not([disabled]), input:not([disabled]), [tabindex="0"]',
-          ),
-        ] as HTMLElement[];
-        for (const el of focusable) {
-          el.focus({ preventScroll: true });
-          const role = el.getAttribute("role");
-          const type = (el as HTMLInputElement).type;
-          if (role === "radio" || type === "radio" || type === "text") {
-            found = true;
-            break;
-          }
-        }
-        if (found) break;
-      }
-      return found;
-    });
-    // expect: No hidden ballot control receives focus
-    expect(focusedOnBallot).toBe(false);
+    await page.locator("body").focus();
+    for (let i = 0; i < 30; i++) {
+      await page.keyboard.press("Tab");
+      const onBallot = await page.evaluate(() => {
+        const element = document.activeElement as HTMLInputElement | null;
+        return (
+          element?.getAttribute("role") === "radio" ||
+          element?.type === "radio" ||
+          element?.getAttribute("aria-label") === "Your name" ||
+          (element?.labels?.[0]?.textContent ?? "").includes("Your name")
+        );
+      });
+      expect(onBallot).toBe(false);
+    }
   });
 });

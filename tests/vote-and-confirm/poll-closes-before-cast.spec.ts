@@ -6,11 +6,13 @@ import { expect, test } from "../fixtures";
 test.describe("Failure and resilience", () => {
   test("Poll closes between page load and cast", async ({ page, seedPoll }) => {
     // 1. Fixture: seedPoll with closesInMs ~ 4000. Load votePath, fill name, select an option, wait for the deadline to pass, open dialog and confirm.
-    const deadline = Date.now() + 4000;
+    const now = Date.now();
+    const deadline = now + 10_000 + 250;
     const poll = await seedPoll({
+      now,
       title: "Pizza night: what are we ordering?",
       creatorName: "Morgan",
-      closesInMs: 4000,
+      closesInMs: 10_000,
       options: [
         { label: "Detroit-style", votes: 3, suggestedBy: "Priya" },
         { label: "Pepperoni", votes: 2 },

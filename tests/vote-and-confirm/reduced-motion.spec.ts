@@ -21,11 +21,10 @@ test.describe("Layout and accessibility", () => {
 
     // expect: No transitions/animations longer than ~0.01s on selection
     // Check computed animation-duration and transition-duration on key elements after an interaction
-    await page.getByRole("radio", { name: "Pepperoni" }).click();
+    const pepperoni = page.getByRole("radio", { name: "Pepperoni" });
+    await pepperoni.click();
 
-    const optionDuration = await page.evaluate(() => {
-      const el = document.querySelector('[role="radio"]');
-      if (!el) return 0;
+    const optionDuration = await pepperoni.evaluate((el) => {
       const style = window.getComputedStyle(el);
       return Math.max(
         Number.parseFloat(style.animationDuration) || 0,

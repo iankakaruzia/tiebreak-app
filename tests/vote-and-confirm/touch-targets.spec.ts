@@ -25,12 +25,10 @@ test.describe("Layout and accessibility", () => {
     for (const colour of ["Peach", "Teal", "Butter", "Lilac"]) {
       const swatch = colourGroup.getByRole("radio", { name: colour });
       const box = await swatch.boundingBox();
-      if (box) {
-        expect(box.width, `${colour} swatch width`).toBeGreaterThanOrEqual(44);
-        expect(box.height, `${colour} swatch height`).toBeGreaterThanOrEqual(
-          44,
-        );
-      }
+      expect(box, `${colour} swatch box`).not.toBeNull();
+      if (!box) continue;
+      expect(box.width, `${colour} swatch width`).toBeGreaterThanOrEqual(44);
+      expect(box.height, `${colour} swatch height`).toBeGreaterThanOrEqual(44);
     }
 
     // Option rows should be at least 60px high
@@ -52,33 +50,31 @@ test.describe("Layout and accessibility", () => {
         }
         return node ? node.getBoundingClientRect().height : 0;
       });
-      if (rowHeight > 0) {
-        expect(
-          rowHeight,
-          `Option row height for ${label}`,
-        ).toBeGreaterThanOrEqual(60);
-      }
+      expect(rowHeight, `Option row height for ${label}`).toBeGreaterThan(0);
+      expect(
+        rowHeight,
+        `Option row height for ${label}`,
+      ).toBeGreaterThanOrEqual(60);
     }
 
     // Cast button should be 56px high
     const castButton = page.getByRole("button", { name: /cast my vote/i });
     const castBox = await castButton.boundingBox();
-    if (castBox) {
-      expect(castBox.height, "Cast button height").toBeGreaterThanOrEqual(56);
-    }
+    expect(castBox, "Cast button box").not.toBeNull();
+    if (!castBox) throw new Error("Cast button has no bounding box");
+    expect(castBox.height, "Cast button height").toBeGreaterThanOrEqual(56);
 
     // Faces: at 375px, faces are ~43.5px (observed live) — B22: below 44px spec minimum
     // Observed: 43.5px at 375px, 34px at 320px. This is a product defect (B22).
     const faceGroup = page.getByRole("radiogroup", { name: "Pick a face" });
     const face1 = faceGroup.getByRole("radio", { name: "Face 1" });
     const faceBox = await face1.boundingBox();
-    if (faceBox) {
-      // B22: Face buttons are 43.5px at 375px and 34px at 320px (spec requires ≥44px)
-      // Soft assertion so other targets can still be verified
-      expect
-        .soft(faceBox.width, "Face button width at 375px (B22)")
-        .toBeGreaterThanOrEqual(44);
-    }
+    expect(faceBox, "Face button box").not.toBeNull();
+    if (!faceBox) throw new Error("Face button has no bounding box");
+    // B22: Face buttons are 43.5px at 375px and 34px at 320px (spec requires ≥44px)
+    expect
+      .soft(faceBox.width, "Face button width at 375px (B22)")
+      .toBeGreaterThanOrEqual(44);
 
     // Dialog buttons at 320px
     await page.setViewportSize({ width: 320, height: 568 });
@@ -92,20 +88,19 @@ test.describe("Layout and accessibility", () => {
     const yesBox = await dialog
       .getByRole("button", { name: "Yes, cast it" })
       .boundingBox();
-    if (yesBox) {
-      expect(
-        yesBox.height,
-        "Yes, cast it button height",
-      ).toBeGreaterThanOrEqual(48);
-    }
+    expect(yesBox, "Yes, cast it button box").not.toBeNull();
+    if (!yesBox) throw new Error("Yes, cast it button has no bounding box");
+    expect(yesBox.height, "Yes, cast it button height").toBeGreaterThanOrEqual(
+      48,
+    );
 
     const goBackBox = await dialog
       .getByRole("button", { name: "Go back" })
       .boundingBox();
-    if (goBackBox) {
-      expect(goBackBox.height, "Go back button height").toBeGreaterThanOrEqual(
-        48,
-      );
-    }
+    expect(goBackBox, "Go back button box").not.toBeNull();
+    if (!goBackBox) throw new Error("Go back button has no bounding box");
+    expect(goBackBox.height, "Go back button height").toBeGreaterThanOrEqual(
+      48,
+    );
   });
 });

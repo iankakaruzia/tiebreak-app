@@ -42,8 +42,8 @@ test.describe("Casting and receipt", () => {
     await expect(page.getByText(/you picked Pepperoni/i)).toBeVisible();
 
     // The receipt heading / confirmation should be focused
-    const receipt = page.getByText(/vote counted, Sam/i);
-    await expect(receipt).toBeVisible();
+    const receipt = page.getByRole("region", { name: "Your vote" });
+    await expect(receipt).toBeFocused();
 
     // expect: Document title becomes 'You voted · Pizza night: what are we ordering? · Tiebreak'
     await expect(page).toHaveTitle(

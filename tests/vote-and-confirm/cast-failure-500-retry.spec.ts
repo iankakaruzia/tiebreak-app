@@ -75,5 +75,6 @@ test.describe("Failure and resilience", () => {
     // expect: Receipt 'Vote counted, Ada B' appears, the alert is gone, and exactly one vote exists for the token
     await expect(page.getByText(/vote counted, Ada B/i)).toBeVisible();
     await expect(page.getByText(/could not cast your vote/i)).toHaveCount(0);
+    await expect(page.getByText("7 votes").first()).toBeVisible();
   });
 });

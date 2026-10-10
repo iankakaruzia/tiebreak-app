@@ -42,10 +42,7 @@ test.describe("Failure and resilience", () => {
     await faceGroup.getByRole("radio", { name: "Face 2" }).click();
 
     const face2 = faceGroup.getByRole("radio", { name: "Face 2" });
-    const face2Checked =
-      (await face2.getAttribute("aria-checked")) === "true" ||
-      (await face2.isChecked());
-    expect(face2Checked).toBe(true);
+    await expect(face2).toBeChecked();
 
     // expect: Choosing 'Lilac' re-tints the circles
     await page
@@ -56,10 +53,7 @@ test.describe("Failure and resilience", () => {
     const lilac = page
       .getByRole("radiogroup", { name: "Pick a colour" })
       .getByRole("radio", { name: "Lilac" });
-    const lilacChecked =
-      (await lilac.getAttribute("aria-checked")) === "true" ||
-      (await lilac.isChecked());
-    expect(lilacChecked).toBe(true);
+    await expect(lilac).toBeChecked();
 
     // expect: casting still works (with fallback identity)
     await page.getByRole("textbox", { name: "Your name" }).fill("Sam");

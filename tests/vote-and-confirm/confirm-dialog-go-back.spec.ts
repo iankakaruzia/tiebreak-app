@@ -61,18 +61,12 @@ test.describe("Confirm dialog", () => {
     const face3 = page
       .getByRole("radiogroup", { name: "Pick a face" })
       .getByRole("radio", { name: "Face 3" });
-    const face3Checked =
-      (await face3.getAttribute("aria-checked")) === "true" ||
-      (await face3.isChecked());
-    expect(face3Checked).toBe(true);
+    await expect(face3).toBeChecked();
 
     const lilac = page
       .getByRole("radiogroup", { name: "Pick a colour" })
       .getByRole("radio", { name: "Lilac" });
-    const lilacChecked =
-      (await lilac.getAttribute("aria-checked")) === "true" ||
-      (await lilac.isChecked());
-    expect(lilacChecked).toBe(true);
+    await expect(lilac).toBeChecked();
 
     // 2. Change the option to Margherita and reopen the dialog.
     await page.getByRole("radio", { name: "Margherita" }).check();
