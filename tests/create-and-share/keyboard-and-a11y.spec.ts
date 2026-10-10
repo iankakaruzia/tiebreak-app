@@ -40,7 +40,6 @@ test.describe("Navigation, responsive and keyboard", () => {
     await expect(wordmark).toBeFocused();
 
     await page.keyboard.press("Tab");
-    await page.locator("#poll-title").focus();
     await expect(page.locator("#poll-title")).toBeFocused();
 
     await page.keyboard.press("Tab");
