@@ -190,6 +190,16 @@ Board = status. Spec = expected behavior. Plans = repro steps.
   Where: `apps/web/src/app/p/[pollId]/vote-page.tsx`
   Notes: A 60-character unbroken option label makes the confirmation dialog overflow by about 500px instead of wrapping.
 
+- [ ] **B39 Live race row reordering does not invoke the animation hook**
+  Slice: F8, F10 · Spec: C8, Plan: 06 · Evidence: live
+  Where: `apps/web/src/race/creator-poll.tsx`, live race row transitions
+  Notes: With reduced motion disabled, two votes that reorder the live pack change the rows and widths but do not call `Element.prototype.animate` as required by the motion scenario.
+
+- [ ] **B40 A single simulated live vote can be announced as an extra vote**
+  Slice: F8 · Spec: C8, Plan: 06 · Evidence: live
+  Where: `apps/web/src/race/creator-poll.tsx`, live race polling and announcer
+  Notes: The announcement scenario seeded with 6 votes and one Detroit-style cast observed "4 of 8 votes" instead of the expected "4 of 7 votes", so the first live refresh can reflect an extra vote.
+
 ## Minor
 
 - [ ] **B30 Wrong error for an unknown suggestion id**
