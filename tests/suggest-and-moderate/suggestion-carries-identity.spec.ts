@@ -56,5 +56,9 @@ test.describe("Suggestion rules", () => {
       .getByRole("region", { name: "Suggestion from Riley" })
       .locator("img");
     await expect(avatarImg).toBeVisible();
+    await expect(avatarImg).toHaveAttribute(
+      "src",
+      "https://api.dicebear.com/9.x/micah/svg?seed=Kai&backgroundColor=cbe2d8",
+    );
   });
 });
