@@ -121,7 +121,7 @@ Board = status. Spec = expected behavior. Plans = repro steps.
 - [ ] **B21 Creator poll page overflows horizontally**
   Slice: F8, F10 · Spec: C10 · Plan: 08 · Evidence: live
   Where: `apps/web/src/components/header.tsx` (fallback header)
-  Notes: `scrollWidth` 344px, caused by the scaffold header row. Likely fixed together with B24.
+  Notes: `scrollWidth` 344px, caused by the scaffold header row. Likely fixed together with B24. Under mobile emulation the layout viewport widens to 352px instead, and the settled view's buttons never hold still for a tap at 320px.
 
 - [ ] **B22 Face buttons are below the 44px touch target**
   Slice: F6, F10 · Spec: C10, accessibility · Plan: 04, 08 · Evidence: live
@@ -173,7 +173,7 @@ Board = status. Spec = expected behavior. Plans = repro steps.
 - [ ] **B35 Create-page skip link does not focus main content**
   Slice: F5, F10 · Spec: accessibility · Plan: 03 · Evidence: live
   Where: `apps/web/src/app/polls/new/create-poll.tsx` (`#main-content`)
-  Notes: Activating "Skip to content" scrolls to `#main-content` but leaves focus on the link because the main element is not programmatically focusable. The keyboard test cannot continue from the skip target as specified.
+  Notes: Activating "Skip to content" scrolls to `#main-content` but leaves focus on the link because the main element is not programmatically focusable. The keyboard test cannot continue from the skip target as specified. The dashboard's `#main-content` has the same gap (plan 08, 8.4).
 
 - [ ] **B36 Long vote ballots do not keep the cast button reachable**
   Slice: F6, F10 · Spec: C5, C10 · Plan: 04 · Evidence: live
@@ -204,6 +204,16 @@ Board = status. Spec = expected behavior. Plans = repro steps.
   Slice: F9, F10 · Spec: C9, C10 · Plan: 07 · Evidence: live
   Where: `apps/web/src/race/settled-reveal.tsx`
   Notes: On a 12-backer winner the card's `scrollWidth` is about 1100px, so `document.documentElement.scrollWidth` is 750px in both 320 and 375 viewports. A 60-character option label on the winner heading also refuses to wrap.
+
+- [ ] **B42 Small text falls below AA contrast on tangerine and cream-deep**
+  Slice: F5, F8, F9, F10 · Spec: accessibility, brand-kit · Plan: 08 · Evidence: live
+  Where: `apps/web/src/race/leader-card.tsx` (voter variant), `apps/web/src/race/settled-reveal.tsx` (`SuggestedBy`, "Voting closed"), `apps/web/src/app/polls/new/create-poll.tsx` (`ShareState`)
+  Notes: axe `color-contrast` and the computed pairs agree. The voter leader card puts its 13px count line ("3 of 5 votes · ahead by 1") and the 18px "%" on bare tangerine at 3.57:1; the creator variant uses the scrim. "Suggested by X" on the winner card is cocoa-soft on tangerine at 1.52:1. The "Voting closed" pill is cocoa-soft on cream-deep at 4.45:1. A 15px button on the share step is cream-bright on tangerine at 3.56:1.
+
+- [ ] **B43 Long unbroken option labels overflow the ballot and the voter race at 320px**
+  Slice: F6, F8, F10 · Spec: C5, C8, C10 · Plan: 08 · Evidence: live
+  Where: `apps/web/src/app/p/[pollId]/vote-page.tsx` (option label), `apps/web/src/race/leader-card.tsx`
+  Notes: With a 60-character label that has no spaces, the ballot's `scrollWidth` is about 595px in a 320px viewport and the title and other rows widen with it. On the race the leading heading is about 620px wide and the page overflows by 95px. Same missing word-break as B38 and B41.
 
 ## Minor
 
@@ -238,5 +248,5 @@ Board = status. Spec = expected behavior. Plans = repro steps.
 ## Tooling follow-ups
 
 - [ ] `.github/workflows/playwright.yml` needs the e2e secrets (`DATABASE_URL` for the Neon `e2e` branch, auth vars) before it can pass.
-- [ ] Install `@axe-core/playwright` for the accessibility scans in plan 08.
-- [ ] Generate tests from `specs/02…08` with the `playwright-test-generator` agent. Plan 01 is in `tests/landing-guest-auth/`.
+- [x] Install `@axe-core/playwright` for the accessibility scans in plan 08.
+- [x] Generate tests from `specs/02…08` with the `playwright-test-generator` agent. Plan 01 is in `tests/landing-guest-auth/`.
