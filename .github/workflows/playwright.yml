@@ -22,7 +22,7 @@ jobs:
     - name: Install Playwright Browser
       run: pnpm exec playwright install --with-deps chromium
     - name: Run Playwright tests
-      run: pnpm exec playwright test --project=chromium --workers=4
+      run: pnpm exec playwright test --project=chromium --workers=8
       env:
         DATABASE_URL: ${{ secrets.DATABASE_URL }}
         BETTER_AUTH_URL: http://localhost:3101
