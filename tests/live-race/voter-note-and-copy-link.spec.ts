@@ -7,6 +7,7 @@ import { getVoterToken } from "./helpers";
 test.describe("Voter view", () => {
   test("Voter note keeps attribution hidden and Copy link nudges the page URL", async ({
     page,
+    baseURL,
     seedPoll,
     asVoter,
   }) => {
@@ -26,6 +27,7 @@ test.describe("Voter view", () => {
 
     await asVoter(poll.id, getVoterToken(poll, 0));
     await page.goto(poll.votePath);
+    const voteUrl = new URL(poll.votePath, baseURL);
 
     await expect(
       page.getByText(
@@ -45,7 +47,7 @@ test.describe("Voter view", () => {
     const clipboardText = await page.evaluate(() =>
       navigator.clipboard.readText(),
     );
-    expect(clipboardText).toBe(`http://localhost:3101/p/${poll.id}`);
+    expect(clipboardText).toBe(voteUrl.toString());
 
     await expect(
       page.getByRole("status").getByText("Link copied"),

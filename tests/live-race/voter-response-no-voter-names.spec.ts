@@ -43,6 +43,7 @@ test.describe("Voter view", () => {
 
     expect(responseStr).not.toContain("Kai");
     expect(responseStr).not.toContain("Noor");
+    expect(responseStr).not.toContain("e2e-voter-");
 
     expect(responseStr).not.toContain("voterToken");
     expect(responseStr).not.toContain("voterName");

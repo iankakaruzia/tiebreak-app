@@ -59,10 +59,8 @@ test.describe("Suggested options", () => {
     await expect(page.getByText("Pineapple")).toHaveCount(0);
 
     const tally = leaderCard.getByTestId("tally");
-    const litTicks = tally.locator(".bg-butter");
-    const unlitTicks = tally.locator(".bg-tangerine-deep");
-    const totalTicks = (await litTicks.count()) + (await unlitTicks.count());
-    expect(totalTicks).toBe(5);
+    await expect(tally.locator("span")).toHaveCount(5);
+    await expect(tally.locator(".bg-butter")).toHaveCount(3);
 
     await asVoter(poll.id, getVoterToken(poll, 0));
     await page.goto(poll.votePath);

@@ -78,10 +78,10 @@ test.describe("Pack", () => {
       .getByRole("listitem")
       .filter({ hasText: /^Ramen/ });
 
-    const ramenBar2Width = await getBarWidth(ramenRow2);
-    expect(ramenBar2Width).toBeCloseTo(10, 1);
     await expect(ramenRow2.getByText("9%")).toBeVisible();
     await expect(ramenRow2.getByText("1 vote")).toBeVisible();
+    const ramenBar2Width = await getBarWidth(ramenRow2);
+    expect(ramenBar2Width).toBeCloseTo(10, 1);
 
     const sushiVoterIndex = 5 + 3 + 2;
     await asVoter(poll1.id, getVoterToken(poll1, sushiVoterIndex));

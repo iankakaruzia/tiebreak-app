@@ -45,16 +45,14 @@ test.describe("Ties and zero states", () => {
     expect(leaderText).not.toMatch(/\d+%/);
 
     const packRegion = page.getByRole("region", { name: "Other options" });
-    const packCount = await packRegion.count();
-    if (packCount > 0) {
-      const packItems = packRegion.getByRole("listitem");
-      const count = await packItems.count();
-      for (let i = 0; i < count; i++) {
-        const row = packItems.nth(i);
-        await expect(row.getByText("0%")).toBeVisible();
-        await expect(row.getByText("0 votes")).toBeVisible();
-        await expect(row.getByText(/Tied with/i)).toHaveCount(0);
-      }
+    await expect(packRegion).toBeVisible();
+    const packItems = packRegion.getByRole("listitem");
+    await expect(packItems).toHaveCount(3);
+    for (let i = 0; i < 3; i++) {
+      const row = packItems.nth(i);
+      await expect(row.getByText("0%")).toBeVisible();
+      await expect(row.getByText("0 votes")).toBeVisible();
+      await expect(row.getByText(/Tied with/i)).toHaveCount(0);
     }
   });
 });

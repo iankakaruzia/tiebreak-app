@@ -28,21 +28,22 @@ test.describe("Known gaps", () => {
       route.fulfill({ status: 500, body: "Internal Server Error" }),
     );
 
+    const failedRefresh = page.waitForResponse(
+      (response) =>
+        response.url().includes("/api/trpc/polls.getCreatorPoll") &&
+        response.status() === 500,
+    );
     await page.clock.runFor(5000);
-    await page.clock.runFor(5000);
-    await page.clock.runFor(5000);
+    await failedRefresh;
 
     const notificationsRegion = page.getByRole("region", {
       name: "Notifications",
     });
-    const notificationCount = await notificationsRegion.count();
-    if (notificationCount > 0) {
-      await expect(
-        notificationsRegion.getByText(
-          /TRPCClientError|Internal Server Error|retry/i,
-        ),
-      ).toHaveCount(0);
-    }
+    await expect(
+      notificationsRegion.getByText(
+        /TRPCClientError|Internal Server Error|retry/i,
+      ),
+    ).toHaveCount(0);
 
     await expect(
       page

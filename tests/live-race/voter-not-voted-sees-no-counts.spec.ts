@@ -17,6 +17,7 @@ test.describe("Voter view", () => {
         { label: "Margherita", votes: 1 },
       ],
     });
+    await page.clock.install();
 
     const responsePromise = page.waitForResponse(
       (res) =>
@@ -58,7 +59,6 @@ test.describe("Voter view", () => {
     expect(pageTextAfterSelect).not.toMatch(/\d+%/);
     expect(pageTextAfterSelect).not.toContain("votes in");
 
-    await page.clock.install();
     let pollingCallCount = 0;
     page.on("request", (req) => {
       if (req.url().includes("/api/trpc/polls.getVotePage")) {

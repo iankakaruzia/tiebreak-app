@@ -50,8 +50,21 @@ test.describe("No attribution while open (creator)", () => {
     expect(crew).toBeDefined();
     expect(crew).toHaveProperty("count");
     const crewStr = JSON.stringify(crew);
+    expect(crewStr).not.toContain("e2e-voter-");
     expect(crewStr).not.toContain("voterName");
     expect(crewStr).not.toContain("voterToken");
+    expect(crew).toEqual(
+      expect.objectContaining({
+        count: 3,
+        recent: expect.arrayContaining([
+          expect.objectContaining({
+            seed: expect.any(String),
+            tint: expect.any(String),
+          }),
+        ]),
+        lastCastAt: expect.any(String),
+      }),
+    );
 
     const lead = race?.lead;
     if (lead) {

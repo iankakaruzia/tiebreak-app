@@ -6,6 +6,7 @@ import { expect, test } from "../fixtures";
 test.describe("Creator view", () => {
   test("Share strip shows the real origin and Copy link copies it", async ({
     page,
+    baseURL,
     creator,
     seedPoll,
   }) => {
@@ -27,9 +28,10 @@ test.describe("Creator view", () => {
     await page.goto(poll.creatorPath);
 
     const shareRegion = page.getByRole("region", { name: "Share" });
+    const voteUrl = new URL(poll.votePath, baseURL);
 
     await expect(
-      shareRegion.getByText(`localhost:3101/p/${poll.id}`),
+      shareRegion.getByText(`${voteUrl.host}${voteUrl.pathname}`),
     ).toBeVisible();
 
     await shareRegion.getByRole("button", { name: /copy link/i }).click();
@@ -37,7 +39,7 @@ test.describe("Creator view", () => {
     const clipboardText = await page.evaluate(() =>
       navigator.clipboard.readText(),
     );
-    expect(clipboardText).toBe(`http://localhost:3101/p/${poll.id}`);
+    expect(clipboardText).toBe(voteUrl.toString());
 
     await expect(
       page.getByRole("status").getByText("Link copied"),

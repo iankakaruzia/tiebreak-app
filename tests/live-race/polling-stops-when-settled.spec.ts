@@ -18,7 +18,7 @@ test.describe("Live updates and announcements", () => {
         { label: "Tacos", votes: 3 },
         { label: "Ramen", votes: 1 },
       ],
-      closesInMs: 6000,
+      closesInMs: 1000,
     });
 
     let creatorPollRequestCount = 0;
@@ -32,12 +32,12 @@ test.describe("Live updates and announcements", () => {
     await page.goto(poll.creatorPath);
 
     const countBefore = creatorPollRequestCount;
+    const creatorRefresh = page.waitForRequest((request) =>
+      request.url().includes("polls.getCreatorPoll"),
+    );
     await page.clock.runFor(5000);
+    await creatorRefresh;
     expect(creatorPollRequestCount).toBeGreaterThan(countBefore);
-
-    await page.waitForTimeout(8000);
-
-    await page.clock.runFor(5000);
 
     await expect(page.getByText(/In the lead|Tied for the lead/)).toHaveCount(
       0,
@@ -60,7 +60,7 @@ test.describe("Live updates and announcements", () => {
         { label: "Tacos", votes: 3 },
         { label: "Ramen", votes: 1 },
       ],
-      closesInMs: 6000,
+      closesInMs: 1000,
     });
 
     let votePageRequestCount = 0;
@@ -90,9 +90,6 @@ test.describe("Live updates and announcements", () => {
       await voterPage.clock.runFor(5000);
       await firstVotePoll;
       expect(votePageRequestCount).toBeGreaterThan(voterCountBefore);
-
-      await voterPage.waitForTimeout(8000);
-      await voterPage.clock.runFor(5000);
 
       await expect(
         voterPage.getByText("Live — updates as votes land"),
