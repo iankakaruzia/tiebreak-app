@@ -31,6 +31,7 @@ test.describe("Copy actions", () => {
     await page.goto(poll.creatorPath);
 
     await page.getByRole("button", { name: "Copy result" }).click();
+    await expect(page.getByText("Result copied")).toBeVisible();
 
     const clipboardText = await page.evaluate(() =>
       navigator.clipboard.readText(),
@@ -40,7 +41,5 @@ test.describe("Copy actions", () => {
       /Pizza night: what are we ordering\? → Detroit-style wins with 3 of 6 votes\./,
     );
     expect(clipboardText).toContain(`/p/${poll.id}`);
-
-    await expect(page.getByText("Result copied")).toBeVisible();
   });
 });

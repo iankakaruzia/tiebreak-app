@@ -2,7 +2,7 @@
 // seed: tests/seed.spec.ts
 
 import { expect, test } from "../fixtures";
-import { callReopenVoting, isoFuture } from "./helpers";
+import { callReopenVoting, isoFuture, parseTrpcError } from "./helpers";
 
 test.describe("Authorization", () => {
   test("Reopening an already open poll is a CONFLICT", async ({
@@ -34,10 +34,8 @@ test.describe("Authorization", () => {
     );
 
     expect(res.status()).toBe(409);
-    const body = await res.json();
-    const message =
-      body?.error?.message ??
-      (Array.isArray(body) ? body[0]?.error?.message : undefined);
+    const { message, code } = parseTrpcError(await res.json());
+    expect(code).toBe("CONFLICT");
     expect(message).toContain("Poll is already open");
 
     await page.goto(poll.creatorPath);

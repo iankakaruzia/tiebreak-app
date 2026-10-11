@@ -10,6 +10,7 @@ test.describe("Copy actions", () => {
     context,
     creator,
     seedPoll,
+    baseURL,
   }) => {
     await context.grantPermissions(["clipboard-read", "clipboard-write"]);
 
@@ -42,7 +43,7 @@ test.describe("Copy actions", () => {
       navigator.clipboard.readText(),
     );
 
-    expect(clipboardB).toBe(`http://localhost:3101/p/${poll.id}`);
+    expect(clipboardB).toBe(new URL(poll.votePath, baseURL).toString());
 
     expect(clipboardA).not.toBe(clipboardB);
   });

@@ -58,6 +58,11 @@ test.describe("Reopen", () => {
         ? data[0]?.result?.data?.poll
         : data?.result?.data?.poll;
       expect(pollData?.status).toBe("open");
+      expect(
+        Math.abs(
+          new Date(pollData?.closesAt).getTime() - threeDaysFromNow.getTime(),
+        ),
+      ).toBeLessThan(2 * 60_000);
     } finally {
       await publicContext.close();
     }

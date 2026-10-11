@@ -88,6 +88,9 @@ test.describe("Winner reveal", () => {
     );
     await page.goto(poll.votePath);
     await settledVotePageRes;
+    await expect(
+      page.getByRole("heading", { name: SETTLED_HEADING, level: 1 }),
+    ).toBeVisible();
 
     const settledPageText = await page.locator("body").innerText();
     expect(settledPageText).toContain("Priya");

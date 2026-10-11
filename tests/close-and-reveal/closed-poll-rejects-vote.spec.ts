@@ -2,7 +2,7 @@
 // seed: tests/seed.voter.spec.ts
 
 import { expect, test } from "../fixtures";
-import { callCastVote } from "./helpers";
+import { callCastVote, parseTrpcError } from "./helpers";
 
 test.describe("Closed-poll enforcement (public)", () => {
   test("Server rejects castVote on a settled poll", async ({
@@ -31,14 +31,12 @@ test.describe("Closed-poll enforcement (public)", () => {
     });
 
     expect(res.status()).toBe(409);
-    const body = await res.json();
-    const message =
-      body?.error?.message ??
-      (Array.isArray(body) ? body[0]?.error?.message : undefined);
+    const { message, code } = parseTrpcError(await res.json());
+    expect(code).toBe("CONFLICT");
     expect(message).toContain("Poll is closed");
 
     await page.goto(poll.votePath);
     await expect(page.getByText(/3 votes in/)).toBeVisible();
-    await expect(page.getByText("Mo")).toHaveCount(0);
+    await expect(page.getByText("Mo", { exact: true })).toHaveCount(0);
   });
 });

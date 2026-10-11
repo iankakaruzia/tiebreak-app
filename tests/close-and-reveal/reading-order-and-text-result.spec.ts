@@ -33,7 +33,9 @@ test.describe("Motion and responsive", () => {
 
     await expect(page.getByText("✓ Winner")).toBeVisible();
 
-    await page.locator("[aria-hidden=true]").filter({ hasText: "✓" }).count();
+    await expect(
+      page.locator("[aria-hidden=true]").filter({ hasText: "✓" }),
+    ).toHaveCount(1);
 
     const tieContext = await browser.newContext();
     try {

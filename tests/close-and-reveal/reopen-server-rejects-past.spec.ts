@@ -2,7 +2,7 @@
 // seed: tests/seed.spec.ts
 
 import { expect, test } from "../fixtures";
-import { callReopenVoting, isoPast } from "./helpers";
+import { callReopenVoting, isoPast, parseTrpcError } from "./helpers";
 
 test.describe("Authorization", () => {
   test("Server rejects a past closesAt on reopen", async ({
@@ -29,11 +29,9 @@ test.describe("Authorization", () => {
     );
 
     expect(pastRes.status()).toBeGreaterThanOrEqual(400);
-    const pastBody = await pastRes.json();
-    const pastMessage =
-      pastBody?.error?.message ??
-      (Array.isArray(pastBody) ? pastBody[0]?.error?.message : undefined);
-    expect(pastMessage).toBeTruthy();
+    const { message, code } = parseTrpcError(await pastRes.json());
+    expect(code).toBe("BAD_REQUEST");
+    expect(message).toBeTruthy();
 
     const nowRes = await callReopenVoting(
       page.request,

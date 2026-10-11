@@ -48,6 +48,7 @@ test.describe("Copy actions", () => {
     });
     await page.goto(threeWay.creatorPath);
     await page.getByRole("button", { name: "Copy result" }).click();
+    await expect(page.getByText("Result copied")).toBeVisible();
     const threeWayClipboard = await page.evaluate(() =>
       navigator.clipboard.readText(),
     );

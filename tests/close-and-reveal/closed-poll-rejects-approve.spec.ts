@@ -2,6 +2,7 @@
 // seed: tests/seed.spec.ts
 
 import { expect, test } from "../fixtures";
+import { parseTrpcError } from "./helpers";
 
 test.describe("Closed-poll enforcement (creator)", () => {
   test("Approving a pending suggestion after close is refused", async ({
@@ -49,11 +50,9 @@ test.describe("Closed-poll enforcement (creator)", () => {
     await page.getByRole("button", { name: /add it/i }).click();
     const staleApprove = await approveFromStaleTab;
     expect(staleApprove.status()).toBe(409);
-    const staleBody = await staleApprove.json();
-    const staleMessage =
-      staleBody?.error?.message ??
-      (Array.isArray(staleBody) ? staleBody[0]?.error?.message : undefined);
-    expect(staleMessage).toContain("Voting has closed.");
+    const staleError = parseTrpcError(await staleApprove.json());
+    expect(staleError.code).toBe("CONFLICT");
+    expect(staleError.message).toContain("Voting has closed.");
 
     const res = await page.request.post(
       `${baseURL}/api/trpc/polls.moderateSuggestion`,
@@ -63,10 +62,8 @@ test.describe("Closed-poll enforcement (creator)", () => {
       },
     );
     expect(res.status()).toBe(409);
-    const body = await res.json();
-    const message =
-      body?.error?.message ??
-      (Array.isArray(body) ? body[0]?.error?.message : undefined);
+    const { message, code } = parseTrpcError(await res.json());
+    expect(code).toBe("CONFLICT");
     expect(message).toContain("Voting has closed.");
 
     await tab2.reload();

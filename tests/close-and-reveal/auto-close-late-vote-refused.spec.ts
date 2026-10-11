@@ -57,6 +57,6 @@ test.describe("Auto-close on public surface", () => {
 
     const winnerRegion = page.getByRole("region", { name: "Winning option" });
     await expect(winnerRegion.getByText("2 votes")).toBeVisible();
-    await expect(page.getByText("Mo")).toHaveCount(0);
+    await expect(page.getByText("Mo", { exact: true })).toHaveCount(0);
   });
 });

@@ -2,7 +2,7 @@
 // seed: tests/seed.voter.spec.ts
 
 import { expect, test } from "../fixtures";
-import { callSuggest } from "./helpers";
+import { callSuggest, parseTrpcError } from "./helpers";
 
 test.describe("Closed-poll enforcement (public)", () => {
   test("Server rejects suggest on a settled poll and the UI hides the form", async ({
@@ -37,10 +37,8 @@ test.describe("Closed-poll enforcement (public)", () => {
     });
 
     expect(res.status()).toBe(409);
-    const body = await res.json();
-    const message =
-      body?.error?.message ??
-      (Array.isArray(body) ? body[0]?.error?.message : undefined);
+    const { message, code } = parseTrpcError(await res.json());
+    expect(code).toBe("CONFLICT");
     expect(message).toContain("Voting has closed.");
 
     await page.reload();
