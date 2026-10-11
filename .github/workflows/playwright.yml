@@ -10,7 +10,11 @@ permissions:
 jobs:
   test:
     if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
-    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ["1/4", "2/4", "3/4", "4/4"]
+    timeout-minutes: 15
     runs-on: ubuntu-latest
     steps:
     - uses: actions/checkout@v4
@@ -22,7 +26,7 @@ jobs:
     - name: Install Playwright Browser
       run: pnpm exec playwright install --with-deps chromium
     - name: Run Playwright tests
-      run: pnpm exec playwright test --project=chromium --workers=8
+      run: pnpm exec playwright test --project=chromium --workers=1 --shard=${{ matrix.shard }}
       env:
         DATABASE_URL: ${{ secrets.DATABASE_URL }}
         BETTER_AUTH_URL: http://localhost:3101
@@ -32,6 +36,6 @@ jobs:
     - uses: actions/upload-artifact@v4
       if: ${{ !cancelled() }}
       with:
-        name: playwright-report
+        name: playwright-report-${{ matrix.shard }}
         path: playwright-report/
         retention-days: 30
