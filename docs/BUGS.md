@@ -200,6 +200,11 @@ Board = status. Spec = expected behavior. Plans = repro steps.
   Where: `apps/web/src/race/creator-poll.tsx`, live race polling and announcer
   Notes: The announcement scenario seeded with 6 votes and one Detroit-style cast observed "4 of 8 votes" instead of the expected "4 of 7 votes", so the first live refresh can reflect an extra vote.
 
+- [ ] **B41 Reveal overflows at 320px and 375px**
+  Slice: F9, F10 · Spec: C9, C10 · Plan: 07 · Evidence: live
+  Where: `apps/web/src/race/settled-reveal.tsx`
+  Notes: On a 12-backer winner the card's `scrollWidth` is about 1100px, so `document.documentElement.scrollWidth` is 750px in both 320 and 375 viewports. A 60-character option label on the winner heading also refuses to wrap.
+
 ## Minor
 
 - [ ] **B30 Wrong error for an unknown suggestion id**
