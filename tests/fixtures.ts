@@ -127,6 +127,10 @@ export type SeededPoll = {
   voters: Array<{ name: string; token: string; optionLabel: string }>;
 };
 
+export async function updatePollShareUrl(pollId: string, shareUrl: string) {
+  await db.update(polls).set({ shareUrl }).where(eq(polls.id, pollId));
+}
+
 export type Creator = { id: string; name: string; email: string };
 
 type Fixtures = {
