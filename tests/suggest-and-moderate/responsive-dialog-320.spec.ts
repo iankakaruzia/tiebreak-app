@@ -46,8 +46,7 @@ test.describe("Responsive (voter)", () => {
 
     await page.setViewportSize({ width: 320, height: 400 });
     await ideaInput.focus();
-    const ideaBox = await ideaInput.boundingBox();
-    expect(ideaBox?.y).toBeLessThanOrEqual(400);
+    await expect(ideaInput).toBeInViewport();
 
     await page.setViewportSize({ width: 320, height: 640 });
     await dialog.getByRole("button", { name: "Send suggestion" }).click();

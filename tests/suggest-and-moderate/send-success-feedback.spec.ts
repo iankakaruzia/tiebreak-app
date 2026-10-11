@@ -36,14 +36,8 @@ test.describe("Sending a suggestion", () => {
       }),
     ).toBeVisible();
 
-    const isFocused = await page.evaluate(() => {
-      const el = document.activeElement;
-      return (
-        el !== null &&
-        el !== document.body &&
-        (el.textContent?.includes("Your suggestion") ?? false)
-      );
-    });
-    expect(isFocused).toBe(true);
+    await expect(
+      page.getByText("Your suggestion “Hawaiian” is waiting on Morgan."),
+    ).toBeFocused();
   });
 });

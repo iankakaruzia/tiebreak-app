@@ -67,9 +67,9 @@ test.describe("Server state machine and authorization", () => {
     expect(res1stDecline.status()).toBe(200);
     const body1stDecline = await res1stDecline.json();
     const status1st =
-      body1stDecline?.suggestionStatus ??
+      body1stDecline?.result?.data?.suggestionStatus ??
       (Array.isArray(body1stDecline)
-        ? body1stDecline[0]?.suggestionStatus
+        ? body1stDecline[0]?.result?.data?.suggestionStatus
         : undefined);
     expect(status1st).toBe("declined");
 
@@ -83,9 +83,9 @@ test.describe("Server state machine and authorization", () => {
     expect(res2ndDecline.status()).toBe(200);
     const body2ndDecline = await res2ndDecline.json();
     const status2nd =
-      body2ndDecline?.suggestionStatus ??
+      body2ndDecline?.result?.data?.suggestionStatus ??
       (Array.isArray(body2ndDecline)
-        ? body2ndDecline[0]?.suggestionStatus
+        ? body2ndDecline[0]?.result?.data?.suggestionStatus
         : undefined);
     expect(status2nd).toBe("declined");
 
@@ -117,9 +117,9 @@ test.describe("Server state machine and authorization", () => {
     expect(res2ndApprove.status()).toBe(200);
     const body2ndApprove = await res2ndApprove.json();
     const status2ndApprove =
-      body2ndApprove?.suggestionStatus ??
+      body2ndApprove?.result?.data?.suggestionStatus ??
       (Array.isArray(body2ndApprove)
-        ? body2ndApprove[0]?.suggestionStatus
+        ? body2ndApprove[0]?.result?.data?.suggestionStatus
         : undefined);
     expect(status2ndApprove).toBe("approved");
 
@@ -133,9 +133,9 @@ test.describe("Server state machine and authorization", () => {
     expect(res1stRestore.status()).toBe(200);
     const body1stRestore = await res1stRestore.json();
     const status1stRestore =
-      body1stRestore?.suggestionStatus ??
+      body1stRestore?.result?.data?.suggestionStatus ??
       (Array.isArray(body1stRestore)
-        ? body1stRestore[0]?.suggestionStatus
+        ? body1stRestore[0]?.result?.data?.suggestionStatus
         : undefined);
     expect(status1stRestore).toBe("pending");
 
@@ -149,9 +149,9 @@ test.describe("Server state machine and authorization", () => {
     expect(res2ndRestore.status()).toBe(200);
     const body2ndRestore = await res2ndRestore.json();
     const status2ndRestore =
-      body2ndRestore?.suggestionStatus ??
+      body2ndRestore?.result?.data?.suggestionStatus ??
       (Array.isArray(body2ndRestore)
-        ? body2ndRestore[0]?.suggestionStatus
+        ? body2ndRestore[0]?.result?.data?.suggestionStatus
         : undefined);
     expect(status2ndRestore).toBe("pending");
 

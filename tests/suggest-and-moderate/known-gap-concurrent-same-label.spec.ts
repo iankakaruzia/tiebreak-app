@@ -48,15 +48,18 @@ test.describe("Decline and undo", () => {
         }),
       ]);
 
-      if (res1.status() === 200 && res2.status() === 200) {
+      const statuses = [res1.status(), res2.status()].sort((a, b) => a - b);
+      if (statuses[0] === 200 && statuses[1] === 200) {
         foundRace = true;
-        await page.goto(poll.creatorPath);
-        const pendingCards = page.getByRole("region", {
-          name: /suggestion from Voter/i,
-        });
-        const count = await pendingCards.count();
-        expect(count).toBeGreaterThanOrEqual(2);
       }
+      expect(statuses).toEqual([200, 409]);
+
+      await page.goto(poll.creatorPath);
+      await expect(
+        page
+          .getByRole("region", { name: /suggestion from Voter/i })
+          .filter({ hasText: label }),
+      ).toHaveCount(1);
     }
 
     test.info().annotations.push({

@@ -64,9 +64,9 @@ test.describe("Server state machine and authorization", () => {
     expect(resDecline.status()).toBe(200);
     const bodyDecline = await resDecline.json();
     const statusDecline =
-      bodyDecline?.suggestionStatus ??
+      bodyDecline?.result?.data?.suggestionStatus ??
       (Array.isArray(bodyDecline)
-        ? bodyDecline[0]?.suggestionStatus
+        ? bodyDecline[0]?.result?.data?.suggestionStatus
         : undefined);
     expect(statusDecline).toBe("declined");
   });

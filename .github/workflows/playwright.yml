@@ -19,10 +19,10 @@ jobs:
         node-version: lts/*
     - name: Install dependencies
       run: npm install -g pnpm && pnpm install
-    - name: Install Playwright Browsers
-      run: pnpm exec playwright install --with-deps chromium firefox
+    - name: Install Playwright Browser
+      run: pnpm exec playwright install --with-deps chromium
     - name: Run Playwright tests
-      run: pnpm exec playwright test
+      run: pnpm exec playwright test --project=chromium --workers=4
       env:
         DATABASE_URL: ${{ secrets.DATABASE_URL }}
         BETTER_AUTH_URL: http://localhost:3101

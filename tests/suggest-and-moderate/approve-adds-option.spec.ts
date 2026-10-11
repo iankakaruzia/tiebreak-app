@@ -34,7 +34,10 @@ test.describe("Approve", () => {
     const race = page.getByRole("region", { name: /the race/i });
     await expect(race.getByText("Just order salads")).toBeVisible();
     await expect(race.getByText("Suggested by Sam")).toBeVisible();
-    await expect(race.getByText("0 votes")).toBeVisible();
+    const saladsRow = race
+      .getByRole("listitem")
+      .filter({ hasText: "Just order salads" });
+    await expect(saladsRow.getByText("0 votes")).toBeVisible();
 
     await expect(
       page.getByRole("status").filter({
