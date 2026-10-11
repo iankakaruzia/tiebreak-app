@@ -31,7 +31,7 @@ test.describe("Approve", () => {
 
     await expect(samCard).toHaveCount(0);
 
-    const race = page.getByRole("region", { name: /the race/i });
+    const race = page.getByRole("region", { name: "Other options" });
     await expect(race.getByText("Just order salads")).toBeVisible();
     await expect(race.getByText("Suggested by Sam")).toBeVisible();
     const saladsRow = race

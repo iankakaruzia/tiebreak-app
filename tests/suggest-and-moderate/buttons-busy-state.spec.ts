@@ -69,7 +69,13 @@ test.describe("Pending card", () => {
 
     await samAddIt.click({ force: true });
 
+    const moderationResponse = page.waitForResponse(
+      (response) =>
+        response.url().includes("/api/trpc/polls.moderateSuggestion") &&
+        response.request().method() === "POST",
+    );
     releaseModeration?.();
+    await moderationResponse;
     await page.unroute("**/api/trpc/polls.moderateSuggestion**");
 
     await expect(samCard).toHaveCount(0, { timeout: 10000 });

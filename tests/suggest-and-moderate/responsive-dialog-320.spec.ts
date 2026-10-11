@@ -52,7 +52,7 @@ test.describe("Responsive (voter)", () => {
     await dialog.getByRole("button", { name: "Send suggestion" }).click();
 
     const waitingMsg = page.getByText(
-      /your suggestion .* is waiting on Morgan\./,
+      /Your suggestion .* is waiting on Morgan\./,
     );
     await expect(waitingMsg).toBeVisible();
 

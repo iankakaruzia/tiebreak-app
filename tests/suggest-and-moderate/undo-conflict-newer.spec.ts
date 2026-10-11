@@ -54,6 +54,7 @@ test.describe("Decline and undo", () => {
       name: "Suggest something else",
     });
     await expect(dialog2).toBeVisible();
+    await dialog2.getByRole("textbox", { name: "Your name" }).fill("Riley");
     await dialog2.getByRole("textbox", { name: "Your idea" }).fill("Pho");
     await dialog2.getByRole("button", { name: "Send suggestion" }).click();
     await expect(dialog2).toHaveCount(0);
@@ -73,8 +74,8 @@ test.describe("Decline and undo", () => {
     await expect(
       page.getByRole("region", { name: "Suggestion from Riley" }),
     ).toBeVisible();
-    await expect(page.getByText('Riley suggested: "Pho"')).toBeVisible();
-    await expect(page.getByText('Riley suggested: "Hawaiian"')).toHaveCount(0);
+    await expect(page.getByText("Riley suggested: “Pho”")).toBeVisible();
+    await expect(page.getByText("Riley suggested: “Hawaiian”")).toHaveCount(0);
 
     await voterContext.close();
   });

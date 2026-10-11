@@ -33,7 +33,7 @@ test.describe("Decline and undo", () => {
     await expect(receipt).toBeVisible();
     await expect(
       receipt.getByText(
-        "Sam's suggestion declined. Nothing changed on the ballot.",
+        "Sam’s suggestion declined. Nothing changed on the ballot.",
       ),
     ).toBeVisible();
     await expect(receipt.getByRole("button", { name: "Undo" })).toBeVisible();

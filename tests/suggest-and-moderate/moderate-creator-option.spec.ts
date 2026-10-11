@@ -58,7 +58,7 @@ test.describe("Server state machine and authorization", () => {
 
     await page.reload();
     await expect(
-      page.getByRole("region", { name: /the race/i }).getByText("Tacos"),
+      page.getByRole("region", { name: "Other options" }).getByText("Tacos"),
     ).toBeVisible();
   });
 });

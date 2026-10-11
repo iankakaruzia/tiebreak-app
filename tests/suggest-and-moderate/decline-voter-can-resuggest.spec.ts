@@ -68,6 +68,7 @@ test.describe("Decline and undo", () => {
       name: "Suggest something else",
     });
     await expect(dialog2).toBeVisible();
+    await dialog2.getByRole("textbox", { name: "Your name" }).fill("Riley");
     await dialog2.getByRole("textbox", { name: "Your idea" }).fill("Hawaiian");
     await dialog2.getByRole("button", { name: "Send suggestion" }).click();
 

@@ -50,10 +50,12 @@ test.describe("Approve", () => {
     await confirmDialog.getByRole("button", { name: "Yes, cast it" }).click();
 
     await expect(voterPage.getByText(/vote counted, Voter One/i)).toBeVisible();
-    await expect(voterPage.getByText("1 vote")).toBeVisible();
+    await expect(voterPage.getByText("1 vote", { exact: true })).toBeVisible();
 
     await voterContext.close();
 
-    await expect(page.getByText("1 vote")).toBeVisible({ timeout: 12000 });
+    await expect(page.getByText("1 of 1 vote", { exact: true })).toBeVisible({
+      timeout: 12000,
+    });
   });
 });

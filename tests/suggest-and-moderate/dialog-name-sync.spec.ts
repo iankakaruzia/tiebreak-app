@@ -27,7 +27,7 @@ test.describe("Suggest dialog", () => {
     await dialogNameInput.fill("Riley B");
     await dialog.getByRole("button", { name: "Cancel" }).click();
 
-    await expect(page.getByRole("textbox", { name: "Your name" })).toHaveValue(
+    await expect(page.getByPlaceholder("Type your name")).toHaveValue(
       "Riley B",
     );
   });

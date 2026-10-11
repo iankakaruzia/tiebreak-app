@@ -48,13 +48,11 @@ test.describe("Suggest dialog", () => {
     const resValid = await request.post(`${baseURL}/api/trpc/polls.suggest`, {
       headers: { "Content-Type": "application/json" },
       data: {
-        json: {
-          pollId: poll.id,
-          label: "c".repeat(80),
-          voterName: "d".repeat(60),
-          voterAvatar: { seed: "Priya", tint: "f8c9b9" },
-          voterToken: `tok-boundary-valid-${poll.id}`,
-        },
+        pollId: poll.id,
+        label: "c".repeat(80),
+        voterName: "d".repeat(60),
+        voterAvatar: { seed: "Priya", tint: "f8c9b9" },
+        voterToken: `tok-boundary-valid-${poll.id}`,
       },
     });
     expect(resValid.status()).toBe(200);
@@ -62,13 +60,11 @@ test.describe("Suggest dialog", () => {
     const res81 = await request.post(`${baseURL}/api/trpc/polls.suggest`, {
       headers: { "Content-Type": "application/json" },
       data: {
-        json: {
-          pollId: poll.id,
-          label: eightyOneAs,
-          voterName: "Riley",
-          voterAvatar: { seed: "Priya", tint: "f8c9b9" },
-          voterToken: `tok-boundary-label-${poll.id}`,
-        },
+        pollId: poll.id,
+        label: eightyOneAs,
+        voterName: "Riley",
+        voterAvatar: { seed: "Priya", tint: "f8c9b9" },
+        voterToken: `tok-boundary-label-${poll.id}`,
       },
     });
 
@@ -83,13 +79,11 @@ test.describe("Suggest dialog", () => {
     const resName = await request.post(`${baseURL}/api/trpc/polls.suggest`, {
       headers: { "Content-Type": "application/json" },
       data: {
-        json: {
-          pollId: poll.id,
-          label: "Valid label",
-          voterName: sixtyOneBs,
-          voterAvatar: { seed: "Priya", tint: "f8c9b9" },
-          voterToken: `tok-boundary-name-${poll.id}`,
-        },
+        pollId: poll.id,
+        label: "Valid label",
+        voterName: sixtyOneBs,
+        voterAvatar: { seed: "Priya", tint: "f8c9b9" },
+        voterToken: `tok-boundary-name-${poll.id}`,
       },
     });
 

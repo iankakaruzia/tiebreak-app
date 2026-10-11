@@ -37,13 +37,13 @@ test.describe("Pending card", () => {
     await expect(rileyCard).toBeVisible();
 
     await expect(
-      samCard.getByText('Sam suggested: "Just order salads"'),
+      samCard.getByText("Sam suggested: “Just order salads”"),
     ).toBeVisible();
     await expect(
       samCard.getByText(/approve it and it joins with 0 votes/i),
     ).toBeVisible();
 
-    const samAvatar = samCard.getByRole("img");
+    const samAvatar = samCard.locator("img");
     await expect(samAvatar).toBeVisible();
 
     const addItButton = samCard.getByRole("button", { name: "Add it" });

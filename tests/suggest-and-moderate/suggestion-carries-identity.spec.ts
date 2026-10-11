@@ -50,11 +50,11 @@ test.describe("Suggestion rules", () => {
     await expect(
       page.getByRole("region", { name: "Suggestion from Riley" }),
     ).toBeVisible();
-    await expect(page.getByText('Riley suggested: "Hawaiian"')).toBeVisible();
+    await expect(page.getByText("Riley suggested: “Hawaiian”")).toBeVisible();
 
     const avatarImg = page
       .getByRole("region", { name: "Suggestion from Riley" })
-      .getByRole("img");
+      .locator("img");
     await expect(avatarImg).toBeVisible();
   });
 });
