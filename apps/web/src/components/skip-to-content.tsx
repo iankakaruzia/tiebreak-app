@@ -4,10 +4,9 @@ import { usePathname } from "next/navigation";
 
 import { MAIN_CONTENT } from "./main-content";
 
-// The layout renders this outside every Suspense boundary: a streamed boundary
-// can still be hidden when the first Tab arrives. The landing page has its own.
 export function SkipToContent() {
-  if (usePathname() === "/") return null;
+  const landingRendersItsOwn = usePathname() === "/";
+  if (landingRendersItsOwn) return null;
 
   return (
     <a

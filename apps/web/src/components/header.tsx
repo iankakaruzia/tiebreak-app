@@ -18,6 +18,7 @@ export default function Header() {
   const onDashboard =
     pathname === "/dashboard" && searchParams.get("guest") !== "1";
   if (!onDashboard && !pathname.startsWith("/polls/")) return null;
+  const navIsTheWayBack = !onDashboard;
 
   return (
     <header className="min-h-[var(--nav-height)] bg-cream px-4 sm:px-8">
@@ -25,10 +26,9 @@ export default function Header() {
         <Wordmark markClassName="fill-cocoa stroke-cocoa" />
         <nav
           aria-label="Dashboard"
-          // My polls is the way back from a poll, so only the dashboard hides it on phones.
           className={cn(
             "items-center gap-1.5",
-            onDashboard ? "hidden sm:flex" : "flex",
+            navIsTheWayBack ? "flex" : "hidden sm:flex",
           )}
         >
           <Link

@@ -6,7 +6,6 @@ export function useDocumentTitle(title: string) {
   }, [title]);
 }
 
-/** For a view that is one branch of a component, where a hook cannot be conditional. */
 export function DocumentTitle({ title }: { title: string }) {
   useDocumentTitle(title);
   return null;
