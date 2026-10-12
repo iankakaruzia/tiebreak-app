@@ -214,6 +214,13 @@ describe("VotePage", () => {
     ).toBeInTheDocument();
     expect(screen.getAllByRole("radio", { name: /face/i })).toHaveLength(6);
     expect(
+      screen.queryByRole("link", { name: "Skip to content" }),
+    ).not.toBeInTheDocument();
+    expect(document.title).toBe(
+      "Cast your vote · Pizza night: what are we ordering? · Tiebreak",
+    );
+    expect(screen.getByRole("main")).toHaveAttribute("tabindex", "-1");
+    expect(
       screen.getAllByRole("radio", { name: /peach|teal|butter|lilac/i }),
     ).toHaveLength(4);
     expect(
@@ -455,6 +462,7 @@ describe("VotePage", () => {
       "You voted · Pizza night: what are we ordering? · Tiebreak",
     );
     expect(document.getElementById("vote-receipt")).not.toHaveFocus();
+    expect(screen.getByRole("main")).toHaveAttribute("id", "main-content");
   });
 
   test("tells the voter attribution waits for the close, and offers no creator controls", () => {
@@ -504,6 +512,11 @@ describe("VotePage", () => {
     expect(
       screen.getByRole("heading", { name: "This poll isn’t here." }),
     ).toBeInTheDocument();
+    expect(document.title).toBe("Poll not found · Tiebreak");
+    expect(screen.getByRole("link", { name: "Tiebreak home" })).toHaveAttribute(
+      "href",
+      "/",
+    );
     expect(screen.getByText("404")).toBeInTheDocument();
     expect(
       screen.getByRole("link", { name: "Try as guest" }),

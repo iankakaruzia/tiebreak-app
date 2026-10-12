@@ -11,6 +11,8 @@
     "env:generate": "varlock codegen"
   },
   "dependencies": {
+    "@dicebear/core": "^9.4.3",
+    "@dicebear/micah": "^9.4.3",
     "@swc/helpers": "^0.5.23",
     "@tanstack/react-form": "^1.33.5",
     "@tanstack/react-query": "^5.102.8",
@@ -44,9 +46,9 @@
     "@types/node": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
+    "jsdom": "^27.0.0",
     "tailwindcss": "catalog:",
     "typescript": "catalog:",
-    "jsdom": "^27.0.0",
     "vitest": "4.1.11"
   }
 }

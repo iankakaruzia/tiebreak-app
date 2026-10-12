@@ -113,12 +113,12 @@ Board = status. Spec = expected behavior. Plans = repro steps.
   Where: `apps/web/src/app/polls/new/create-poll.tsx` (`ShareState`)
   Notes: `scrollWidth` about 708px in a 320px viewport on a short title. The URL pill never truncates.
 
-- [ ] **B20 Populated dashboard overflows horizontally**
+- [x] **B20 Populated dashboard overflows horizontally**
   Slice: F4, F10 · Spec: C10 · Plan: 08 · Evidence: live
   Where: `apps/web/src/components/header.tsx`, `user-menu.tsx`
   Notes: `scrollWidth` 459px with the account name "Casey Tester". The header row (wordmark, New poll, account-name button) does not shrink or wrap, so it grows with the name.
 
-- [ ] **B21 Creator poll page overflows horizontally**
+- [x] **B21 Creator poll page overflows horizontally**
   Slice: F8, F10 · Spec: C10 · Plan: 08 · Evidence: live
   Where: `apps/web/src/components/header.tsx` (fallback header)
   Notes: `scrollWidth` 344px, caused by the scaffold header row. Likely fixed together with B24. Under mobile emulation the layout viewport widens to 352px instead, and the settled view's buttons never hold still for a tap at 320px.
@@ -135,22 +135,22 @@ Board = status. Spec = expected behavior. Plans = repro steps.
 
 ## Chrome, titles, skip links
 
-- [ ] **B24 Leftover scaffold header on creator poll pages and unknown routes**
+- [x] **B24 Leftover scaffold header on creator poll pages and unknown routes**
   Slice: F0, F8, F10 · Spec: C10, S13 · Plan: 01, 02, 06, 08 · Evidence: live
   Where: `apps/web/src/components/header.tsx`; no `apps/web/src/app/not-found.tsx`
   Notes: `/polls/<id>` and any unknown route fall through to a "Home / Dashboard" bar. Unknown routes also get the framework's default 404 instead of the designed one.
 
-- [ ] **B25 Skip link missing on several screens**
+- [x] **B25 Skip link missing on several screens**
   Slice: F10 · Spec: accessibility · Plan: 01, 07, 08 · Evidence: live
   Where: `auth-screen.tsx`, `guest-dashboard.tsx`, `voter-race.tsx`, `settled-reveal.tsx`, `creator-poll.tsx`, `missing-poll.tsx`
   Notes: Present on the landing page, dashboard, create form and ballot. The auth screens also use `id="main"` where the rest use `main-content`.
 
-- [ ] **B26 Page titles are generic or show a raw id**
+- [x] **B26 Page titles are generic or show a raw id**
   Slice: F10 · Spec: accessibility · Plan: 01, 04, 06, 07, 08 · Evidence: live
   Where: `apps/web/src/app/p/[pollId]/page.tsx`, `polls/[pollId]/page.tsx`, `login/page.tsx`, `signup/page.tsx`
   Notes: The vote page reads "Cast your vote · <uuid> · Tiebreak". `/login`, `/signup`, the share step, the creator poll page, the reveal and the poll 404 have no specific title.
 
-- [ ] **B27 Create page shows a placeholder account avatar**
+- [x] **B27 Create page shows a placeholder account avatar**
   Slice: F5 · Spec: C4 · Plan: 03 · Evidence: source
   Where: `apps/web/src/app/polls/new/create-poll.tsx`
   Notes: A fixed "Your account" DiceBear image rather than the signed-in creator. Cancel is the only way back to the dashboard.
@@ -165,12 +165,12 @@ Board = status. Spec = expected behavior. Plans = repro steps.
   Where: `apps/web/src/components/header.tsx`, `dashboard-view.tsx`
   Notes: With no settled polls `#settled` is a screen-reader-only span, so the click does nothing visible. Below the `sm` breakpoint both nav items disappear with no menu in their place.
 
-- [ ] **B34 No header or user menu on the new poll page**
+- [x] **B34 No header or user menu on the new poll page**
   Slice: F5, F1 · Spec: C2, C4 · Plan: 01 · Evidence: live
   Where: `apps/web/src/components/header.tsx`, `apps/web/src/app/polls/new/create-poll.tsx`
   Notes: `Header` returns nothing on `/polls/new`. The page draws its own "Poll creation" nav with the wordmark and a static "Your account" avatar (DiceBear seed `You`, not the signed-in user) that opens nothing. A creator there cannot sign out or see which account they are in.
 
-- [ ] **B35 Create-page skip link does not focus main content**
+- [x] **B35 Create-page skip link does not focus main content**
   Slice: F5, F10 · Spec: accessibility · Plan: 03 · Evidence: live
   Where: `apps/web/src/app/polls/new/create-poll.tsx` (`#main-content`)
   Notes: Activating "Skip to content" scrolls to `#main-content` but leaves focus on the link because the main element is not programmatically focusable. The keyboard test cannot continue from the skip target as specified. The dashboard's `#main-content` has the same gap (plan 08, 8.4).
@@ -214,6 +214,11 @@ Board = status. Spec = expected behavior. Plans = repro steps.
   Slice: F6, F8, F10 · Spec: C5, C8, C10 · Plan: 08 · Evidence: live
   Where: `apps/web/src/app/p/[pollId]/vote-page.tsx` (option label), `apps/web/src/race/leader-card.tsx`
   Notes: With a 60-character label that has no spaces, the ballot's `scrollWidth` is about 595px in a 320px viewport and the title and other rows widen with it. On the race the leading heading is about 620px wide and the page overflows by 95px. Same missing word-break as B38 and B41.
+
+- [ ] **B44 Long unbroken pending labels overflow the creator poll page at 320px**
+  Slice: F7, F10 · Spec: C7, C10 · Plan: 05 · Evidence: live
+  Where: `apps/web/src/app/polls/[pollId]/pending-suggestion.tsx`
+  Notes: With an 80-character pending label that has no spaces, the creator poll page's `scrollWidth` is about 1014px in a 320px viewport, and under mobile emulation "Not this time" never holds still for a tap. Found while fixing B21. Same missing word-break as B38, B41 and B43.
 
 ## Minor
 

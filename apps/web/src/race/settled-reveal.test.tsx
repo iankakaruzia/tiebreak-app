@@ -83,6 +83,11 @@ describe("SettledRevealView", () => {
 
     render(<SettledRevealView reveal={winner} isCreator={false} />);
 
+    expect(document.title).toBe(
+      "It’s settled · Meal out: which night works? · Tiebreak",
+    );
+    expect(screen.getByRole("main")).toHaveAttribute("id", "main-content");
+
     expect(
       screen.getByRole("heading", { name: "It’s settled." }),
     ).toBeInTheDocument();

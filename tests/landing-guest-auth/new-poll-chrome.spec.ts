@@ -1,7 +1,7 @@
 import { expect, test } from "../fixtures";
 
 test.describe("Creator session", () => {
-  test.fixme("[KNOWN GAP] New poll page has the creator header and user menu", async ({
+  test("[KNOWN GAP] New poll page has the creator header and user menu", async ({
     page,
     creator,
   }) => {

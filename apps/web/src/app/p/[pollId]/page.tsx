@@ -2,18 +2,10 @@ import type { Metadata } from "next";
 
 import VotePage from "./vote-page";
 
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ pollId: string }>;
-}): Promise<Metadata> {
-  const { pollId } = await params;
-
-  return {
-    title: `Cast your vote · ${pollId} · Tiebreak`,
-    description: "Cast one final vote with your crew on Tiebreak.",
-  };
-}
+export const metadata: Metadata = {
+  title: "Cast your vote · Tiebreak",
+  description: "Cast one final vote with your crew on Tiebreak.",
+};
 
 export default async function PollVotePage({
   params,

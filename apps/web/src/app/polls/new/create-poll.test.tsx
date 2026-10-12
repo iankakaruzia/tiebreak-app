@@ -69,31 +69,22 @@ describe("CreatePoll", () => {
     ).toHaveAttribute("aria-checked", "true");
   });
 
-  test("renders the framed create shell with navigation and avatar", () => {
+  test("leaves navigation, the account and the skip link to the shared header", () => {
     render(<CreatePoll />);
 
+    expect(screen.queryByRole("navigation")).not.toBeInTheDocument();
     expect(
-      screen.getByRole("navigation", { name: "Poll creation" }),
-    ).toBeInTheDocument();
+      screen.queryByRole("img", { name: "Your account" }),
+    ).not.toBeInTheDocument();
     expect(
-      screen.getByRole("link", { name: "Tiebreak home" }),
-    ).toHaveTextContent("Tiebreak");
-    expect(
-      screen.getByRole("img", { name: "Your account" }),
-    ).toBeInTheDocument();
+      screen.queryByRole("link", { name: "Skip to content" }),
+    ).not.toBeInTheDocument();
     expect(screen.getByTestId("poll-create-frame")).toHaveClass(
       "border-cocoa",
       "bg-cream",
     );
-  });
-
-  test("provides a skip link to the create page main content", () => {
-    render(<CreatePoll />);
-
-    expect(
-      screen.getByRole("link", { name: "Skip to content" }),
-    ).toHaveAttribute("href", "#main-content");
     expect(screen.getByRole("main")).toHaveAttribute("id", "main-content");
+    expect(screen.getByRole("main")).toHaveAttribute("tabindex", "-1");
   });
 
   test("adds an option and removes it without allowing fewer than two", () => {
@@ -261,6 +252,7 @@ describe("CreatePoll", () => {
     expect(screen.getByText("Dinner")).toBeInTheDocument();
     expect(screen.getByText("Paste this into the chat.")).toBeInTheDocument();
     expect(screen.getByRole("main")).toHaveClass("pt-14", "pb-16");
+    expect(document.title).toBe("Share your poll · Dinner · Tiebreak");
     expect(screen.getByTestId("poll-created-icon").tagName).toBe("svg");
     expect(
       screen.getByRole("button", { name: "Copy link" }),

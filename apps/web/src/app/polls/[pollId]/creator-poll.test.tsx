@@ -159,6 +159,11 @@ describe("CreatorPoll", () => {
   test("shows the honest race: ticks, counts beside percents, relative bars", () => {
     render(<CreatorPoll pollId="pizza-night" />);
 
+    expect(document.title).toBe(
+      "Pizza night: what are we ordering? · Tiebreak",
+    );
+    expect(screen.getByRole("main")).toHaveAttribute("id", "main-content");
+
     expect(
       screen.getByRole("heading", { level: 1, name: base.title }),
     ).toBeInTheDocument();
@@ -608,5 +613,7 @@ describe("CreatorPoll", () => {
     expect(
       screen.getByRole("heading", { name: "This poll is missing." }),
     ).toBeInTheDocument();
+    expect(document.title).toBe("Poll not found · Tiebreak");
+    expect(screen.getByRole("main")).toHaveAttribute("id", "main-content");
   });
 });

@@ -31,6 +31,6 @@ test.describe("Route protection", () => {
     await page.goto("/p/abc");
     await expect(page).toHaveURL(/\/p\/abc$/);
     await expect(page).not.toHaveURL(/\/(login|signup)/);
-    await expect(page).toHaveTitle("Cast your vote · abc · Tiebreak");
+    await expect(page).toHaveTitle("Poll not found · Tiebreak");
   });
 });

@@ -1,5 +1,7 @@
 import Link from "next/link";
 
+import { MAIN_CONTENT } from "@/components/main-content";
+
 import sampleData from "../../../../../data/sample-polls.json";
 
 type SamplePoll = (typeof sampleData.polls)[number];
@@ -76,7 +78,10 @@ export default function GuestDashboard() {
   const remainingOpen = openPolls.slice(1);
 
   return (
-    <main className="min-h-full bg-cream px-5 pt-10 pb-16 text-cocoa sm:px-8 sm:pt-14">
+    <main
+      className="min-h-full bg-cream px-5 pt-10 pb-16 text-cocoa sm:px-8 sm:pt-14"
+      {...MAIN_CONTENT}
+    >
       <div className="mx-auto w-full max-w-page">
         <div className="flex flex-wrap items-start justify-between gap-5">
           <div>

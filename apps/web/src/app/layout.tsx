@@ -6,6 +6,7 @@ import "../index.css";
 import { PaperGrain } from "@tiebreak-app/ui/components/paper-grain";
 import Header from "@/components/header";
 import Providers from "@/components/providers";
+import { SkipToContent } from "@/components/skip-to-content";
 
 const gabarito = Gabarito({
   variable: "--font-gabarito",
@@ -32,6 +33,7 @@ export default function RootLayout({
     <html lang="en" suppressHydrationWarning>
       <body className={`${gabarito.variable} ${karla.variable} antialiased`}>
         <Providers>
+          <SkipToContent />
           <div className="grid h-svh grid-rows-[auto_1fr]">
             <Suspense fallback={null}>
               <Header />

@@ -12,6 +12,8 @@ import {
 import { Input } from "@tiebreak-app/ui/components/input";
 import { Label } from "@tiebreak-app/ui/components/label";
 import { useEffect, useRef, useState } from "react";
+import { MAIN_CONTENT } from "@/components/main-content";
+import { DocumentTitle } from "@/lib/use-document-title";
 import { SettledRevealView } from "@/race/settled-reveal";
 import { trpc } from "@/utils/trpc";
 import { MissingPoll } from "./missing-poll";
@@ -214,12 +216,7 @@ export default function VotePage({ pollId }: { pollId: string }) {
 
   return (
     <div className="min-h-full bg-cream px-5 pb-32 text-cocoa sm:px-8">
-      <a
-        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-10 focus:rounded-full focus:bg-card focus:px-4 focus:py-3 focus:font-body focus:font-bold focus:text-cocoa"
-        href="#main-content"
-      >
-        Skip to content
-      </a>
+      <DocumentTitle title={`Cast your vote · ${poll.title} · Tiebreak`} />
       <div className="mx-auto flex min-h-full w-full max-w-[375px] flex-col">
         <header className="flex flex-col gap-3 pt-5">
           <div className="flex items-center gap-2">
@@ -239,7 +236,7 @@ export default function VotePage({ pollId }: { pollId: string }) {
           </p>
         </header>
 
-        <main id="main-content" className="flex-1 pt-4">
+        <main className="flex-1 pt-4" {...MAIN_CONTENT}>
           <h1 className="font-display font-extrabold text-[2rem] leading-tight tracking-tight [text-shadow:0.045em_0.045em_0_var(--color-butter)]">
             {poll.title}
           </h1>
@@ -538,7 +535,10 @@ function CastReceipt({ name, option }: { name: string; option: string }) {
   useEffect(() => heading.current?.focus(), []);
 
   return (
-    <main className="min-h-full bg-cream px-5 pt-16 text-center text-cocoa">
+    <main
+      className="min-h-full bg-cream px-5 pt-16 text-center text-cocoa"
+      {...MAIN_CONTENT}
+    >
       <div className="mx-auto max-w-form rounded-[22px] border-[2.5px] border-cocoa bg-teal-soft p-6">
         <h1
           ref={heading}
@@ -558,7 +558,11 @@ function CastReceipt({ name, option }: { name: string; option: string }) {
 
 function LoadingState() {
   return (
-    <main aria-label="Loading poll" className="min-h-full bg-cream px-5 pt-10">
+    <main
+      aria-label="Loading poll"
+      className="min-h-full bg-cream px-5 pt-10"
+      {...MAIN_CONTENT}
+    >
       <div className="mx-auto h-10 max-w-[375px] rounded-full bg-cream-deep" />
     </main>
   );
@@ -566,7 +570,10 @@ function LoadingState() {
 
 function StateMessage({ title, body }: { title: string; body: string }) {
   return (
-    <main className="min-h-full bg-cream px-5 pt-16 text-center">
+    <main
+      className="min-h-full bg-cream px-5 pt-16 text-center"
+      {...MAIN_CONTENT}
+    >
       <div className="mx-auto max-w-form rounded-[22px] border-[2.5px] border-cocoa bg-card p-6">
         <h1 className="font-display font-extrabold text-3xl">{title}</h1>
         <p

@@ -10,7 +10,8 @@ test.describe("Responsive (creator)", () => {
     seedPoll,
   }) => {
     test.fixme(
-      "[KNOWN GAP B21] Creator poll pages overflow horizontally at 320px",
+      true,
+      "[KNOWN GAP B44] An unbroken pending label overflows the creator poll page at 320px",
     );
 
     const longLabel = "a".repeat(80);

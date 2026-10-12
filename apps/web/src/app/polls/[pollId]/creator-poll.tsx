@@ -10,6 +10,8 @@ import {
   DialogTitle,
 } from "@tiebreak-app/ui/components/dialog";
 import { useEffect, useRef, useState } from "react";
+import { MAIN_CONTENT } from "@/components/main-content";
+import { DocumentTitle } from "@/lib/use-document-title";
 import { LeaderCard } from "@/race/leader-card";
 import { PackList } from "@/race/pack-list";
 import { raceLine, summarize } from "@/race/race-copy";
@@ -72,6 +74,7 @@ export default function CreatorPoll({ pollId }: { pollId: string }) {
       <main
         aria-label="Loading poll"
         className="min-h-full bg-cream px-5 pt-10"
+        {...MAIN_CONTENT}
       >
         <div className="mx-auto h-10 max-w-content rounded-full bg-cream-deep" />
       </main>
@@ -79,7 +82,11 @@ export default function CreatorPoll({ pollId }: { pollId: string }) {
   }
   if (!poll.data || poll.error?.data?.code === "NOT_FOUND") {
     return (
-      <main className="min-h-full bg-cream px-5 pt-16 text-center text-cocoa">
+      <main
+        className="min-h-full bg-cream px-5 pt-16 text-center text-cocoa"
+        {...MAIN_CONTENT}
+      >
+        <DocumentTitle title="Poll not found · Tiebreak" />
         <h1 className="font-display font-extrabold text-3xl">
           This poll is missing.
         </h1>
@@ -258,7 +265,11 @@ export default function CreatorPoll({ pollId }: { pollId: string }) {
   }
 
   return (
-    <main className="min-h-full bg-cream px-5 pt-7 pb-20 text-cocoa sm:px-8">
+    <main
+      className="min-h-full bg-cream px-5 pt-7 pb-20 text-cocoa sm:px-8"
+      {...MAIN_CONTENT}
+    >
+      <DocumentTitle title={`${data.title} · Tiebreak`} />
       <div className="mx-auto w-full max-w-content">
         <div className="flex flex-wrap items-center gap-2.5">
           <p className="inline-flex items-center gap-2 rounded-full bg-teal-soft px-4 py-2 font-display font-extrabold text-[0.8125rem] text-cocoa uppercase tracking-[0.06em]">

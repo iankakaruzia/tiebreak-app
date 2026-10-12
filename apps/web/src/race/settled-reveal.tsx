@@ -3,6 +3,8 @@
 import type { SettledOption, SettledReveal } from "@tiebreak-app/api/race";
 import { useEffect, useRef, useState } from "react";
 import { getAvatarUrl } from "@/app/p/[pollId]/vote-helpers";
+import { MAIN_CONTENT } from "@/components/main-content";
+import { useDocumentTitle } from "@/lib/use-document-title";
 
 const focusRing =
   "focus-visible:outline-[3px] focus-visible:outline-teal focus-visible:outline-offset-2";
@@ -22,6 +24,7 @@ export function SettledRevealView({
     "pending" | "first" | "repeat"
   >("pending");
   const { result } = reveal;
+  useDocumentTitle(`It’s settled · ${reveal.title} · Tiebreak`);
   const isTie = result.kind === "tie";
   const highlightedIds = new Set(
     result.kind === "winner"
@@ -103,7 +106,7 @@ export function SettledRevealView({
           </span>
         </header>
 
-        <main className="pt-4">
+        <main className="pt-4" {...MAIN_CONTENT}>
           <p className="font-body font-bold text-[0.9375rem] text-cocoa-soft">
             {reveal.title}
           </p>

@@ -1,7 +1,7 @@
 import { expect, test } from "../fixtures";
 
 test.describe("Navigation, responsive and keyboard", () => {
-  test.fixme("[KNOWN GAP B35] Whole form is operable by keyboard with a skip link and correct page title", async ({
+  test("[KNOWN GAP B35] Whole form is operable by keyboard with a skip link and correct page title", async ({
     page,
     creator: _creator,
   }) => {
@@ -24,7 +24,7 @@ test.describe("Navigation, responsive and keyboard", () => {
 
   test("Create form tab order, keyboard submit and error semantics", async ({
     page,
-    creator: _creator,
+    creator,
   }) => {
     await page.goto("/polls/new");
     await expect(page).toHaveTitle("New poll · Tiebreak");
@@ -33,11 +33,11 @@ test.describe("Navigation, responsive and keyboard", () => {
     await page.locator("#option-0").fill("Alpha");
     await page.locator("#option-1").fill("Beta");
 
-    const wordmark = page
-      .getByRole("navigation", { name: "Poll creation" })
-      .getByRole("link");
-    await wordmark.focus();
-    await expect(wordmark).toBeFocused();
+    const userMenu = page
+      .getByRole("banner")
+      .getByRole("button", { name: creator.name });
+    await userMenu.focus();
+    await expect(userMenu).toBeFocused();
 
     await page.keyboard.press("Tab");
     await expect(page.locator("#poll-title")).toBeFocused();

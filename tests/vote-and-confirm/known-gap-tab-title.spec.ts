@@ -5,8 +5,10 @@
 import { expect, test } from "../fixtures";
 
 test.describe("Known gaps", () => {
-  test.fixme(// B26: Page titles are generic or show a raw id — vote page reads "Cast your vote · <uuid> · Tiebreak"
-  "[KNOWN GAP] Tab title shows the raw poll id", async ({ page, seedPoll }) => {
+  test("[KNOWN GAP] Tab title shows the raw poll id", async ({
+    page,
+    seedPoll,
+  }) => {
     // 1. Fixture: default open poll. Read document.title on first view.
     const poll = await seedPoll({
       title: "Pizza night: what are we ordering?",
