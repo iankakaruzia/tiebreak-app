@@ -5,7 +5,7 @@
 import { expect, test } from "../fixtures";
 
 test.describe("Known gaps", () => {
-  test.fixme("[KNOWN GAP] Creator race page uses the designed chrome with a skip link and way back to the dashboard", async ({
+  test("[KNOWN GAP] Creator race page uses the designed chrome with a skip link and way back to the dashboard", async ({
     page,
     creator,
     seedPoll,

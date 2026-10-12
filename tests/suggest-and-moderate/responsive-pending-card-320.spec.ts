@@ -9,10 +9,6 @@ test.describe("Responsive (creator)", () => {
     creator,
     seedPoll,
   }) => {
-    test.fixme(
-      "[KNOWN GAP B21] Creator poll pages overflow horizontally at 320px",
-    );
-
     const longLabel = "a".repeat(80);
     const poll = await seedPoll({
       creatorId: creator.id,

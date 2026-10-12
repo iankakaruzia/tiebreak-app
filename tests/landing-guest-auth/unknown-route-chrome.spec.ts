@@ -1,7 +1,7 @@
 import { expect, test } from "../fixtures";
 
 test.describe("Route protection", () => {
-  test.fixme("[KNOWN GAP] Unknown routes use designed chrome, not the scaffold header", async ({
+  test("[KNOWN GAP] Unknown routes use designed chrome, not the scaffold header", async ({
     page,
   }) => {
     await page.goto("/nope");

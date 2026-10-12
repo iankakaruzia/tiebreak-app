@@ -5,7 +5,7 @@
 import { expect, test } from "../fixtures";
 
 test.describe("Known gaps", () => {
-  test.fixme("[KNOWN GAP] Creator page browser title names the poll", async ({
+  test("[KNOWN GAP] Creator page browser title names the poll", async ({
     page,
     creator,
     seedPoll,

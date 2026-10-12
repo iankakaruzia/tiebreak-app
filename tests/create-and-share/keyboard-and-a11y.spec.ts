@@ -1,7 +1,7 @@
 import { expect, test } from "../fixtures";
 
 test.describe("Navigation, responsive and keyboard", () => {
-  test.fixme("[KNOWN GAP B35] Whole form is operable by keyboard with a skip link and correct page title", async ({
+  test("[KNOWN GAP B35] Whole form is operable by keyboard with a skip link and correct page title", async ({
     page,
     creator: _creator,
   }) => {

@@ -1,7 +1,7 @@
 import { expect, test } from "../fixtures";
 
 test.describe("Route protection", () => {
-  test.fixme("[KNOWN GAP] Creator poll page uses designed chrome, not the scaffold header", async ({
+  test("[KNOWN GAP] Creator poll page uses designed chrome, not the scaffold header", async ({
     page,
     creator,
     seedPoll,

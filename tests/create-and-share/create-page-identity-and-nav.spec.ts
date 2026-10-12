@@ -4,7 +4,7 @@
 import { expect, test } from "../fixtures";
 
 test.describe("Navigation, responsive and keyboard", () => {
-  test.fixme("[KNOWN GAP] Create page shows a generic avatar and only Cancel leads back to the dashboard", async ({
+  test("[KNOWN GAP] Create page shows a generic avatar and only Cancel leads back to the dashboard", async ({
     page,
     creator,
   }) => {

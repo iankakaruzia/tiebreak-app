@@ -6,7 +6,6 @@ import type { Locator } from "@playwright/test";
 import { expect, test } from "../fixtures";
 import {
   cancelSuggestDialog,
-  knownBugFromHereOn,
   openConfirmDialog,
   openSuggestDialog,
   PHONE_320_SHORT,
@@ -34,7 +33,6 @@ async function expectDialogFits(dialog: Locator, controls: Locator[]) {
 test.describe("Reflow and touch targets", () => {
   test("Confirm, suggest and reopen dialogs fit a 320x568 viewport", async ({
     page,
-    isMobile,
     creator,
     seedPoll,
   }) => {
@@ -63,10 +61,6 @@ test.describe("Reflow and touch targets", () => {
       confirm.getByRole("button", { name: "Go back" }),
     ]);
 
-    knownBugFromHereOn(
-      "B21: the overflowing scaffold header widens the mobile layout viewport, so the reveal's buttons never settle for a tap",
-      isMobile,
-    );
     const settled = await seedPoll({
       creatorId: creator.id,
       state: "settled",

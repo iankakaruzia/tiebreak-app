@@ -6,7 +6,7 @@ import { expect, test } from "../fixtures";
 const HOUR = 60 * 60_000;
 
 test.describe("Navigation", () => {
-  test.fixme("[KNOWN GAP B24] Creator poll page keeps scaffold header after View live results", async ({
+  test("[KNOWN GAP B24] Creator poll page keeps scaffold header after View live results", async ({
     page,
     creator,
     seedPoll,

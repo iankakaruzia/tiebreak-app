@@ -5,8 +5,7 @@
 import { expect, test } from "../fixtures";
 
 test.describe("Known gaps", () => {
-  test.fixme(// B25/B26: Reveal has no skip link and a static page title
-  "[KNOWN GAP] Reveal has no skip link and a static page title", async ({
+  test("[KNOWN GAP] Reveal has no skip link and a static page title", async ({
     page,
     seedPoll,
   }) => {

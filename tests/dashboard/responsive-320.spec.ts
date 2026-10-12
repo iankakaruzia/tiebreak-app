@@ -7,7 +7,7 @@ const HOUR = 60 * 60_000;
 const DAY = 24 * HOUR;
 
 test.describe("Responsive", () => {
-  test.fixme("[KNOWN GAP B20] 320px: no horizontal scroll, nav collapses, cards stack", async ({
+  test("[KNOWN GAP B20] 320px: no horizontal scroll, nav collapses, cards stack", async ({
     page,
     creator,
     seedPoll,

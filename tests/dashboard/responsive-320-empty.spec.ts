@@ -4,7 +4,7 @@
 import { expect, test } from "../fixtures";
 
 test.describe("Responsive", () => {
-  test.fixme("[KNOWN GAP B20] 320px first-run empty state fits", async ({
+  test("[KNOWN GAP B20] 320px first-run empty state fits", async ({
     page,
     creator: _creator,
   }) => {
