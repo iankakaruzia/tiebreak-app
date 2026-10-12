@@ -22,7 +22,9 @@ test.describe("Semantics and announcements", () => {
     const main = page.getByRole("main");
     const politeRegions = main.locator('[aria-live="polite"]');
     expect(await politeRegions.count()).toBeLessThanOrEqual(1);
-    await expect(politeRegions).not.toHaveRole("status");
+    await expect(
+      main.locator('[aria-live="polite"][role="status"]'),
+    ).toHaveCount(0);
 
     const statuses = main.getByRole("status");
     expect(await statuses.count()).toBeGreaterThan(0);

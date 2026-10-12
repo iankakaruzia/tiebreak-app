@@ -6,7 +6,7 @@ import type { Locator } from "@playwright/test";
 import { expect, test } from "../fixtures";
 import {
   cancelSuggestDialog,
-  knownBug,
+  knownBugFromHereOn,
   openConfirmDialog,
   openSuggestDialog,
   PHONE_320_SHORT,
@@ -63,7 +63,7 @@ test.describe("Reflow and touch targets", () => {
       confirm.getByRole("button", { name: "Go back" }),
     ]);
 
-    knownBug(
+    knownBugFromHereOn(
       "B21: the overflowing scaffold header widens the mobile layout viewport, so the reveal's buttons never settle for a tap",
       isMobile,
     );

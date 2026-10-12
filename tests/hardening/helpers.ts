@@ -58,9 +58,19 @@ export function longOptions(
   }));
 }
 
-export function knownBug(reason: string, reproducesHere = true) {
+function runsKnownBugs() {
   // biome-ignore lint/suspicious/noUndeclaredEnvVars: Playwright runs outside turbo
-  test.fixme(reproducesHere && !process.env.RUN_KNOWN_BUGS, reason);
+  return !!process.env.RUN_KNOWN_BUGS;
+}
+
+export const knownBugTest = runsKnownBugs() ? test : test.fixme;
+
+export function knownBug(reason: string) {
+  return { annotation: { type: "bug", description: reason } };
+}
+
+export function knownBugFromHereOn(reason: string, reproducesHere: boolean) {
+  test.fixme(reproducesHere && !runsKnownBugs(), reason);
 }
 
 export function horizontalOverflow(page: Page) {
