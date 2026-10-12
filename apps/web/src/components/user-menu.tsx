@@ -1,3 +1,5 @@
+import { createAvatar } from "@dicebear/core";
+import * as micah from "@dicebear/micah";
 import { Button } from "@tiebreak-app/ui/components/button";
 import {
   DropdownMenu,
@@ -42,17 +44,11 @@ export default function UserMenu() {
       >
         <span
           aria-hidden="true"
-          className="flex size-8 shrink-0 items-center justify-center rounded-full bg-center bg-cover bg-teal-soft font-display font-extrabold text-sm"
-          style={
-            session.user.image
-              ? { backgroundImage: `url(${session.user.image})` }
-              : undefined
-          }
-        >
-          {session.user.image
-            ? null
-            : session.user.name.charAt(0).toUpperCase()}
-        </span>
+          className="size-8 shrink-0 rounded-full bg-center bg-cover bg-teal-soft"
+          style={{
+            backgroundImage: `url("${session.user.image ?? createAvatar(micah, { seed: session.user.id, backgroundColor: ["cbe2d8"] }).toDataUri()}")`,
+          }}
+        />
         <span className="truncate max-md:sr-only">{session.user.name}</span>
       </DropdownMenuTrigger>
       <DropdownMenuContent className="bg-card">

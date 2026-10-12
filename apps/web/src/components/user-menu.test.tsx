@@ -116,7 +116,7 @@ describe("UserMenu", () => {
     );
   });
 
-  test("falls back to the creator's initial without loading a remote image", () => {
+  test("falls back to a locally rendered face that does not carry the creator's name", () => {
     signedIn();
 
     render(<UserMenu />);
@@ -124,8 +124,9 @@ describe("UserMenu", () => {
     const face = screen
       .getByRole("button", { name: "Casey Tester" })
       .querySelector<HTMLElement>("[aria-hidden]");
-    expect(face).toHaveTextContent("C");
-    expect(face?.style.backgroundImage).toBe("");
+    const image = face?.style.backgroundImage ?? "";
+    expect(image).toMatch(/^url\("?data:image\/svg\+xml/);
+    expect(image).not.toMatch(/Casey|Tester|dicebear\.com/);
   });
 
   test("links signed-out users to login", () => {
