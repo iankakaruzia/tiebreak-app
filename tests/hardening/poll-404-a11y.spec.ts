@@ -27,6 +27,11 @@ test.describe("Missing poll 404", () => {
     await expect(page.getByRole("main")).toHaveCount(1);
     await expectNoHorizontalOverflow(page, "poll 404");
 
+    await page.keyboard.press("Tab");
+    await expect(
+      page.getByRole("link", { name: "Skip to content" }),
+    ).toBeFocused();
+
     const tryAsGuest = page.getByRole("link", { name: "Try as guest" });
     const stops = [
       page.getByRole("navigation").getByRole("link", { name: "tiebreak" }),

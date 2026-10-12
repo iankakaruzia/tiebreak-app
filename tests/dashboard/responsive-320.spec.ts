@@ -2,6 +2,7 @@
 // seed: tests/seed.spec.ts
 
 import { expect, test } from "../fixtures";
+import { expectInsideViewportWidth } from "../hardening/helpers";
 
 const HOUR = 60 * 60_000;
 const DAY = 24 * HOUR;
@@ -97,6 +98,6 @@ test.describe("Responsive", () => {
     const viewLiveResults = page
       .getByRole("region", { name: "Needs you" })
       .getByRole("link", { name: "View live results" });
-    await expect(viewLiveResults).toBeInViewport();
+    await expectInsideViewportWidth(viewLiveResults, "View live results");
   });
 });

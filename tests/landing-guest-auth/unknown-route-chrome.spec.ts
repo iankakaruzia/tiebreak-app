@@ -5,7 +5,9 @@ test.describe("Route protection", () => {
     page,
   }) => {
     await page.goto("/nope");
-    await expect(page.getByRole("link", { name: "Home" })).toHaveCount(0);
+    await expect(
+      page.getByRole("link", { name: "Home", exact: true }),
+    ).toHaveCount(0);
     await expect(page.getByRole("link", { name: "Dashboard" })).toHaveCount(0);
     await expect(page.getByRole("link", { name: "Sign In" })).toHaveCount(0);
     await expect(

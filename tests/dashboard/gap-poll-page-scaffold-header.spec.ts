@@ -19,6 +19,7 @@ test.describe("Navigation", () => {
       .getByRole("region", { name: "Needs you" })
       .getByRole("link", { name: "View live results" })
       .click();
+    await page.waitForURL(/\/polls\//);
 
     // SPEC: the poll page shows the dashboard header
     // (Tiebreak home, My polls, Closed, New poll, user menu).
@@ -33,9 +34,5 @@ test.describe("Navigation", () => {
     await expect(
       banner.getByRole("button", { name: creator.name }),
     ).toBeVisible();
-
-    // TODAY: the page shows the leftover scaffold header with links 'Home' and 'Dashboard',
-    // a user-menu button and an hr, and no 'My polls' navigation.
-    // When this fixme is removed the above expectations should pass.
   });
 });

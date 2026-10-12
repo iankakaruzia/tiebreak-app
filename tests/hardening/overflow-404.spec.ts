@@ -12,7 +12,7 @@ import {
 } from "./helpers";
 
 test.describe("Responsive 320: guest and voter routes", () => {
-  test("Poll 404 and framework 404 do not overflow at 320", async ({
+  test("Poll 404 and unknown-route 404 do not overflow at 320", async ({
     page,
   }) => {
     await page.setViewportSize(PHONE_320);
@@ -37,7 +37,9 @@ test.describe("Responsive 320: guest and voter routes", () => {
     ).toBeVisible();
 
     await page.goto("/nope");
-    await expect(page.getByText("This page could not be found.")).toBeVisible();
-    await expectNoHorizontalOverflow(page, "framework 404");
+    await expect(
+      page.getByRole("heading", { level: 1, name: "This page isn’t here." }),
+    ).toBeVisible();
+    await expectNoHorizontalOverflow(page, "unknown-route 404");
   });
 });
