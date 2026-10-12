@@ -1,9 +1,11 @@
-import { render, screen } from "@testing-library/react";
-import { describe, expect, test } from "vitest";
+import { cleanup, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, test } from "vitest";
 
 import GuestDashboard from "./guest-dashboard";
 
 describe("GuestDashboard", () => {
+  afterEach(cleanup);
+
   test("shows Morgan's seeded polls as read-only sample content", () => {
     render(<GuestDashboard />);
 
@@ -22,5 +24,15 @@ describe("GuestDashboard", () => {
     expect(
       screen.queryByRole("button", { name: /end voting/i }),
     ).not.toBeInTheDocument();
+  });
+
+  test("is the skip target of the layout's skip link", () => {
+    render(<GuestDashboard />);
+
+    expect(
+      screen.queryByRole("link", { name: "Skip to content" }),
+    ).not.toBeInTheDocument();
+    expect(screen.getByRole("main")).toHaveAttribute("id", "main-content");
+    expect(screen.getByRole("main")).toHaveAttribute("tabindex", "-1");
   });
 });

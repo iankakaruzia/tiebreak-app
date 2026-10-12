@@ -45,7 +45,7 @@ export function PendingSuggestion({
           style={{ backgroundColor: `#${avatar.tint}` }}
           src={getAvatarUrl(avatar.seed, avatar.tint)}
         />
-        <div className="min-w-60 flex-1">
+        <div className="min-w-0 flex-[1_1_15rem]">
           <p className="font-body font-extrabold text-[1.0625rem]">
             {name} suggested: “{suggestion.label}”
           </p>
@@ -53,7 +53,7 @@ export function PendingSuggestion({
             Approve it and it joins with 0 votes — your call, house rules
           </p>
         </div>
-        <div className="flex flex-none items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2.5">
           <Button
             type="button"
             disabled={busy}

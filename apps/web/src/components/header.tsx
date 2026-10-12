@@ -5,55 +5,58 @@ import { Wordmark } from "@tiebreak-app/ui/components/wordmark";
 import { cn } from "@tiebreak-app/ui/lib/utils";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
 
 import UserMenu from "./user-menu";
+
+const navLink =
+  "min-h-11 items-center rounded-full px-4 font-body font-bold text-sm";
 
 export default function Header() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const [mounted, setMounted] = useState(false);
 
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  const onDashboard =
+    pathname === "/dashboard" && searchParams.get("guest") !== "1";
+  if (!onDashboard && !pathname.startsWith("/polls/")) return null;
 
-  if (!mounted) return null;
-
-  if (
-    pathname === "/" ||
-    pathname === "/login" ||
-    pathname === "/signup" ||
-    pathname === "/polls/new" ||
-    pathname.startsWith("/p/")
-  ) {
-    return null;
-  }
-
-  if (pathname === "/dashboard" && searchParams.get("guest") !== "1") {
-    return (
-      <header className="min-h-[var(--nav-height)] bg-cream px-5 sm:px-8">
-        <div className="mx-auto flex min-h-[var(--nav-height)] w-full max-w-page items-center gap-5">
-          <Wordmark markClassName="fill-cocoa stroke-cocoa" />
-          <nav
-            aria-label="Dashboard"
-            className="hidden items-center gap-1.5 sm:flex"
+  return (
+    <header className="min-h-[var(--nav-height)] bg-cream px-4 sm:px-8">
+      <div className="mx-auto flex min-h-[var(--nav-height)] w-full max-w-page flex-wrap items-center gap-x-2 gap-y-1 py-2 sm:gap-x-5">
+        <Wordmark markClassName="fill-cocoa stroke-cocoa" />
+        <nav
+          aria-label="Dashboard"
+          // My polls is the way back from a poll, so only the dashboard hides it on phones.
+          className={cn(
+            "items-center gap-1.5",
+            onDashboard ? "hidden sm:flex" : "flex",
+          )}
+        >
+          <Link
+            aria-current={onDashboard ? "page" : undefined}
+            className={cn(
+              navLink,
+              "inline-flex",
+              onDashboard
+                ? "bg-cream-deep"
+                : "text-cocoa-soft hover:bg-cream-deep",
+            )}
+            href="/dashboard"
           >
-            <Link
-              aria-current="page"
-              className="inline-flex min-h-11 items-center rounded-full bg-cream-deep px-4 font-body font-bold text-sm"
-              href="/dashboard"
-            >
-              My polls
-            </Link>
-            <a
-              className="inline-flex min-h-11 items-center rounded-full px-4 font-body font-bold text-cocoa-soft text-sm hover:bg-cream-deep"
-              href="#settled"
-            >
-              Closed
-            </a>
-          </nav>
-          <div className="ml-auto flex items-center gap-3">
+            My polls
+          </Link>
+          <Link
+            className={cn(
+              navLink,
+              "text-cocoa-soft hover:bg-cream-deep",
+              onDashboard ? "inline-flex" : "hidden sm:inline-flex",
+            )}
+            href={onDashboard ? "#settled" : "/dashboard#settled"}
+          >
+            Closed
+          </Link>
+        </nav>
+        <div className="ml-auto flex items-center gap-2 sm:gap-3">
+          {pathname === "/polls/new" ? null : (
             <Link
               className={cn(
                 buttonVariants({ variant: "outline" }),
@@ -66,43 +69,10 @@ export default function Header() {
               </span>
               New poll
             </Link>
-            <UserMenu />
-          </div>
-        </div>
-      </header>
-    );
-  }
-
-  if (pathname === "/dashboard" && searchParams.get("guest") === "1") {
-    return null;
-  }
-
-  const links = [
-    { to: "/", label: "Home" },
-    { to: "/dashboard", label: "Dashboard" },
-  ] as const;
-
-  return (
-    <div>
-      <div className="flex flex-row items-center justify-between px-2 py-1">
-        <nav className="flex gap-4 text-lg">
-          {links.map(({ to, label }) => {
-            return (
-              <Link
-                className="inline-flex min-h-11 items-center rounded-full px-2 py-2"
-                key={to}
-                href={to}
-              >
-                {label}
-              </Link>
-            );
-          })}
-        </nav>
-        <div className="flex items-center gap-2">
+          )}
           <UserMenu />
         </div>
       </div>
-      <hr />
-    </div>
+    </header>
   );
 }

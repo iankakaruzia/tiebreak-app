@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 
 import { authClient } from "@/lib/auth-client";
 
+import { MAIN_CONTENT } from "./main-content";
+
 type AuthMode = "login" | "signup";
 
 const copy = {
@@ -140,7 +142,10 @@ export default function AuthScreen({ mode }: { mode: AuthMode }) {
         </div>
       </nav>
 
-      <main className="mx-auto w-full max-w-[30rem] px-8 pt-14 pb-22" id="main">
+      <main
+        className="mx-auto w-full max-w-[30rem] px-8 pt-14 pb-22"
+        {...MAIN_CONTENT}
+      >
         <h1 className="headline-offset font-display font-extrabold text-[2.75rem] leading-[1.05] tracking-tight">
           {screenCopy.heading}
         </h1>

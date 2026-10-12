@@ -12,6 +12,7 @@ import { Skeleton } from "@tiebreak-app/ui/components/skeleton";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
+import { getAvatarUrl } from "@/app/p/[pollId]/vote-helpers";
 import { authClient } from "@/lib/auth-client";
 
 export default function UserMenu() {
@@ -19,7 +20,7 @@ export default function UserMenu() {
   const { data: session, isPending } = authClient.useSession();
 
   if (isPending) {
-    return <Skeleton className="h-9 w-24" />;
+    return <Skeleton className="size-11 rounded-full md:w-24" />;
   }
 
   if (!session) {
@@ -32,8 +33,22 @@ export default function UserMenu() {
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger render={<Button variant="outline" />}>
-        {session.user.name}
+      <DropdownMenuTrigger
+        render={
+          <Button
+            variant="outline"
+            className="min-w-11 max-w-48 shrink px-1.5 md:pr-4"
+          />
+        }
+      >
+        <span
+          aria-hidden="true"
+          className="size-8 shrink-0 rounded-full bg-center bg-cover bg-teal-soft"
+          style={{
+            backgroundImage: `url(${session.user.image ?? getAvatarUrl(session.user.name, "cbe2d8")})`,
+          }}
+        />
+        <span className="truncate max-md:sr-only">{session.user.name}</span>
       </DropdownMenuTrigger>
       <DropdownMenuContent className="bg-card">
         <DropdownMenuGroup>

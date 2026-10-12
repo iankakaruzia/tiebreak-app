@@ -21,6 +21,34 @@ vi.mock("next/navigation", () => ({
 const useSession = vi.mocked(authClient.useSession);
 const signOut = vi.mocked(authClient.signOut);
 
+function signedIn(image?: string) {
+  useSession.mockReturnValue({
+    data: {
+      user: {
+        id: "user-id",
+        createdAt: new Date(),
+        updatedAt: new Date(),
+        name: "Casey Tester",
+        email: "casey@example.com",
+        emailVerified: true,
+        image,
+      },
+      session: {
+        id: "session-id",
+        createdAt: new Date(),
+        updatedAt: new Date(),
+        userId: "user-id",
+        token: "token",
+        expiresAt: new Date(),
+      },
+    },
+    isPending: false,
+    isRefetching: false,
+    error: null,
+    refetch: vi.fn(),
+  });
+}
+
 describe("UserMenu", () => {
   afterEach(cleanup);
 
@@ -71,6 +99,34 @@ describe("UserMenu", () => {
     signOutOptions?.fetchOptions?.onSuccess?.();
 
     expect(push).toHaveBeenCalledWith("/login");
+  });
+
+  test("shows the creator's own picture beside a name that hides on phones", () => {
+    signedIn("https://example.com/casey.png");
+
+    render(<UserMenu />);
+
+    const trigger = screen.getByRole("button", { name: "Casey Tester" });
+    expect(trigger.querySelector("[aria-hidden]")).toHaveStyle({
+      backgroundImage: "url(https://example.com/casey.png)",
+    });
+    expect(screen.getByText("Casey Tester")).toHaveClass(
+      "max-md:sr-only",
+      "truncate",
+    );
+  });
+
+  test("falls back to a face seeded with the creator's name", () => {
+    signedIn();
+
+    render(<UserMenu />);
+
+    const face = screen
+      .getByRole("button", { name: "Casey Tester" })
+      .querySelector<HTMLElement>("[aria-hidden]");
+    expect(face?.style.backgroundImage).toContain(
+      "https://api.dicebear.com/9.x/micah/svg?seed=Casey+Tester",
+    );
   });
 
   test("links signed-out users to login", () => {

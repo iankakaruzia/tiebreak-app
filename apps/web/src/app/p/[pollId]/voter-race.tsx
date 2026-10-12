@@ -3,6 +3,8 @@
 import type { Race } from "@tiebreak-app/api/race";
 import { useEffect, useRef, useState } from "react";
 
+import { MAIN_CONTENT } from "@/components/main-content";
+import { useDocumentTitle } from "@/lib/use-document-title";
 import { LeaderCard } from "@/race/leader-card";
 import { PackList } from "@/race/pack-list";
 import { formatVotes, joinNames, summarize } from "@/race/race-copy";
@@ -55,9 +57,7 @@ export function VoterRace({
     rows.filter((row) => me.choiceIds.includes(row.id)).map((row) => row.label),
   );
 
-  useEffect(() => {
-    document.title = `You voted · ${poll.title} · Tiebreak`;
-  }, [poll.title]);
+  useDocumentTitle(`You voted · ${poll.title} · Tiebreak`);
 
   useEffect(() => {
     if (justCast) receipt.current?.focus();
@@ -87,7 +87,7 @@ export function VoterRace({
           </span>
         </header>
 
-        <main className="pt-3.5">
+        <main className="pt-3.5" {...MAIN_CONTENT}>
           <section
             ref={receipt}
             id="vote-receipt"

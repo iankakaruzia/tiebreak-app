@@ -6,6 +6,7 @@ import { Button, buttonVariants } from "@tiebreak-app/ui/components/button";
 import { cn } from "@tiebreak-app/ui/lib/utils";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { MAIN_CONTENT } from "@/components/main-content";
 import { formatClosesLabel } from "@/utils/format-closing";
 
 type DashboardViewProps = {
@@ -26,57 +27,54 @@ export default function DashboardView({
 
 function EmptyDashboard({ creatorName }: { creatorName: string }) {
   return (
-    <>
-      <SkipToContent />
-      <main
-        className="min-h-full bg-cream px-5 pt-10 pb-16 text-cocoa sm:px-8 sm:pt-14"
-        id="main-content"
-      >
-        <div className="mx-auto grid w-full max-w-page items-center gap-12 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-16 lg:pt-3">
-          <div>
-            <p className="font-display font-extrabold text-cocoa-soft text-xs uppercase tracking-[0.08em]">
-              {creatorName}&apos;s polls
+    <main
+      className="min-h-full bg-cream px-5 pt-10 pb-16 text-cocoa sm:px-8 sm:pt-14"
+      {...MAIN_CONTENT}
+    >
+      <div className="mx-auto grid w-full max-w-page items-center gap-12 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-16 lg:pt-3">
+        <div>
+          <p className="font-display font-extrabold text-cocoa-soft text-xs uppercase tracking-[0.08em]">
+            {creatorName}&apos;s polls
+          </p>
+          <h1 className="mt-3 max-w-2xl font-display font-extrabold text-[clamp(3rem,6vw,4rem)] leading-[1.02] tracking-[-0.025em] [text-shadow:0.04em_0.04em_0_var(--color-butter)]">
+            Call it for the crew.
+          </h1>
+          <p className="mt-5 max-w-xl font-body text-cocoa-soft text-lg leading-body">
+            Ask a question, share one link, watch the votes land live. Nobody
+            sees who backed what until you close it.
+          </p>
+          <div className="mt-8 flex flex-wrap items-center gap-4">
+            <Link
+              className={cn(
+                buttonVariants({ size: "lg" }),
+                "min-h-14 gap-3 px-8 text-lg",
+              )}
+              href="/polls/new"
+            >
+              <span aria-hidden="true" className="text-2xl leading-none">
+                +
+              </span>
+              New poll
+            </Link>
+            <p className="font-body text-cocoa-soft text-sm">
+              Takes about a minute
             </p>
-            <h1 className="mt-3 max-w-2xl font-display font-extrabold text-[clamp(3rem,6vw,4rem)] leading-[1.02] tracking-[-0.025em] [text-shadow:0.04em_0.04em_0_var(--color-butter)]">
-              Call it for the crew.
-            </h1>
-            <p className="mt-5 max-w-xl font-body text-cocoa-soft text-lg leading-body">
-              Ask a question, share one link, watch the votes land live. Nobody
-              sees who backed what until you close it.
-            </p>
-            <div className="mt-8 flex flex-wrap items-center gap-4">
-              <Link
-                className={cn(
-                  buttonVariants({ size: "lg" }),
-                  "min-h-14 gap-3 px-8 text-lg",
-                )}
-                href="/polls/new"
-              >
-                <span aria-hidden="true" className="text-2xl leading-none">
-                  +
-                </span>
-                New poll
-              </Link>
-              <p className="font-body text-cocoa-soft text-sm">
-                Takes about a minute
-              </p>
-            </div>
-            <ol className="mt-11 grid max-w-xl gap-4 border-cream-edge border-t-2 border-dashed pt-7">
-              <Instruction number="1">
-                Write the question and a few options
-              </Instruction>
-              <Instruction number="2">
-                Send the link — no accounts, no app
-              </Instruction>
-              <Instruction number="3">
-                Close it when you&apos;re ready and the board opens up
-              </Instruction>
-            </ol>
           </div>
-          <EmptyIllustration />
+          <ol className="mt-11 grid max-w-xl gap-4 border-cream-edge border-t-2 border-dashed pt-7">
+            <Instruction number="1">
+              Write the question and a few options
+            </Instruction>
+            <Instruction number="2">
+              Send the link — no accounts, no app
+            </Instruction>
+            <Instruction number="3">
+              Close it when you&apos;re ready and the board opens up
+            </Instruction>
+          </ol>
         </div>
-      </main>
-    </>
+        <EmptyIllustration />
+      </div>
+    </main>
   );
 }
 
@@ -136,74 +134,71 @@ function PopulatedDashboard({
   const remainingOpen = featured ? data.open.slice(1) : data.open;
 
   return (
-    <>
-      <SkipToContent />
-      <main
-        className="min-h-full bg-cream px-5 pt-8 pb-16 text-cocoa sm:px-8"
-        id="main-content"
-      >
-        <div className="mx-auto w-full max-w-page">
-          <div className="flex flex-wrap items-baseline justify-between gap-5">
-            <h1 className="font-display font-extrabold text-[clamp(2.4rem,5vw,2.75rem)] leading-tight tracking-[-0.02em] [text-shadow:0.04em_0.04em_0_var(--color-butter)]">
-              {creatorName}&apos;s polls
-            </h1>
-            <p className="font-body text-cocoa-soft text-sm tabular-nums">
-              {data.counts.open} open · {data.counts.settled} settled
-            </p>
-          </div>
-
-          {featured ? (
-            <section aria-labelledby="needs-you" className="mt-6">
-              <SectionLabel id="needs-you">Needs you</SectionLabel>
-              <article className="mt-3 grid gap-7 rounded-[22px] border-[2.5px] border-cocoa bg-card p-6 sm:p-7 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
-                <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-2.5 font-display font-extrabold text-xs uppercase tracking-[0.06em]">
-                    <StatusPill status="open" />
-                    <span className="inline-flex min-h-7 items-center rounded-full border-2 border-cocoa bg-tangerine-deep px-3.5 text-cream-bright">
-                      Closing soonest
-                    </span>
-                  </div>
-                  <h2 className="mt-4 font-display font-extrabold text-2xl leading-tight tracking-[-0.015em]">
-                    {featured.title}
-                  </h2>
-                  <PollMeta poll={featured} />
-                </div>
-                <div className="flex flex-col items-stretch gap-2.5">
-                  <Link
-                    className={cn(
-                      buttonVariants(),
-                      "min-h-12 whitespace-nowrap bg-cocoa text-cream shadow-press-cocoa hover:bg-cocoa",
-                    )}
-                    href={`/polls/${featured.id}`}
-                  >
-                    View live results
-                  </Link>
-                  <Button
-                    disabled
-                    variant="outline"
-                    className="min-h-12 whitespace-nowrap"
-                  >
-                    Copy link
-                  </Button>
-                </div>
-              </article>
-            </section>
-          ) : null}
-
-          {remainingOpen.length > 0 ? (
-            <PollSection label="Still open" polls={remainingOpen} />
-          ) : null}
-          {data.settled.length > 0 ? (
-            <PollSection label="Settled" polls={data.settled} settled />
-          ) : null}
-          {data.settled.length === 0 ? (
-            <span className="sr-only" id="settled">
-              No settled polls
-            </span>
-          ) : null}
+    <main
+      className="min-h-full bg-cream px-5 pt-8 pb-16 text-cocoa sm:px-8"
+      {...MAIN_CONTENT}
+    >
+      <div className="mx-auto w-full max-w-page">
+        <div className="flex flex-wrap items-baseline justify-between gap-5">
+          <h1 className="font-display font-extrabold text-[clamp(2.4rem,5vw,2.75rem)] leading-tight tracking-[-0.02em] [text-shadow:0.04em_0.04em_0_var(--color-butter)]">
+            {creatorName}&apos;s polls
+          </h1>
+          <p className="font-body text-cocoa-soft text-sm tabular-nums">
+            {data.counts.open} open · {data.counts.settled} settled
+          </p>
         </div>
-      </main>
-    </>
+
+        {featured ? (
+          <section aria-labelledby="needs-you" className="mt-6">
+            <SectionLabel id="needs-you">Needs you</SectionLabel>
+            <article className="mt-3 grid gap-7 rounded-[22px] border-[2.5px] border-cocoa bg-card p-6 sm:p-7 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-2.5 font-display font-extrabold text-xs uppercase tracking-[0.06em]">
+                  <StatusPill status="open" />
+                  <span className="inline-flex min-h-7 items-center rounded-full border-2 border-cocoa bg-tangerine-deep px-3.5 text-cream-bright">
+                    Closing soonest
+                  </span>
+                </div>
+                <h2 className="mt-4 font-display font-extrabold text-2xl leading-tight tracking-[-0.015em]">
+                  {featured.title}
+                </h2>
+                <PollMeta poll={featured} />
+              </div>
+              <div className="flex flex-col items-stretch gap-2.5">
+                <Link
+                  className={cn(
+                    buttonVariants(),
+                    "min-h-12 whitespace-nowrap bg-cocoa text-cream shadow-press-cocoa hover:bg-cocoa",
+                  )}
+                  href={`/polls/${featured.id}`}
+                >
+                  View live results
+                </Link>
+                <Button
+                  disabled
+                  variant="outline"
+                  className="min-h-12 whitespace-nowrap"
+                >
+                  Copy link
+                </Button>
+              </div>
+            </article>
+          </section>
+        ) : null}
+
+        {remainingOpen.length > 0 ? (
+          <PollSection label="Still open" polls={remainingOpen} />
+        ) : null}
+        {data.settled.length > 0 ? (
+          <PollSection label="Settled" polls={data.settled} settled />
+        ) : null}
+        {data.settled.length === 0 ? (
+          <span className="sr-only" id="settled">
+            No settled polls
+          </span>
+        ) : null}
+      </div>
+    </main>
   );
 }
 
@@ -317,16 +312,5 @@ function SectionLabel({ id, children }: { id: string; children: ReactNode }) {
     >
       {children}
     </h2>
-  );
-}
-
-function SkipToContent() {
-  return (
-    <a
-      className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-10 focus:rounded-full focus:bg-card focus:px-4 focus:py-3 focus:font-body focus:font-bold focus:text-cocoa"
-      href="#main-content"
-    >
-      Skip to content
-    </a>
   );
 }

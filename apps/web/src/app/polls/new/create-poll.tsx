@@ -4,9 +4,10 @@ import { useMutation } from "@tanstack/react-query";
 import { Button } from "@tiebreak-app/ui/components/button";
 import { Input } from "@tiebreak-app/ui/components/input";
 import { Label } from "@tiebreak-app/ui/components/label";
-import { Wordmark } from "@tiebreak-app/ui/components/wordmark";
 import { useRef, useState } from "react";
 
+import { MAIN_CONTENT } from "@/components/main-content";
+import { useDocumentTitle } from "@/lib/use-document-title";
 import { trpc } from "@/utils/trpc";
 
 type PollMode = "single" | "multi";
@@ -139,38 +140,17 @@ export default function CreatePoll() {
 
   return (
     <div className="min-h-full bg-cream-deep px-3 py-5 text-cocoa sm:px-8 sm:py-10">
-      <a
-        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-10 focus:rounded-full focus:bg-card focus:px-4 focus:py-3 focus:font-body focus:font-bold focus:text-cocoa"
-        href="#main-content"
-      >
-        Skip to content
-      </a>
       <div
         className="mx-auto w-full max-w-[80rem] overflow-hidden rounded-[26px] border-[2.5px] border-cocoa bg-cream"
         data-testid="poll-create-frame"
       >
-        <nav
-          className="flex min-h-[var(--nav-height)] items-center border-cream-edge border-b-2 border-dashed px-5 sm:px-8"
-          aria-label="Poll creation"
-        >
-          <Wordmark className={focusRing} />
-          <span
-            aria-label="Your account"
-            className="ml-auto size-10 rounded-full border-[2.5px] border-cocoa bg-center bg-cover bg-teal-soft"
-            role="img"
-            style={{
-              backgroundImage:
-                "url(https://api.dicebear.com/9.x/micah/svg?seed=You&backgroundColor=cbe2d8)",
-            }}
-          />
-        </nav>
         <main
-          id="main-content"
           className={
             createdPoll
               ? "px-5 pt-14 pb-16 sm:px-8"
               : "px-5 pt-10 pb-14 sm:px-8"
           }
+          {...MAIN_CONTENT}
         >
           {createdPoll ? (
             <ShareState poll={createdPoll} />
@@ -458,6 +438,7 @@ export default function CreatePoll() {
 
 function ShareState({ poll }: { poll: CreatedPoll }) {
   const [copyStatus, setCopyStatus] = useState("");
+  useDocumentTitle(`Share your poll · ${poll.title} · Tiebreak`);
 
   async function copyLink() {
     try {

@@ -44,6 +44,16 @@ describe("AuthScreen", () => {
     expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
   });
 
+  test("is the skip target of the layout's skip link", () => {
+    render(<AuthScreen mode="login" />);
+
+    expect(
+      screen.queryByRole("link", { name: "Skip to content" }),
+    ).not.toBeInTheDocument();
+    expect(screen.getByRole("main")).toHaveAttribute("id", "main-content");
+    expect(screen.getByRole("main")).toHaveAttribute("tabindex", "-1");
+  });
+
   test("renders the Google-only log-in screen and reciprocal link", () => {
     render(<AuthScreen mode="login" />);
 
