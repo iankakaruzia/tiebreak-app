@@ -12,7 +12,6 @@ import { Skeleton } from "@tiebreak-app/ui/components/skeleton";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
-import { getAvatarUrl } from "@/app/p/[pollId]/vote-helpers";
 import { authClient } from "@/lib/auth-client";
 
 export default function UserMenu() {
@@ -43,11 +42,17 @@ export default function UserMenu() {
       >
         <span
           aria-hidden="true"
-          className="size-8 shrink-0 rounded-full bg-center bg-cover bg-teal-soft"
-          style={{
-            backgroundImage: `url(${session.user.image ?? getAvatarUrl(session.user.name, "cbe2d8")})`,
-          }}
-        />
+          className="flex size-8 shrink-0 items-center justify-center rounded-full bg-center bg-cover bg-teal-soft font-display font-extrabold text-sm"
+          style={
+            session.user.image
+              ? { backgroundImage: `url(${session.user.image})` }
+              : undefined
+          }
+        >
+          {session.user.image
+            ? null
+            : session.user.name.charAt(0).toUpperCase()}
+        </span>
         <span className="truncate max-md:sr-only">{session.user.name}</span>
       </DropdownMenuTrigger>
       <DropdownMenuContent className="bg-card">

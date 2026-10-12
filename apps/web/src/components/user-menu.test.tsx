@@ -116,7 +116,7 @@ describe("UserMenu", () => {
     );
   });
 
-  test("falls back to a face seeded with the creator's name", () => {
+  test("falls back to the creator's initial without loading a remote image", () => {
     signedIn();
 
     render(<UserMenu />);
@@ -124,9 +124,8 @@ describe("UserMenu", () => {
     const face = screen
       .getByRole("button", { name: "Casey Tester" })
       .querySelector<HTMLElement>("[aria-hidden]");
-    expect(face?.style.backgroundImage).toContain(
-      "https://api.dicebear.com/9.x/micah/svg?seed=Casey+Tester",
-    );
+    expect(face).toHaveTextContent("C");
+    expect(face?.style.backgroundImage).toBe("");
   });
 
   test("links signed-out users to login", () => {
